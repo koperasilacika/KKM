@@ -15,9 +15,8 @@
 *,*::before,*::after{box-sizing:inherit}
 body{margin:0;background:var(--surf);color:var(--ink);font:15.5px/1.55 "Plus Jakarta Sans",system-ui,-apple-system,"Segoe UI",sans-serif;font-variant-numeric:tabular-nums;-webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 :focus-visible{outline:3px solid var(--acc);outline-offset:2px}
-.wrap{max-width:1000px;margin:0 auto;padding:0 16px}
+.wrap{max-width:1040px;margin:0 auto;padding:0 16px}
 
-/* Header Bank Digital & Logo 3 Baris */
 header{background:linear-gradient(135deg,#081c3a 0%,#123466 100%);color:#fff;position:sticky;top:0;z-index:10;box-shadow:0 6px 24px rgba(8,28,58,.24);border-bottom:1px solid rgba(255,255,255,.1)}
 .bar{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:68px;padding:8px 0}
 .bar-brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:#fff;min-width:0}
@@ -25,65 +24,71 @@ header{background:linear-gradient(135deg,#081c3a 0%,#123466 100%);color:#fff;pos
 .brand-stack{display:flex;flex-direction:column;font-weight:800;font-size:13px;line-height:1.1;letter-spacing:-.015em;color:#fff}
 .brand-sub{font-size:11px;font-weight:600;color:var(--acc);letter-spacing:.03em;margin-top:2px}
 
-/* Tombol Aksi Header Bergaya Bank Digital */
 .bar-acts{display:flex;align-items:center;gap:6px;flex:none}
-.pill-btn{position:relative;overflow:hidden;display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:38px;padding:0 13px;border-radius:999px;font:600 12.5px "Plus Jakarta Sans",sans-serif;color:#fff;background:rgba(255,255,255,.11);border:1px solid rgba(255,255,255,.22);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);cursor:pointer;text-decoration:none;white-space:nowrap;transition:background .2s ease,border-color .2s ease,transform .14s cubic-bezier(.22,1,.36,1),box-shadow .2s ease}
-.pill-btn::after{content:"";position:absolute;left:50%;bottom:3px;width:0;height:2px;border-radius:99px;background:var(--acc);transform:translateX(-50%);transition:width .24s cubic-bezier(.22,1,.36,1)}
-.pill-btn:hover,.pill-btn:focus-visible{background:rgba(255,255,255,.2);border-color:rgba(255,255,255,.45);transform:translateY(-1px);box-shadow:0 4px 12px rgba(0,0,0,.2)}
-.pill-btn:hover::after{width:55%}
-.pill-btn:active{transform:scale(.94);background:rgba(251,195,29,.28);border-color:var(--acc)}
+.pill-btn{position:relative;overflow:hidden;display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:38px;padding:0 13px;border-radius:999px;font:600 12.5px "Plus Jakarta Sans",sans-serif;color:#fff;background:rgba(255,255,255,.11);border:1px solid rgba(255,255,255,.22);backdrop-filter:blur(8px);cursor:pointer;text-decoration:none;white-space:nowrap;transition:background .2s,transform .14s}
+.pill-btn:hover{background:rgba(255,255,255,.2);transform:translateY(-1px)}
 .pill-btn.danger{background:rgba(239,68,68,.18);border-color:rgba(252,165,165,.35);color:#fecaca}
-.pill-btn.danger:hover{background:rgba(239,68,68,.3);border-color:#fca5a5;color:#fff}
 .pill-btn svg{width:15px;height:15px;flex:none}
 @media(max-width:560px){.pill-btn{padding:0 10px;min-height:36px}.hide-xs{display:none}}
 
-/* Tombol Universal dengan Ripple & Press */
-.btn{position:relative;overflow:hidden;display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:0 18px;border-radius:11px;font:600 14.5px inherit;font-family:inherit;border:2px solid var(--navy);background:var(--navy);color:var(--on);cursor:pointer;text-decoration:none;transition:transform .16s cubic-bezier(.22,1,.36,1),box-shadow .2s ease,background-color .2s}
-.btn::before{content:"";position:absolute;inset:0;background:radial-gradient(circle,rgba(255,255,255,.32) 10%,transparent 10.5%);transform:scale(10);opacity:0;transition:transform .45s,opacity .6s;pointer-events:none}
-.btn:active::before{transform:scale(0);opacity:1;transition:0s}
+.btn{position:relative;overflow:hidden;display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:0 18px;border-radius:11px;font:600 14.5px inherit;font-family:inherit;border:2px solid var(--navy);background:var(--navy);color:var(--on);cursor:pointer;text-decoration:none;transition:transform .16s,box-shadow .2s}
 .btn:hover{transform:translateY(-2px);box-shadow:0 6px 16px rgba(11,36,71,.18)}
-.btn:active{transform:scale(.96)}
+.btn.sm{min-height:34px;padding:0 12px;font-size:13px}
 .btn.ok{background:var(--ok);border-color:var(--ok);color:#fff}
 .btn.bad{background:transparent;border-color:var(--bad);color:var(--bad)}
 .btn.alt{background:transparent;color:var(--navy)}
-.btn.alt:hover{background:rgba(37,87,167,.08)}
 .btn:disabled{opacity:.55;cursor:not-allowed;transform:none}
 [hidden]{display:none!important}
 .card{background:var(--bg);border:1px solid var(--line);border-radius:16px;padding:22px;box-shadow:var(--sh)}
 label{display:block;font-weight:600;font-size:14px;margin-bottom:6px}
-input[type=text],input[type=password],input[type=search]{width:100%;min-height:44px;padding:10px 13px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font:inherit;transition:border-color .15s,box-shadow .15s}
+input[type=text],input[type=password],input[type=search],input[type=date],input[type=number],select,textarea{width:100%;min-height:44px;padding:10px 13px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font:inherit}
+input[type="file"]{padding:8px 10px;font-size:14px;width:100%;border:1px solid var(--line);border-radius:10px;background:var(--bg)}
 input:focus,select:focus,textarea:focus{border-color:var(--navy2);box-shadow:0 0 0 3px rgba(37,87,167,.12);outline:none}
 .pw-wrap{position:relative;display:flex;align-items:center}
 .pw-wrap input{padding-right:44px}
-.pw-eye{position:absolute;right:6px;background:none;border:0;color:var(--mute);cursor:pointer;width:36px;height:36px;display:grid;place-items:center;border-radius:8px;font-size:16px;transition:transform .12s,background .15s}
-.pw-eye:hover{color:var(--ink);background:var(--surf)}
-.pw-eye:active{transform:scale(.9)}
+.pw-eye{position:absolute;right:6px;background:none;border:0;color:var(--mute);cursor:pointer;width:36px;height:36px;display:grid;place-items:center;border-radius:8px;font-size:16px}
 #login{max-width:400px;margin:48px auto}
 #login h1{font-size:23px;font-weight:800;letter-spacing:-.02em;margin:0 0 18px}.f{margin-bottom:14px}
+.err{color:var(--bad);font-size:12.5px;min-height:16px;margin-top:3px;font-weight:500}
 .msg{min-height:20px;font-size:14px;margin-top:10px;color:var(--bad);font-weight:500}
 #app{display:none;padding:22px 0 52px}
-.tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:16px}
+
+/* Tab Navigasi Portal Anggota */
+.nav-tabs{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:18px}
+.ntab{min-height:40px;padding:0 16px;border-radius:999px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:600 13.5px inherit;cursor:pointer;display:inline-flex;align-items:center;gap:6px}
+.ntab[aria-pressed=true]{background:var(--navy);border-color:var(--navy);color:#fff}
+.ncount{background:var(--acc);color:#0b2447;font-size:11px;font-weight:800;padding:1px 7px;border-radius:999px}
+
 .item{background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:18px;margin-bottom:12px;display:grid;gap:10px;box-shadow:var(--sh)}
 .item h3{margin:0;font-size:17px;font-weight:700}
-.meta{display:grid;gap:6px 16px;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));font-size:14px;color:var(--mute)}
+.meta{display:grid;gap:8px 16px;grid-template-columns:repeat(auto-fit,minmax(175px,1fr));font-size:14px;color:var(--mute)}
 .meta b{color:var(--ink);font-weight:600}
 .badge{font-size:11.5px;font-weight:700;padding:3px 10px;border-radius:999px;background:var(--surf);border:1px solid var(--line);white-space:nowrap}
 .badge.pending{border-color:var(--acc);color:var(--ink);background:rgba(251,195,29,.16)}.badge.active{color:var(--ok);border-color:var(--ok);background:rgba(21,128,61,.08)}.badge.rejected{color:var(--bad);border-color:var(--bad);background:rgba(185,28,28,.08)}
 .top{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
 .acts{display:flex;flex-wrap:wrap;gap:8px}
-.empty{text-align:center;color:var(--mute);padding:40px 0}
-#toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(20px + env(safe-area-inset-bottom,0px));background:var(--brand);color:#fff;padding:12px 18px;border-radius:10px;display:none;max-width:90%;z-index:20;box-shadow:0 8px 24px rgba(0,0,0,.25)}
-table{width:100%;border-collapse:collapse;font-size:14px}th,td{text-align:left;padding:9px 8px;border-bottom:1px solid var(--line)}th{color:var(--mute);font-size:12px;font-weight:700;text-transform:uppercase}.scroll{overflow-x:auto}
-select,textarea{width:100%;min-height:44px;padding:10px 13px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font:inherit}
+.empty{text-align:center;color:var(--mute);padding:32px 0}
+table{width:100%;border-collapse:collapse;font-size:13.5px}th,td{text-align:left;padding:9px 8px;border-bottom:1px solid var(--line)}th{color:var(--mute);font-size:11.5px;font-weight:700;text-transform:uppercase}.scroll{overflow-x:auto}
 .res{background:var(--surf);border:1px solid var(--line);border-radius:12px;padding:15px;margin-bottom:14px}.res b{font-size:23px;font-weight:800;letter-spacing:-.02em}
-.grid{display:grid;gap:18px}@media(min-width:800px){.grid{grid-template-columns:1fr 1.4fr;align-items:start}}
-details summary{cursor:pointer;font-weight:600;padding:6px 0;min-height:32px}
+.grid{display:grid;gap:18px}@media(min-width:820px){.grid{grid-template-columns:1fr 1.45fr;align-items:start}}
+details summary{cursor:pointer;font-weight:600;padding:6px 0;color:var(--navy2)}
 h2{font-size:18px;font-weight:700;letter-spacing:-.01em;margin:0 0 12px}
-.kpis{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));margin-bottom:22px}
+.kpis{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(175px,1fr));margin-bottom:20px}
 .kpi{background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:16px;box-shadow:var(--sh)}
 .kpi small{color:var(--mute);display:block;font-size:13px;font-weight:500}.kpi b{font-size:21px;font-weight:800;letter-spacing:-.02em;display:block;margin-top:4px}
-.news{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));margin-bottom:26px}
-.post{border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--bg);box-shadow:var(--sh);transition:transform .16s}.post:hover{transform:translateY(-2px)}.post img,.post .ph{width:100%;height:120px;object-fit:cover;display:block;background:var(--surf)}.post .b{padding:14px}.post h3{margin:5px 0;font-size:15.5px;font-weight:700}.post a{text-decoration:none;color:inherit}.tag{font-size:11px;font-weight:700;color:var(--navy2);text-transform:uppercase;letter-spacing:.05em}
+
+/* Notifikasi & Monitoring Progress */
+.notif-box{background:var(--bg);border:1px solid var(--line);border-left:4px solid var(--acc);border-radius:14px;padding:16px 18px;margin-bottom:20px;box-shadow:var(--sh)}
+.notif-list{display:grid;gap:8px;max-height:240px;overflow-y:auto}
+.notif-item{padding:10px 12px;border-radius:10px;background:var(--surf);font-size:13.5px;display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.notif-item.ok{border-left:3px solid var(--ok)}
+.notif-item.warn{border-left:3px solid var(--acc)}
+.notif-item.bad{border-left:3px solid var(--bad)}
+.prog-bar{height:8px;border-radius:99px;background:var(--surf);overflow:hidden;border:1px solid var(--line);margin:8px 0 4px}
+.prog-fill{height:100%;background:linear-gradient(90deg,var(--navy2),var(--ok));transition:width .3s}
+.branch-box{background:var(--surf);border:1px solid var(--line);border-radius:12px;padding:14px 14px 2px;margin-bottom:14px}
+.branch-title{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--navy2);margin:0 0 10px}
+.row2{display:grid;gap:12px}@media(min-width:520px){.row2{grid-template-columns:1fr 1fr}}
 .helper-note{font-size:13px;color:var(--mute);background:var(--surf);padding:11px 13px;border-radius:10px;border-left:3px solid var(--acc);margin:14px 0 0;line-height:1.45}
 dialog{border:1px solid var(--line);border-radius:16px;background:var(--bg);color:var(--ink);padding:22px;max-width:390px;width:calc(100% - 32px);box-shadow:0 20px 48px rgba(0,0,0,.25)}dialog::backdrop{background:rgba(0,0,0,.55);backdrop-filter:blur(4px)}dialog h2{margin:0 0 14px;font-size:18px;font-weight:700}
 </style>
@@ -116,6 +121,7 @@ dialog{border:1px solid var(--line);border-radius:16px;background:var(--bg);colo
   </div>
  </div>
 </header>
+
 <main class="wrap">
  <form class="card" id="login" novalidate>
   <h1>Masuk anggota</h1>
@@ -127,57 +133,192 @@ dialog{border:1px solid var(--line);border-radius:16px;background:var(--bg);colo
    Belum punya akun atau <strong>lupa password</strong>? Segera hubungi <strong>Pengurus Koperasi</strong> untuk pembuatan atau pengaturan ulang (reset) password akun Anda.
   </div>
  </form>
- <section id="app" aria-label="Pinjaman saya">
-  <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;margin:0 0 16px">
-   <p style="margin:0;font-size:16px">Halo, <b id="nm"></b></p>
-   <a href="index.html#dansos" class="btn alt" style="min-height:36px;padding:0 14px;font-size:13px">Ajukan Dana Sosial &rarr;</a>
+
+ <section id="app" aria-label="Dashboard Anggota">
+  <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;margin:0 0 14px">
+   <p style="margin:0;font-size:16.5px">Halo, <b id="nm"></b> <span id="mcode-badge" class="badge" style="margin-left:6px"></span></p>
+   <button class="btn alt sm" id="mrf" type="button">Muat ulang data</button>
   </div>
+
+  <!-- 3 & 4. NOTIFIKASI VERIFIKASI PINJAMAN, DANSOS & PEMBAYARAN CICILAN MASUK -->
+  <div class="notif-box" id="notif-wrap">
+   <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+    <strong style="font-size:15px">🔔 Notifikasi & Catatan Transaksi Akun</strong>
+    <span id="notif-badge" class="badge">0 pembaruan</span>
+   </div>
+   <div class="notif-list" id="notif-list">
+    <div style="font-size:13.5px;color:var(--mute)">Memuat notifikasi…</div>
+   </div>
+  </div>
+
   <div class="kpis" id="kpi"></div>
-  <div class="grid">
-   <form class="card" id="ap" novalidate>
-    <h2>Ajukan pinjaman</h2>
-    <div class="f"><label for="a">Nominal pinjaman (Rp)</label><input id="a" type="text" inputmode="numeric" placeholder="contoh: 5.000.000"></div>
-    <div class="f"><label for="t">Tenor</label><select id="t"><option>3</option><option>6</option><option selected>12</option><option>24</option></select></div>
-    <div class="f"><label for="pu">Tujuan pinjaman</label><textarea id="pu" rows="2" maxlength="255" placeholder="contoh: Kebutuhan pendidikan / renovasi rumah"></textarea></div>
-    <div class="res" aria-live="polite">Estimasi cicilan per bulan<br><b id="sim">—</b><br><small id="st" style="color:var(--mute)"></small></div>
-    <button class="btn" style="width:100%" type="submit">Kirim pengajuan</button>
-    <div class="msg" id="am" role="status"></div>
-   </form>
-   <div><h2>Pinjaman saya</h2><div id="list" aria-live="polite"></div></div>
+
+  <!-- Navigasi Sub-Menu Portal Anggota -->
+  <div class="nav-tabs" id="mtabs" role="group" aria-label="Menu Anggota">
+   <button class="ntab" type="button" data-mt="pinjaman" aria-pressed="true">Pinjaman & Monitoring</button>
+   <button class="ntab" type="button" data-mt="dansos" aria-pressed="false">Dana Sosial <span class="ncount" id="ds-cnt">0</span></button>
+   <button class="ntab" type="button" data-mt="laporan" aria-pressed="false">Laporan Usaha (PDF)</button>
   </div>
-  <h2 style="margin-top:28px">Berita terbaru</h2><div class="news" id="nw"></div>
-  <h2>Laporan usaha</h2>
-  <div class="tools" style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px"><select id="ru" aria-label="Unit usaha" style="max-width:260px"><option value="">Semua laporan</option><option value="barang_kemasan">Barang & Makanan Kemasan</option><option value="makanan_jadi">Makanan Jadi</option><option value="konsolidasi">Rekapitulasi Konsolidasi</option></select><select id="ry" aria-label="Tahun" style="max-width:140px"><option value="">Semua tahun</option></select></div>
-  <div id="rl" aria-live="polite"></div>
+
+  <!-- TAB 1: PINJAMAN & MONITORING PENGAJUAN -->
+  <div id="sec-pinjaman">
+   <div class="grid">
+    <form class="card" id="ap" novalidate>
+     <h2>Ajukan pinjaman baru</h2>
+     <div class="f"><label for="a">Nominal pinjaman (Rp)</label><input id="a" type="text" inputmode="numeric" placeholder="contoh: 5.000.000"></div>
+     <div class="f"><label for="t">Tenor</label><select id="t"><option>3</option><option>6</option><option selected>12</option><option>24</option></select></div>
+     <div class="f"><label for="pu">Tujuan pinjaman</label><textarea id="pu" rows="2" maxlength="255" placeholder="contoh: Kebutuhan pendidikan / renovasi rumah"></textarea></div>
+     <div class="res" aria-live="polite">Estimasi cicilan per bulan<br><b id="sim">—</b><br><small id="st" style="color:var(--mute)"></small></div>
+     <button class="btn" style="width:100%" type="submit">Kirim pengajuan</button>
+     <div class="msg" id="am" role="status"></div>
+    </form>
+
+    <div>
+     <h2>Monitoring Pengajuan & Rincian Pinjaman</h2>
+     <div id="list" aria-live="polite"></div>
+    </div>
+   </div>
+  </div>
+
+  <!-- TAB 2: PENGAJUAN DANA SOSIAL (KHUSUS AKUN ANGGOTA) -->
+  <div id="sec-dansos" hidden>
+   <div class="grid">
+    <form class="card" id="dsform" novalidate>
+     <h2>Formulir Pengajuan Dana Sosial</h2>
+     <p style="font-size:13.5px;color:var(--mute);margin-top:0">Santunan Rp 1.000.000 sesuai ketentuan koperasi. Hasil verifikasi pengurus akan langsung tampil pada notifikasi akun Anda.</p>
+     <div class="f">
+      <label for="ds-jenis">1. Jenis Dana Sosial <span style="color:var(--bad)">*</span></label>
+      <select id="ds-jenis" required>
+       <option value="">— Pilih Jenis Dana Sosial —</option>
+       <option value="Bantuan Persalinan Anak Pertama">Bantuan Persalinan Anak Pertama</option>
+       <option value="Bantuan Persalinan Anak Kedua">Bantuan Persalinan Anak Kedua</option>
+       <option value="Bantuan Kesehatan (Sakit) dirawat 2 malam dan seterusnya di RS">Bantuan Kesehatan (Sakit) dirawat min. 2 malam di RS</option>
+       <option value="Bantuan Belasungkawa (keluarga inti) meninggal">Bantuan Belasungkawa (keluarga inti) meninggal</option>
+      </select>
+      <div class="err" id="dse-jenis"></div>
+     </div>
+
+     <div class="branch-box" id="ds-box-sehat" hidden>
+      <div class="branch-title">Detail Bantuan Kesehatan (Rawat Inap RS)</div>
+      <div class="f">
+       <label for="ds-lama">Lama Rawat Inap (malam/hari, min. 2 hari) *</label>
+       <input id="ds-lama" type="number" min="2" inputmode="numeric" placeholder="contoh: 3">
+       <div class="err" id="dse-lama"></div>
+      </div>
+      <div class="row2">
+       <div class="f"><label for="ds-awal">Tanggal Awal Rawat *</label><input id="ds-awal" type="date"><div class="err" id="dse-awal"></div></div>
+       <div class="f"><label for="ds-akhir">Tanggal Akhir Rawat *</label><input id="ds-akhir" type="date"><div class="err" id="dse-akhir"></div></div>
+      </div>
+     </div>
+
+     <div class="branch-box" id="ds-box-lahir" hidden>
+      <div class="branch-title">Detail Persalinan Anak</div>
+      <div class="f"><label for="ds-lahir">Tanggal Kelahiran Anak *</label><input id="ds-lahir" type="date"><div class="err" id="dse-lahir"></div></div>
+     </div>
+
+     <div class="branch-box" id="ds-box-duka" hidden>
+      <div class="branch-title">Detail Bantuan Belasungkawa</div>
+      <div class="f">
+       <label for="ds-keluarga">Keluarga yang meninggal *</label>
+       <select id="ds-keluarga">
+        <option value="">— Pilih Hubungan Keluarga —</option>
+        <option value="ayah">Ayah</option>
+        <option value="ibu">Ibu</option>
+        <option value="suami / istri">Suami / Istri</option>
+        <option value="anak">Anak</option>
+       </select>
+       <div class="err" id="dse-keluarga"></div>
+      </div>
+      <div class="f"><label for="ds-tgl-duka">Tanggal peristiwa *</label><input id="ds-tgl-duka" type="date"><div class="err" id="dse-duka"></div></div>
+     </div>
+
+     <div class="f">
+      <label for="ds-bukti">2. Upload Bukti Peristiwa (Surat Ket. RS / Akta Lahir / Surat Kematian, maks. 5 MB) *</label>
+      <input id="ds-bukti" type="file" accept="image/jpeg,image/png,image/webp,application/pdf" required>
+      <div class="err" id="dse-bukti"></div>
+     </div>
+
+     <div class="f">
+      <label for="ds-rek">3. Nomor Rekening Pencairan *</label>
+      <input id="ds-rek" placeholder="Contoh: BCA-08273647738" required>
+      <div class="err" id="dse-rek"></div>
+     </div>
+
+     <button class="btn" style="width:100%" type="submit">Kirim Pengajuan Dana Sosial</button>
+     <div id="dsok" class="msg" role="status" style="margin-top:10px"></div>
+    </form>
+
+    <div>
+     <h2>Riwayat & Status Pengajuan Dana Sosial</h2>
+     <div id="ds-list"><p class="empty">Memuat riwayat dana sosial…</p></div>
+    </div>
+   </div>
+  </div>
+
+  <!-- TAB 3: LAPORAN USAHA (FORMAT RINGKAS: JUDUL, PERIODE, TGL PUBLIKASI, UNDUH PDF) -->
+  <div id="sec-laporan" hidden>
+   <h2>Laporan Pertanggungjawaban Pengurus</h2>
+   <div class="card scroll">
+    <table>
+     <thead>
+      <tr>
+       <th>Judul Laporan</th>
+       <th>Periode</th>
+       <th>Tanggal Publikasi</th>
+       <th>Unduh</th>
+      </tr>
+     </thead>
+     <tbody id="rl">
+      <tr><td colspan="4">Memuat daftar laporan…</td></tr>
+     </tbody>
+    </table>
+   </div>
+  </div>
  </section>
 </main>
+
 <dialog id="pw" aria-labelledby="pwt"><form id="pwf" novalidate><h2 id="pwt">Ganti password</h2>
  <div class="f"><label for="pw-o">Password lama</label><div class="pw-wrap"><input id="pw-o" type="password" autocomplete="current-password"><button type="button" class="pw-eye" data-eye="pw-o" aria-label="Tampilkan password lama">👁</button></div></div>
  <div class="f"><label for="pw-n">Password baru (minimal 8 karakter)</label><div class="pw-wrap"><input id="pw-n" type="password" autocomplete="new-password"><button type="button" class="pw-eye" data-eye="pw-n" aria-label="Tampilkan password baru">👁</button></div></div>
  <div class="f"><label for="pw-c">Ulangi password baru</label><div class="pw-wrap"><input id="pw-c" type="password" autocomplete="new-password"><button type="button" class="pw-eye" data-eye="pw-c" aria-label="Tampilkan konfirmasi password">👁</button></div></div>
  <div class="acts" style="display:flex;gap:8px"><button class="btn" type="submit">Simpan</button><button class="btn alt" type="button" id="pwc">Batal</button></div>
  <div class="msg" id="pwm" role="status"></div>
- <div class="helper-note" style="margin-top:10px">Lupa password lama? Segera hubungi Pengurus Koperasi untuk reset password.</div>
 </form></dialog>
-<div id="toast" role="status"></div>
+
 <script src="config.js"></script>
 <script>
 var API=window.KKM_API||'';
 var RATE=1;
 var $=function(i){return document.getElementById(i)};
 function ss(k,v){try{if(v===undefined)return sessionStorage.getItem(k)||'';if(v===null)sessionStorage.removeItem(k);else sessionStorage.setItem(k,v)}catch(e){return ''}}
-var S={token:ss('kkm_m')};
+var S={token:ss('kkm_m'),loans:[],inst:[],payments:[],dansos:[],reps:[]};
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
-function rp(n){return 'Rp '+Math.round(n).toLocaleString('id-ID')}
+function rp(n){return 'Rp '+Math.round(Number(n)||0).toLocaleString('id-ID')}
 function dt(s){if(!s)return '-';var d=new Date(s);return isNaN(d)?s:d.toLocaleDateString('id-ID',{day:'numeric',month:'short',year:'numeric'})}
 function call(b){if(!API)return Promise.reject(new Error('API belum diisi di config.js.'));return fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(b)}).then(function(r){return r.json()})}
 document.addEventListener('click',function(e){
  var eye=e.target.closest('[data-eye]');
  if(eye){var inp=$(eye.dataset.eye);if(inp)inp.type=inp.type==='password'?'text':'password'}
 });
+
+/* Navigasi Tab */
+$('mtabs').onclick=function(e){
+ var b=e.target.closest('[data-mt]');if(!b)return;
+ var t=b.dataset.mt;
+ [].forEach.call($('mtabs').children,function(x){x.setAttribute('aria-pressed',x===b)});
+ $('sec-pinjaman').hidden=t!=='pinjaman';
+ $('sec-dansos').hidden=t!=='dansos';
+ $('sec-laporan').hidden=t!=='laporan';
+};
+if(location.hash==='#dansos-form'){
+ setTimeout(function(){var b=document.querySelector('[data-mt="dansos"]');if(b)b.click()},100);
+}
+
 function show(l){$('login').style.display=l?'':'none';$('app').style.display=l?'none':'block';$('out').hidden=l;$('pwb').hidden=l}
 function logout(m){S.token='';ss('kkm_m',null);show(true);if(m)$('lm').textContent=m}
 $('out').onclick=function(){logout()};
+$('mrf').onclick=load;
+
 $('login').addEventListener('submit',function(e){
  e.preventDefault();var b=e.target.querySelector('button[type=submit]');$('lm').textContent='';
  if(!$('c').value.trim()||!$('p').value){$('lm').textContent='Isi nomor anggota dan password.';return}
@@ -186,42 +327,179 @@ $('login').addEventListener('submit',function(e){
   if(j.ok){S.token=j.token;ss('kkm_m',j.token);$('p').value='';show(false);load()}else $('lm').textContent=j.error||'Gagal masuk.';
  }).catch(function(x){$('lm').textContent=x.message||'Koneksi gagal.'}).then(function(){b.disabled=false});
 });
-var LL={pending:'Menunggu persetujuan',approved:'Berjalan',rejected:'Ditolak',paid_off:'Lunas'},IL={paid:'Lunas',overdue:'Jatuh tempo',unpaid:'Belum bayar'};
+
+var LL={pending:'Proses Verifikasi Pengurus',approved:'Sudah ACC (Berjalan)',rejected:'Ditolak',paid_off:'Lunas'};
+
+function hitungSisaPinjaman(l){
+ var totalTagihan=Number(l.total_payable)||0;
+ if(!totalTagihan){
+  var p=Number(l.amount_requested)||0,n=Number(l.tenor_months)||0,r=Number(l.interest_rate_pct)||1;
+  totalTagihan=p+Math.round(p*(r/100)*n);
+ }
+ var pays=(S.payments||[]).filter(function(x){return x.loan_code===l.loan_code});
+ var terbayar=pays.reduce(function(a,x){return a+(Number(x.amount_paid)||0)},0);
+ if(!pays.length && S.inst && S.inst.length){
+  var I=S.inst.filter(function(i){return i.loan_code===l.loan_code});
+  if(I.length)terbayar=I.reduce(function(a,i){return a+(Number(i.paid_amount)||0)},0);
+ }
+ var sisa=Math.max(0,totalTagihan-terbayar);
+ return{totalTagihan:totalTagihan,terbayar:terbayar,sisa:sisa,pays:pays};
+}
+
+function renderNotif(){
+ var items=[];
+ (S.loans||[]).forEach(function(l){
+  var h=hitungSisaPinjaman(l);
+  if(l.status==='approved'){
+   items.push({cls:'ok',time:l.approved_at||l.submitted_at,text:'✅ Pinjaman <b>'+esc(l.loan_code)+'</b> ('+rp(l.amount_requested)+') <b>SUDAH ACC</b>. Sisa hutang saat ini: <b>'+rp(h.sisa)+'</b>.'});
+  }else if(l.status==='pending'){
+   items.push({cls:'warn',time:l.submitted_at,text:'⏳ Pengajuan pinjaman <b>'+esc(l.loan_code)+'</b> ('+rp(l.amount_requested)+') sedang dalam <b>PROSES</b> verifikasi pengurus.'});
+  }else if(l.status==='rejected'){
+   items.push({cls:'bad',time:l.approved_at||l.submitted_at,text:'❌ Pengajuan pinjaman <b>'+esc(l.loan_code)+'</b> ('+rp(l.amount_requested)+') ditolak pengurus.'});
+  }else if(l.status==='paid_off'){
+   items.push({cls:'ok',time:l.approved_at||l.submitted_at,text:'🎉 Pinjaman <b>'+esc(l.loan_code)+'</b> telah dinyatakan <b>LUNAS</b>.'});
+  }
+ });
+
+ (S.payments||[]).forEach(function(p){
+  var l=S.loans.filter(function(x){return x.loan_code===p.loan_code})[0];
+  var sisaInfo=l?' Sisa hutang: <b>'+rp(hitungSisaPinjaman(l).sisa)+'</b>.':'';
+  items.push({cls:'ok',time:p.paid_at,text:'💵 Pembayaran cicilan masuk sebesar <b>'+rp(p.amount_paid)+'</b> untuk pinjaman <b>'+esc(p.loan_code)+'</b>'+(p.note?' ('+esc(p.note)+')':'')+'.'+sisaInfo});
+ });
+
+ (S.dansos||[]).forEach(function(d){
+  var st=String(d.status||'pending').trim();
+  if(st==='approved'){
+   items.push({cls:'ok',time:d.verified_at||d.created_at,text:'✅ Pengajuan Dana Sosial <b>'+esc(d.dansos_code)+'</b> ('+esc(d.jenis_dana_sosial)+') <b>DISETUJUI</b> (Rp 1.000.000 ke '+esc(d.nomor_rekening)+').'});
+  }else if(st==='pending'){
+   items.push({cls:'warn',time:d.created_at,text:'⏳ Pengajuan Dana Sosial <b>'+esc(d.dansos_code)+'</b> ('+esc(d.jenis_dana_sosial)+') sedang <b>PROSES</b> verifikasi pengurus.'});
+  }else if(st==='rejected'){
+   items.push({cls:'bad',time:d.verified_at||d.created_at,text:'❌ Pengajuan Dana Sosial <b>'+esc(d.dansos_code)+'</b> ditolak pengurus.'});
+  }
+ });
+
+ items.sort(function(a,b){return String(b.time||'').localeCompare(String(a.time||''))});
+ $('notif-badge').textContent=items.length+' catatan';
+ $('notif-list').innerHTML=items.length
+  ?items.map(function(n){return '<div class="notif-item '+n.cls+'"><div>'+n.text+'</div><small style="color:var(--mute);white-space:nowrap">'+dt(n.time)+'</small></div>'}).join('')
+  :'<div style="font-size:13.5px;color:var(--mute)">Belum ada notifikasi aktivitas.</div>';
+}
+
 function load(){
- $('list').innerHTML='<p class="empty">Memuat…</p>';
+ $('list').innerHTML='<p class="empty">Memuat data keanggotaan…</p>';
  call({action:'mloans',token:S.token}).then(function(j){
   if(j.expired){logout(j.error);return}
   if(!j.ok){$('list').innerHTML='<p class="empty">'+esc(j.error)+'</p>';return}
-  $('nm').textContent=j.name;S.name=j.name;S.k={left:0,next:null};j.installments.forEach(function(i){if(i.status!=='paid'){S.k.left+=i.total_due-i.paid_amount;if(!S.k.next||i.due_date<S.k.next.due_date)S.k.next=i}});renderK();loadX();
-  var L=j.loans.slice().reverse();
-  if(!L.length){$('list').innerHTML='<p class="empty">Belum ada pinjaman.</p>';return}
-  $('list').innerHTML=L.map(function(l){
-   var I=j.installments.filter(function(i){return i.loan_code===l.loan_code}),left=I.reduce(function(a,i){return a+(i.status==='paid'?0:i.total_due-i.paid_amount)},0);
-   var nx=I.filter(function(i){return i.status!=='paid'})[0];
-   return '<article class="item" style="margin-bottom:12px"><div class="top"><div><h3>'+rp(l.amount_requested)+' · '+l.tenor_months+' bulan</h3><span style="font-size:13px;color:var(--mute)">'+esc(l.loan_code)+'</span></div><span class="badge '+(l.status==='approved'?'active':l.status==='rejected'?'rejected':l.status==='pending'?'pending':'')+'">'+esc(LL[l.status]||l.status)+'</span></div>'+
-   '<div class="meta"><div>Tujuan<br><b>'+esc(l.purpose)+'</b></div><div>Diajukan<br><b>'+dt(l.submitted_at)+'</b></div>'+(I.length?'<div>Sisa tagihan<br><b>'+rp(left)+'</b></div>':'')+(nx&&l.status==='approved'?'<div>Cicilan terdekat<br><b>'+rp(nx.total_due)+' · '+dt(nx.due_date)+'</b></div>':'')+'</div>'+
-   (I.length?'<details><summary>Jadwal cicilan</summary><div class="scroll"><table><thead><tr><th>#</th><th>Jatuh tempo</th><th>Tagihan</th><th>Status</th></tr></thead><tbody>'+I.map(function(i){return '<tr><td>'+i.installment_no+'</td><td>'+dt(i.due_date)+'</td><td>'+rp(i.total_due)+'</td><td>'+IL[i.status]+'</td></tr>'}).join('')+'</tbody></table></div></details>':'')+'</article>'}).join('');
+  $('nm').textContent=j.name;
+  $('mcode-badge').textContent=j.member_code||'Anggota Aktif';
+  S.name=j.name;
+  S.member_code=j.member_code||'';
+  S.loans=j.loans||[];
+  S.inst=j.installments||[];
+  S.payments=j.payments||[];
+  S.dansos=j.dansos||[];
+
+  var totalSisaHutang=0,pinjamanAktif=0,pengajuanProses=0;
+  S.loans.forEach(function(l){
+   if(l.status==='approved'){pinjamanAktif++;totalSisaHutang+=hitungSisaPinjaman(l).sisa}
+   if(l.status==='pending'){pengajuanProses++}
+  });
+  S.k={left:totalSisaHutang,aktif:pinjamanAktif,proses:pengajuanProses};
+  renderK();
+  renderNotif();
+  renderLoans();
+  renderDansos();
+  loadX();
  }).catch(function(){$('list').innerHTML='<p class="empty">Koneksi gagal. Muat ulang halaman.</p>'});
 }
 
+function renderLoans(){
+ var L=S.loans.slice().reverse();
+ if(!L.length){$('list').innerHTML='<p class="empty">Belum ada pengajuan atau pinjaman.</p>';return}
+ $('list').innerHTML=L.map(function(l){
+  var h=hitungSisaPinjaman(l);
+  var pct=h.totalTagihan>0?Math.min(100,Math.round((h.terbayar/h.totalTagihan)*100)):0;
+  var badgeCls=l.status==='approved'||l.status==='paid_off'?'active':l.status==='rejected'?'rejected':'pending';
+
+  var stepHtml='<div style="display:flex;gap:8px;flex-wrap:wrap;font-size:12px;margin-top:4px">'+
+   '<span class="badge active">1. Pengajuan Terkirim</span>'+
+   '<span class="badge '+(l.status==='pending'?'pending':l.status==='rejected'?'rejected':'active')+'">2. '+(l.status==='pending'?'Sedang Diverifikasi Pengurus':l.status==='rejected'?'Ditolak Pengurus':'Sudah ACC Pengurus')+'</span>'+
+   (l.status==='approved'||l.status==='paid_off'?'<span class="badge '+(l.status==='paid_off'?'active':'pending')+'">3. '+(l.status==='paid_off'?'Lunas':'Masa Pembayaran Cicilan')+'</span>':'')+
+  '</div>';
+
+  var riwayatBayarHtml='';
+  if(l.status==='approved'||l.status==='paid_off'||h.pays.length){
+   riwayatBayarHtml='<div class="prog-bar"><div class="prog-fill" style="width:'+pct+'%"></div></div>'+
+   '<div style="display:flex;justify-content:space-between;font-size:12px;color:var(--mute);margin-bottom:6px"><span>Terbayar: '+rp(h.terbayar)+' ('+pct+'%)</span><span>Total Kewajiban: '+rp(h.totalTagihan)+'</span></div>'+
+   '<details open><summary>Rincian Pembayaran Cicilan Masuk ('+h.pays.length+' transaksi)</summary>'+
+   (h.pays.length
+    ?'<div class="scroll"><table><thead><tr><th>Tanggal</th><th>Nominal Masuk</th><th>Catatan Pengurus</th><th>Sisa Hutang Setelah Bayar</th></tr></thead><tbody>'+
+     h.pays.map(function(p){
+      return '<tr><td>'+dt(p.paid_at)+'</td><td><b style="color:var(--ok)">'+rp(p.amount_paid)+'</b></td><td>'+esc(p.note||'-')+'</td><td><b>'+rp(p.remaining_after!=null?p.remaining_after:h.sisa)+'</b></td></tr>';
+     }).join('')+'</tbody></table></div>'
+    :'<p style="font-size:13px;color:var(--mute);margin:6px 0">Belum ada pembayaran cicilan masuk yang diverifikasi pengurus.</p>')+
+   '</details>';
+  }
+
+  return '<article class="item">'+
+   '<div class="top"><div><h3>'+rp(l.amount_requested)+' · Tenor '+l.tenor_months+' bulan</h3><span style="font-size:13px;color:var(--mute)">Kode: '+esc(l.loan_code)+' · Diajukan '+dt(l.submitted_at)+'</span></div>'+
+   '<span class="badge '+badgeCls+'">'+esc(LL[l.status]||l.status)+'</span></div>'+
+   stepHtml+
+   '<div class="meta">'+
+    '<div>Tujuan<br><b>'+esc(l.purpose)+'</b></div>'+
+    '<div>Total Kewajiban (Pokok + Jasa)<br><b>'+rp(h.totalTagihan)+'</b></div>'+
+    '<div>Sisa Hutang<br><b style="color:'+(h.sisa>0?'var(--bad)':'var(--ok)')+';font-size:16px">'+rp(h.sisa)+'</b></div>'+
+   '</div>'+
+   riwayatBayarHtml+
+  '</article>';
+ }).join('');
+}
+
+function renderDansos(){
+ var D=(S.dansos||[]).slice().reverse();
+ $('ds-cnt').textContent=D.length;
+ if(!D.length){$('ds-list').innerHTML='<p class="empty">Belum ada riwayat pengajuan dana sosial.</p>';return}
+ var DL={pending:'Proses Verifikasi',approved:'Sudah ACC / Cair',rejected:'Ditolak'};
+ $('ds-list').innerHTML=D.map(function(d){
+  var st=String(d.status||'pending').trim();
+  var bCls=st==='approved'?'active':st==='rejected'?'rejected':'pending';
+  return '<article class="item">'+
+   '<div class="top"><div><h3>'+esc(d.jenis_dana_sosial)+'</h3><span style="font-size:13px;color:var(--mute)">Kode: '+esc(d.dansos_code)+' · '+dt(d.created_at)+'</span></div>'+
+   '<span class="badge '+bCls+'">'+esc(DL[st]||st)+'</span></div>'+
+   '<div class="meta"><div>Rekening Tujuan<br><b>'+esc(d.nomor_rekening)+'</b></div><div>Nominal Santunan<br><b>Rp 1.000.000</b></div></div>'+
+  '</article>';
+ }).join('');
+}
+
 function renderK(){
- var k=S.k||{left:0,next:null},K=[['Simpanan pokok',S.sav==null?'…':rp(S.sav)],['Sisa tagihan pinjaman',rp(k.left)],['Cicilan terdekat',k.next?rp(k.next.total_due)+'<small style="display:block;font-weight:400;color:var(--mute);font-size:13px">'+dt(k.next.due_date)+'</small>':'—']];
+ var k=S.k||{left:0,aktif:0,proses:0};
+ var K=[
+  ['Simpanan pokok',S.sav==null?'…':rp(S.sav)],
+  ['Sisa hutang pinjaman',rp(k.left)],
+  ['Status pinjaman',k.aktif+' Aktif · '+k.proses+' Proses']
+ ];
  $('kpi').innerHTML=K.map(function(x){return '<div class="kpi"><small>'+x[0]+'</small><b>'+x[1]+'</b></div>'}).join('');
 }
-var UN={barang_kemasan:'Barang & Makanan Kemasan',makanan_jadi:'Makanan Jadi',konsolidasi:'Konsolidasi'};
-function img(id){return 'https://drive.google.com/thumbnail?id='+id+'&sz=w500'}
+
 function loadX(){
  call({action:'mhome',token:S.token}).then(function(j){
   if(!j.ok)return;S.sav=j.savings;renderK();
-  $('nw').innerHTML=j.news.length?j.news.map(function(n){return '<article class="post">'+(n.image_id?'<img loading="lazy" alt="" src="'+img(n.image_id)+'">':'<div class="ph"></div>')+'<div class="b"><span class="tag">'+esc(n.category)+'</span><h3><a href="berita.html?slug='+encodeURIComponent(n.slug)+'">'+esc(n.title)+'</a></h3><small style="color:var(--mute)">'+dt(n.published_at)+'</small></div></article>'}).join(''):'<p class="empty">Belum ada berita.</p>';
  }).catch(function(){});
- call({action:'reports',token:S.token}).then(function(j){if(j.ok){S.reps=j.reports;var ys={};j.reports.forEach(function(r){ys[String(r.published_at).slice(0,4)]=1});$('ry').innerHTML='<option value="">Semua tahun</option>'+Object.keys(ys).sort().reverse().map(function(y){return '<option>'+y+'</option>'}).join('');renderR()}}).catch(function(){});
+ call({action:'reports',token:S.token}).then(function(j){
+  if(j.ok){
+   S.reps=j.reports||[];
+   $('rl').innerHTML=S.reps.length?S.reps.map(function(r){
+    return '<tr>'+
+     '<td><b>'+esc(r.title)+'</b></td>'+
+     '<td>'+esc(r.period_label)+'</td>'+
+     '<td>'+dt(r.published_at)+'</td>'+
+     '<td><button class="btn alt sm" data-dl="'+esc(r.report_code)+'">Unduh PDF</button></td>'+
+    '</tr>';
+   }).join(''):'<tr><td colspan="4">Belum ada laporan usaha yang dipublikasikan.</td></tr>';
+  }
+ }).catch(function(){});
 }
-function renderR(){
- var u=$('ru').value,y=$('ry').value,R=(S.reps||[]).filter(function(r){return(!u||r.business_unit===u)&&(!y||String(r.published_at).slice(0,4)===y)});
- $('rl').innerHTML=R.length?R.map(function(r){return '<article class="item" style="margin-bottom:12px"><div class="top"><div><h3>'+esc(r.title)+'</h3><span style="font-size:13px;color:var(--mute)">'+esc(r.period_label)+' · '+esc(UN[r.business_unit]||r.business_unit)+' · '+dt(r.published_at)+' · '+r.file_size_kb+' KB</span></div></div><div class="meta"><div>Omzet kemasan<br><b>'+rp(r.packaged_goods_sales)+'</b></div><div>Omzet makanan jadi<br><b>'+rp(r.ready_meals_sales)+'</b></div></div>'+(r.summary?'<div style="font-size:14px;color:var(--mute)">'+esc(r.summary)+'</div>':'')+'<div class="acts"><button class="btn alt" data-dl="'+esc(r.report_code)+'">Unduh Laporan (PDF)</button></div></article>'}).join(''):'<p class="empty">Tidak ada laporan.</p>';
-}
-$('ru').addEventListener('input',renderR);$('ry').addEventListener('input',renderR);
+
 $('rl').addEventListener('click',function(e){
  var b=e.target.closest('[data-dl]');if(!b)return;b.disabled=true;
  call({action:'report_download',token:S.token,report_code:b.dataset.dl}).then(function(j){
@@ -230,6 +508,7 @@ $('rl').addEventListener('click',function(e){
   var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([u],{type:'application/pdf'}));a.download=j.name;document.body.appendChild(a);a.click();a.remove();
  }).catch(function(){b.disabled=false;alert('Koneksi gagal.')});
 });
+
 function fmtRibuan(el){
  var raw=(el.value||'').replace(/\D/g,'');
  el.value=raw?parseInt(raw,10).toLocaleString('id-ID'):'';
@@ -239,9 +518,10 @@ function sim(){
  var P=fmtRibuan($('a')),n=parseInt($('t').value,10);
  if(!P){$('sim').textContent='—';$('st').textContent='';return}
  var jasa=Math.round(P*RATE/100*n),tot=P+jasa;
- $('sim').textContent=rp(Math.floor(tot/n));$('st').textContent='Total bayar '+rp(tot)+' selama '+n+' bulan (jasa '+RATE+'% per bulan)';
+ $('sim').textContent=rp(Math.floor(tot/n));$('st').textContent='Total kewajiban '+rp(tot)+' selama '+n+' bulan (jasa '+RATE+'% per bulan)';
 }
 $('a').addEventListener('input',sim);$('t').addEventListener('input',sim);
+
 $('ap').addEventListener('submit',function(e){
  e.preventDefault();var b=e.target.querySelector('button'),m=$('am');m.style.color='';
  var amt=($('a').value||'').replace(/\D/g,'');
@@ -249,9 +529,81 @@ $('ap').addEventListener('submit',function(e){
  b.disabled=true;m.textContent='Mengirim…';
  call({action:'mapply',token:S.token,amount:amt,tenor:$('t').value,purpose:$('pu').value}).then(function(j){
   if(j.expired){logout(j.error);return}
-  if(j.ok){e.target.reset();sim();m.style.color='var(--ok)';m.textContent='Pengajuan terkirim ('+j.loan_code+'). Menunggu persetujuan pengurus.';load()}
+  if(j.ok){e.target.reset();sim();m.style.color='var(--ok)';m.textContent='Pengajuan terkirim ('+j.loan_code+'). Status: Proses verifikasi pengurus.';load()}
   else{m.style.color='var(--bad)';m.textContent=j.error||'Gagal.'}
  }).catch(function(){m.style.color='var(--bad)';m.textContent='Koneksi gagal.'}).then(function(){b.disabled=false});
+});
+
+/* Formulir Dana Sosial di Portal Anggota */
+function updateDansosBranch(){
+ var v=$('ds-jenis').value;
+ $('ds-box-sehat').hidden=v.indexOf('Kesehatan')===-1;
+ $('ds-box-lahir').hidden=v.indexOf('Persalinan')===-1;
+ $('ds-box-duka').hidden=v.indexOf('Belasungkawa')===-1;
+}
+$('ds-jenis').addEventListener('change',updateDansosBranch);
+
+$('dsform').addEventListener('submit',function(e){
+ e.preventDefault();
+ var ok=true,v=$('ds-jenis').value;
+ function chk(eid,bad,msg){$(eid).textContent=bad?msg:'';if(bad)ok=false}
+ chk('dse-jenis',!v,'Pilih jenis dana sosial terlebih dahulu.');
+ ['dse-lama','dse-awal','dse-akhir','dse-lahir','dse-keluarga','dse-duka'].forEach(function(id){$(id).textContent=''});
+
+ if(v.indexOf('Kesehatan')>-1){
+  var lama=parseInt($('ds-lama').value,10)||0;
+  chk('dse-lama',lama<2,'Minimal 2 hari/malam rawat inap.');
+  chk('dse-awal',!$('ds-awal').value,'Isi tanggal awal rawat inap.');
+  chk('dse-akhir',!$('ds-akhir').value,'Isi tanggal akhir rawat inap.');
+  if($('ds-awal').value&&$('ds-akhir').value&&$('ds-akhir').value<$('ds-awal').value){
+   chk('dse-akhir',true,'Tanggal akhir tidak boleh sebelum tanggal awal.');
+  }
+ }else if(v.indexOf('Persalinan')>-1){
+  chk('dse-lahir',!$('ds-lahir').value,'Isi tanggal kelahiran anak.');
+ }else if(v.indexOf('Belasungkawa')>-1){
+  chk('dse-keluarga',!$('ds-keluarga').value,'Pilih keluarga yang meninggal.');
+  chk('dse-duka',!$('ds-tgl-duka').value,'Isi tanggal peristiwa.');
+ }
+
+ var file=$('ds-bukti').files[0];
+ if(!file){chk('dse-bukti',true,'Silahkan upload bukti peristiwa.');}
+ else if(file.size>5*1024*1024){chk('dse-bukti',true,'Ukuran berkas maksimal 5 MB.');}
+ else{chk('dse-bukti',false,'');}
+ chk('dse-rek',!$('ds-rek').value.trim(),'Nomor rekening wajib diisi.');
+
+ if(!ok){$('dsok').textContent='';return}
+ var btn=e.target.querySelector('button[type=submit]'),f=e.target;
+ btn.disabled=true;$('dsok').style.color='var(--mute)';$('dsok').textContent='Mengunggah bukti & mengirim pengajuan…';
+
+ var fr=new FileReader();
+ fr.onload=function(){
+  call({
+   action:'mdansos_apply',
+   token:S.token,
+   jenis_dana_sosial:v,
+   lama_rawat_inap:$('ds-lama').value,
+   tgl_awal_rawat:$('ds-awal').value,
+   tgl_akhir_rawat:$('ds-akhir').value,
+   tgl_kelahiran_anak:$('ds-lahir').value,
+   keluarga_meninggal:$('ds-keluarga').value,
+   tgl_peristiwa_duka:$('ds-tgl-duka').value,
+   nomor_rekening:$('ds-rek').value.trim(),
+   bukti:{name:file.name,mime:file.type,data:String(fr.result).split(',')[1]}
+  }).then(function(j){
+   if(j.expired){logout(j.error);return}
+   if(j.ok){
+    f.reset();updateDansosBranch();
+    $('dsok').style.color='var(--ok)';
+    $('dsok').textContent='Pengajuan dana sosial diterima ('+(j.dansos_code||'')+'). Menunggu verifikasi pengurus.';
+    load();
+   }else{
+    $('dsok').style.color='var(--bad)';$('dsok').textContent=j.error||'Gagal mengirim pengajuan.';
+   }
+  }).catch(function(){$('dsok').style.color='var(--bad)';$('dsok').textContent='Koneksi gagal.'})
+  .then(function(){btn.disabled=false});
+ };
+ fr.onerror=function(){btn.disabled=false;$('dsok').style.color='var(--bad)';$('dsok').textContent='Gagal membaca file bukti.'};
+ fr.readAsDataURL(file);
 });
 
 $('pwb').onclick=function(){$('pwf').reset();$('pwm').textContent='';$('pw').showModal()};
