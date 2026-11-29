@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow">
 <meta name="theme-color" content="#0b2447">
+<link rel="icon" type="image/png" href="logo.png">
 <title>Portal Anggota — Koperasi Konsumen Mandiri</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -21,6 +22,7 @@ header{background:linear-gradient(135deg,#081c3a 0%,#123466 100%);color:#fff;pos
 .bar{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:68px;padding:8px 0}
 .bar-brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:#fff;min-width:0}
 .lg{width:42px;height:42px;border-radius:50%;background:#fff var(--logo) center/contain no-repeat;flex:none;box-shadow:0 2px 8px rgba(0,0,0,.2)}
+.lg.big{width:68px;height:68px;margin:0 auto 12px;box-shadow:0 4px 14px rgba(11,36,71,.16)}
 .brand-stack{display:flex;flex-direction:column;font-weight:800;font-size:13px;line-height:1.1;letter-spacing:-.015em;color:#fff}
 .brand-sub{font-size:11px;font-weight:600;color:var(--acc);letter-spacing:.03em;margin-top:2px}
 
@@ -48,7 +50,7 @@ input:focus,select:focus,textarea:focus{border-color:var(--navy2);box-shadow:0 0
 .pw-wrap input{padding-right:44px}
 .pw-eye{position:absolute;right:6px;background:none;border:0;color:var(--mute);cursor:pointer;width:36px;height:36px;display:grid;place-items:center;border-radius:8px;font-size:16px}
 #login{max-width:400px;margin:48px auto}
-#login h1{font-size:23px;font-weight:800;letter-spacing:-.02em;margin:0 0 18px}.f{margin-bottom:14px}
+#login h1{font-size:23px;font-weight:800;letter-spacing:-.02em;margin:0 0 18px;text-align:center}.f{margin-bottom:14px}
 .err{color:var(--bad);font-size:12.5px;min-height:16px;margin-top:3px;font-weight:500}
 .msg{min-height:20px;font-size:14px;margin-top:10px;color:var(--bad);font-weight:500}
 #app{display:none;padding:22px 0 52px}
@@ -57,7 +59,7 @@ input:focus,select:focus,textarea:focus{border-color:var(--navy2);box-shadow:0 0
 .nav-tabs{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:18px}
 .ntab{min-height:40px;padding:0 16px;border-radius:999px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:600 13.5px inherit;cursor:pointer;display:inline-flex;align-items:center;gap:6px}
 .ntab[aria-pressed=true]{background:var(--navy);border-color:var(--navy);color:#fff}
-.ncount{background:var(--acc);color:#0b2447;font-size:11px;font-weight:800;padding:1px 7px;border-radius:999px}
+.ncount,.menu-badge{background:var(--acc);color:#0b2447;font-size:11px;font-weight:800;padding:1px 7px;border-radius:999px}
 
 .item{background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:18px;margin-bottom:12px;display:grid;gap:10px;box-shadow:var(--sh)}
 .item h3{margin:0;font-size:17px;font-weight:700}
@@ -124,6 +126,7 @@ dialog{border:1px solid var(--line);border-radius:16px;background:var(--bg);colo
 
 <main class="wrap">
  <form class="card" id="login" novalidate>
+  <div class="lg big" role="img" aria-label="Logo Koperasi Konsumen Mandiri"></div>
   <h1>Masuk anggota</h1>
   <div class="f"><label for="c">Nomor anggota</label><input id="c" type="text" placeholder="contoh: KKM001" autocapitalize="characters" autocomplete="username" required></div>
   <div class="f"><label for="p">Password</label><div class="pw-wrap"><input id="p" type="password" autocomplete="current-password" required><button type="button" class="pw-eye" data-eye="p" aria-label="Tampilkan password">👁</button></div></div>
@@ -140,7 +143,7 @@ dialog{border:1px solid var(--line);border-radius:16px;background:var(--bg);colo
    <button class="btn alt sm" id="mrf" type="button">Muat ulang data</button>
   </div>
 
-  <!-- 3 & 4. NOTIFIKASI VERIFIKASI PINJAMAN, DANSOS & PEMBAYARAN CICILAN MASUK -->
+  <!-- NOTIFIKASI VERIFIKASI PINJAMAN, DANSOS & PEMBAYARAN CICILAN MASUK -->
   <div class="notif-box" id="notif-wrap">
    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
     <strong style="font-size:15px">🔔 Notifikasi & Catatan Transaksi Akun</strong>
@@ -155,8 +158,8 @@ dialog{border:1px solid var(--line);border-radius:16px;background:var(--bg);colo
 
   <!-- Navigasi Sub-Menu Portal Anggota -->
   <div class="nav-tabs" id="mtabs" role="group" aria-label="Menu Anggota">
-   <button class="ntab" type="button" data-mt="pinjaman" aria-pressed="true">Pinjaman & Monitoring</button>
-   <button class="ntab" type="button" data-mt="dansos" aria-pressed="false">Dana Sosial <span class="ncount" id="ds-cnt">0</span></button>
+   <button class="ntab" type="button" data-mt="pinjaman" aria-pressed="true">Pinjaman & Monitoring <span class="ncount" id="loan-cnt" hidden>0</span></button>
+   <button class="ntab" type="button" data-mt="dansos" aria-pressed="false">Dana Sosial <span class="ncount" id="ds-cnt" hidden>0</span></button>
    <button class="ntab" type="button" data-mt="laporan" aria-pressed="false">Laporan Usaha (PDF)</button>
   </div>
 
@@ -164,11 +167,11 @@ dialog{border:1px solid var(--line);border-radius:16px;background:var(--bg);colo
   <div id="sec-pinjaman">
    <div class="grid">
     <form class="card" id="ap" novalidate>
-     <h2>Ajukan pinjaman baru</h2>
+     <h2>Ajukan pinjaman baru (0% Tanpa Bunga)</h2>
      <div class="f"><label for="a">Nominal pinjaman (Rp)</label><input id="a" type="text" inputmode="numeric" placeholder="contoh: 5.000.000"></div>
-     <div class="f"><label for="t">Tenor</label><select id="t"><option>3</option><option>6</option><option selected>12</option><option>24</option></select></div>
+     <div class="f"><label for="t">Tenor (bulan)</label><select id="t"><option>3</option><option>6</option><option>10</option><option selected>12</option><option>18</option><option>24</option></select></div>
      <div class="f"><label for="pu">Tujuan pinjaman</label><textarea id="pu" rows="2" maxlength="255" placeholder="contoh: Kebutuhan pendidikan / renovasi rumah"></textarea></div>
-     <div class="res" aria-live="polite">Estimasi cicilan per bulan<br><b id="sim">—</b><br><small id="st" style="color:var(--mute)"></small></div>
+     <div class="res" aria-live="polite">Estimasi cicilan per bulan (0% Tanpa Bunga)<br><b id="sim">—</b><br><small id="st" style="color:var(--mute)"></small></div>
      <button class="btn" style="width:100%" type="submit">Kirim pengajuan</button>
      <div class="msg" id="am" role="status"></div>
     </form>
@@ -288,7 +291,7 @@ dialog{border:1px solid var(--line);border-radius:16px;background:var(--bg);colo
 <script src="config.js"></script>
 <script>
 var API=window.KKM_API||'';
-var RATE=1;
+var RATE=0; // Pinjaman 0% tanpa bunga
 var $=function(i){return document.getElementById(i)};
 function ss(k,v){try{if(v===undefined)return sessionStorage.getItem(k)||'';if(v===null)sessionStorage.removeItem(k);else sessionStorage.setItem(k,v)}catch(e){return ''}}
 var S={token:ss('kkm_m'),loans:[],inst:[],payments:[],dansos:[],reps:[]};
@@ -307,6 +310,28 @@ document.addEventListener('click',function(e){
  var eye=e.target.closest('[data-eye]');
  if(eye){var inp=$(eye.dataset.eye);if(inp)inp.type=inp.type==='password'?'text':'password'}
 });
+
+function setMemberBadge(id,n){
+ var el=$(id);if(!el)return;
+ n=parseInt(n,10)||0;
+ el.textContent=n;
+ el.hidden=n<=0;
+}
+function refreshMemberBadges(){
+ // Pinjaman: lencana hanya menghitung pengajuan yang masih pending (hilang otomatis saat disetujui / ditolak)
+ var pendLoans=(S.loans||[]).filter(function(l){return l.status==='pending'}).length;
+ setMemberBadge('loan-cnt',pendLoans);
+
+ // Dana Sosial: lencana menghitung pengajuan yang masih pending ATAU sudah disetujui tetapi anggota belum konfirmasi diterima/tidak diterima
+ var activeDs=(S.dansos||[]).filter(function(d){
+  var st=String(d.status||'pending').trim();
+  var rec=String(d.member_receipt_status||'').trim();
+  if(st==='pending')return true;
+  if(st==='approved'&&!rec)return true;
+  return false;
+ }).length;
+ setMemberBadge('ds-cnt',activeDs);
+}
 
 /* Navigasi Tab */
 $('mtabs').onclick=function(e){
@@ -338,9 +363,10 @@ $('login').addEventListener('submit',function(e){
 var LL={pending:'Proses Verifikasi Pengurus',approved:'Sudah ACC (Berjalan)',rejected:'Ditolak',paid_off:'Lunas'};
 
 function hitungSisaPinjaman(l){
+ var p=Number(l.amount_approved||l.amount_requested)||0;
  var totalTagihan=Number(l.total_payable)||0;
  if(!totalTagihan){
-  var p=Number(l.amount_requested)||0,n=Number(l.tenor_months)||0,r=Number(l.interest_rate_pct)||1;
+  var n=Number(l.tenor_months)||0,r=l.interest_rate_pct!=null?Number(l.interest_rate_pct):RATE;
   totalTagihan=p+Math.round(p*(r/100)*n);
  }
  var pays=(S.payments||[]).filter(function(x){return x.loan_code===l.loan_code});
@@ -421,6 +447,7 @@ function load(){
    if(l.status==='pending'){pengajuanProses++}
   });
   S.k={left:totalSisaHutang,aktif:pinjamanAktif,proses:pengajuanProses};
+  refreshMemberBadges();
   renderK();
   renderNotif();
   renderLoans();
@@ -463,7 +490,7 @@ function renderLoans(){
    stepHtml+
    '<div class="meta">'+
     '<div>Tujuan<br><b>'+esc(l.purpose)+'</b></div>'+
-    '<div>Total Kewajiban (Pokok + Jasa)<br><b>'+rp(h.totalTagihan)+'</b></div>'+
+    '<div>Total Kewajiban (0% Tanpa Bunga)<br><b>'+rp(h.totalTagihan)+'</b></div>'+
     '<div>Sisa Hutang<br><b style="color:'+(h.sisa>0?'var(--bad)':'var(--ok)')+';font-size:16px">'+rp(h.sisa)+'</b></div>'+
    '</div>'+
    riwayatBayarHtml+
@@ -473,7 +500,7 @@ function renderLoans(){
 
 function renderDansos(){
  var D=(S.dansos||[]).slice().reverse();
- $('ds-cnt').textContent=D.length;
+ refreshMemberBadges();
  if(!D.length){$('ds-list').innerHTML='<p class="empty">Belum ada riwayat pengajuan dana sosial.</p>';return}
  var DL={pending:'Proses Verifikasi',approved:'Sudah ACC / Cair',rejected:'Ditolak'};
  $('ds-list').innerHTML=D.map(function(d){
@@ -554,8 +581,9 @@ function fmtRibuan(el){
 function sim(){
  var P=fmtRibuan($('a')),n=parseInt($('t').value,10);
  if(!P){$('sim').textContent='—';$('st').textContent='';return}
- var jasa=Math.round(P*RATE/100*n),tot=P+jasa;
- $('sim').textContent=rp(Math.floor(tot/n));$('st').textContent='Total kewajiban '+rp(tot)+' selama '+n+' bulan (jasa '+RATE+'% per bulan)';
+ var tot=P,per=Math.floor(tot/n),last=tot-per*(n-1);
+ $('sim').textContent=rp(per);
+ $('st').textContent='Total kewajiban '+rp(tot)+' (0% tanpa bunga) selama '+n+' bulan'+(Math.round(last)!==per?' (cicilan terakhir '+rp(last)+')':'');
 }
 $('a').addEventListener('input',sim);$('t').addEventListener('input',sim);
 
