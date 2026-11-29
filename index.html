@@ -125,6 +125,10 @@ tbody tr:last-child td{border-bottom:0}
 label{display:block;font-weight:600;font-size:14px;margin:0 0 6px}
 input,select,textarea{width:100%;min-height:44px;padding:10px 13px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font:inherit;transition:border-color .15s,box-shadow .15s}
 input:focus,select:focus,textarea:focus{border-color:var(--navy2);box-shadow:0 0 0 3px rgba(37,87,167,.12);outline:none}
+.phone-wrap{display:flex;align-items:stretch}
+.phone-pre{display:inline-flex;align-items:center;padding:0 13px;background:var(--surf);border:1px solid var(--line);border-right:0;border-radius:10px 0 0 10px;font-weight:700;font-size:14.5px;color:var(--navy);user-select:none}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .phone-pre{color:var(--ink)}}
+.phone-wrap input{border-radius:0 10px 10px 0}
 .f{margin-bottom:16px}.err{color:#c0392b;font-size:13px;min-height:18px;margin-top:4px;font-weight:500}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .err{color:#ff8a7a}}
 .res{background:var(--surf);border:1px solid var(--line);border-radius:12px;padding:16px 18px;margin-top:8px}
@@ -440,7 +444,14 @@ nav > ul{display:flex}.menu{display:none}#mnav{display:none!important}.hdr-cta{d
    <h3>Formulir pendaftaran</h3>
    <div class="f"><label for="nm">Nama lengkap</label><input id="nm" autocomplete="name" required><div class="err" id="e1"></div></div>
    <div class="f"><label for="nik">NIK (16 digit)</label><input id="nik" inputmode="numeric" maxlength="16" required><div class="err" id="e2"></div></div>
-   <div class="f"><label for="hp">Nomor HP / WhatsApp</label><input id="hp" type="tel" autocomplete="tel" required><div class="err" id="e3"></div></div>
+   <div class="f">
+    <label for="hp">Nomor HP / WhatsApp</label>
+    <div class="phone-wrap">
+     <span class="phone-pre">+62</span>
+     <input id="hp" type="tel" inputmode="numeric" autocomplete="tel-national" placeholder="81234567890" maxlength="14" required>
+    </div>
+    <div class="err" id="e3"></div>
+   </div>
    <div class="f"><label for="em">Alamat Email Aktif</label><input id="em" type="email" autocomplete="email" placeholder="nama@email.com" required><div class="err" id="e5"></div><small style="color:var(--mute);display:block;margin-top:3px">Nomor anggota dan password akun login akan dikirim otomatis ke email ini saat pendaftaran disetujui.</small></div>
    <div class="f"><label for="al">Alamat domisili</label><textarea id="al" rows="2" required></textarea><div class="err" id="e4"></div></div>
    <div aria-hidden="true" style="position:absolute;left:-9999px"><label for="hp2">Jangan diisi</label><input id="hp2" tabindex="-1" autocomplete="off"></div>
@@ -518,22 +529,31 @@ function sim(){
 }
 ['pa','pt','pr'].forEach(function(i){$(i).addEventListener('input',sim)});sim();
 
+$('hp').addEventListener('input',function(){
+ var v=this.value.replace(/\D/g,'');
+ if(v.indexOf('62')===0)v=v.slice(2);
+ v=v.replace(/^0+/,'');
+ this.value=v;
+});
+
 $('reg').addEventListener('submit',function(e){
  e.preventDefault();var ok=true;
  function chk(id,eid,bad,msg){$(eid).textContent=bad?msg:'';if(bad)ok=false}
+ var hpSisa=$('hp').value.replace(/\D/g,'');
  chk('nm','e1',!$('nm').value.trim(),'Nama wajib diisi.');
  chk('nik','e2',!/^\d{16}$/.test($('nik').value),'NIK harus 16 digit angka.');
- chk('hp','e3',!/^[0-9+\-\s]{9,}$/.test($('hp').value.trim()),'Isi nomor HP yang valid.');
+ chk('hp','e3',!/^8\d{8,12}$/.test(hpSisa),'Lanjutkan dengan angka 8 (contoh: 81234567890).');
  chk('em','e5',!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test($('em').value.trim()),'Isi alamat email aktif yang valid.');
  chk('al','e4',!$('al').value.trim(),'Alamat wajib diisi.');
  if(!ok){$('rok').textContent='';return}
  if(!API){$('rok').className='ok';$('rok').textContent='Mode demo: data lolos pemeriksaan tetapi belum dikirim ke mana pun.';return}
  var btn=e.target.querySelector('button'),f=e.target;
+ var fullPhone='62'+hpSisa;
  var body={
   name:$('nm').value.trim(),
   full_name:$('nm').value.trim(),
   nik:$('nik').value.trim(),
-  phone:$('hp').value.trim(),
+  phone:fullPhone,
   email:$('em').value.trim(),
   address:$('al').value.trim(),
   savings:($('sp').value||'').replace(/\D/g,''),
