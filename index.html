@@ -238,7 +238,7 @@ nav > ul{display:flex}.menu{display:none}#mnav{display:none!important}.hdr-cta{d
   <div>
    <p class="eyebrow">Cikarang Pusat, Kabupaten Bekasi</p>
    <h1>Kesejahteraan Anggota adalah Prioritas Kami.</h1>
-   <p class="lead">Koperasi Konsumen Mandiri menjual barang dan makanan kemasan, menyediakan makanan jadi setiap hari, melayani simpan pinjam, serta menyalurkan dana sosial untuk anggota.</p>
+   <p class="lead">Koperasi Konsumen Mandiri menjual barang dan makanan kemasan, menyediakan makanan jadi setiap hari, melayani simpan pinjam tanpa bunga, serta menyalurkan dana sosial untuk anggota.</p>
    <div class="cta"><a class="btn" href="#anggota">Daftar jadi anggota</a><a class="btn ghost" href="anggota.html">Masuk Portal Anggota</a></div>
   </div>
 
@@ -319,7 +319,7 @@ nav > ul{display:flex}.menu{display:none}#mnav{display:none!important}.hdr-cta{d
   <div class="units">
    <div class="unit"><span class="n">01</span><h3>Barang & makanan kemasan</h3><p>Penjualan barang kebutuhan sehari-hari dan makanan kemasan.</p></div>
    <div class="unit"><span class="n">02</span><h3>Makanan jadi harian</h3><p>Makanan siap santap yang disediakan setiap hari.</p></div>
-   <div class="unit"><span class="n">03</span><h3>Simpan pinjam anggota</h3><p>Pengajuan pinjaman dengan tenor 3, 6, 12, atau 24 bulan dengan rincian cicilan dan sisa hutang yang transparan.</p></div>
+   <div class="unit"><span class="n">03</span><h3>Simpan pinjam anggota</h3><p>Pengajuan pinjaman tanpa bunga (0%) dengan rincian cicilan dan sisa hutang yang transparan.</p></div>
   </div>
  </div>
 </section>
@@ -414,15 +414,15 @@ nav > ul{display:flex}.menu{display:none}#mnav{display:none!important}.hdr-cta{d
  <div class="wrap two">
   <div>
    <h2 class="t">Simpan pinjam</h2>
-   <p class="sub">Hanya anggota aktif yang dapat mengajukan pinjaman. Pembayaran cicilan dicatat secara fleksibel sesuai pembayaran masuk dan sisa hutang diperbarui otomatis.</p>
+   <p class="sub">Hanya anggota aktif yang dapat mengajukan pinjaman <b>tanpa bunga (0%)</b>. Pembayaran cicilan dicatat secara fleksibel sesuai pembayaran masuk dan sisa hutang diperbarui otomatis.</p>
    <p style="color:var(--mute)">Pengajuan, pantauan status ACC, rincian pembayaran cicilan masuk, dan sisa hutang dapat diakses langsung di Portal Anggota.</p>
    <a class="btn ghost" href="anggota.html">Masuk untuk mengajukan</a>
   </div>
   <div class="card">
-   <h3>Simulasi cicilan</h3>
+   <h3>Simulasi cicilan (Tanpa Bunga / 0%)</h3>
    <div class="f"><label for="pa">Nominal pinjaman (Rp)</label><input id="pa" inputmode="numeric" value="5.000.000"></div>
-   <div class="f"><label for="pt">Tenor</label><select id="pt"><option>3</option><option>6</option><option selected>12</option><option>24</option></select></div>
-   <div class="f"><label for="pr">Jasa per bulan (%)</label><input id="pr" inputmode="decimal" value="1"></div>
+   <div class="f"><label for="pt">Tenor (bulan)</label><select id="pt"><option>3</option><option>6</option><option>10</option><option selected>12</option><option>18</option><option>24</option></select></div>
+   <div class="f"><label for="pr">Jasa / Bunga per bulan (%)</label><input id="pr" value="0% (Tanpa Bunga)" readonly style="background:var(--surf);font-weight:600;color:var(--ok)"></div>
    <div class="res" aria-live="polite">Estimasi cicilan per bulan<br><b id="ang">—</b><br><small id="tot" style="color:var(--mute)"></small></div>
   </div>
  </div>
@@ -521,13 +521,13 @@ function rp(n){return 'Rp '+Math.round(n).toLocaleString('id-ID')}
 function fmtRibuan(el){var raw=(el.value||'').replace(/\D/g,'');el.value=raw?parseInt(raw,10).toLocaleString('id-ID'):'';return parseInt(raw,10)||0}
 $('sp').addEventListener('input',function(){fmtRibuan($('sp'))});
 function sim(){
- var P=fmtRibuan($('pa')),n=parseInt($('pt').value,10),r=parseFloat(($('pr').value||'').replace(',','.'))||0;
+ var P=fmtRibuan($('pa')),n=parseInt($('pt').value,10);
  if(!P){$('ang').textContent='—';$('tot').textContent='';return}
- var jasa=P*(r/100)*n,total=P+jasa,per=Math.floor(total/n),last=total-per*(n-1);
+ var total=P,per=Math.floor(total/n),last=total-per*(n-1);
  $('ang').textContent=rp(per);
- $('tot').textContent='Total bayar '+rp(total)+' selama '+n+' bulan'+(Math.round(last)!==per?' (cicilan terakhir '+rp(last)+')':'');
+ $('tot').textContent='Total kewajiban '+rp(total)+' (0% tanpa bunga) selama '+n+' bulan'+(Math.round(last)!==per?' (cicilan terakhir '+rp(last)+')':'');
 }
-['pa','pt','pr'].forEach(function(i){$(i).addEventListener('input',sim)});sim();
+['pa','pt'].forEach(function(i){$(i).addEventListener('input',sim)});sim();
 
 $('hp').addEventListener('input',function(){
  var v=this.value.replace(/\D/g,'');
@@ -614,3 +614,6 @@ if(API){fetch(API+'?action=public').then(function(r){return r.json()}).then(func
 <script>(function(){var f=document.getElementById("fab"),h=document.querySelector("header");function s(){var y=window.scrollY||0;f.classList.toggle("show",y>600);h.classList.toggle("scrolled",y>20)}addEventListener("scroll",s,{passive:true});s()})();</script>
 </body>
 </html>
+```[cite: 15]
+
+Jika Anda juga ingin **`admin.html`** dan **`anggota.html`** langsung disusun utuh dengan perbaikan logo, pinjaman 0%, lencana angka otomatis hilang, serta notifikasi upload laporan keuangan, silakan lampirkan file tersebut kapan saja.
