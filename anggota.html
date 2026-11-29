@@ -292,6 +292,13 @@ var RATE=1;
 var $=function(i){return document.getElementById(i)};
 function ss(k,v){try{if(v===undefined)return sessionStorage.getItem(k)||'';if(v===null)sessionStorage.removeItem(k);else sessionStorage.setItem(k,v)}catch(e){return ''}}
 var S={token:ss('kkm_m'),loans:[],inst:[],payments:[],dansos:[],reps:[]};
+function getMemRead(){try{return JSON.parse(localStorage.getItem('kkm_mem_read_'+(S.member_code||'x'))||'{}')}catch(e){return{}}}
+function markMemRead(ids){
+ var m=getMemRead();
+ (Array.isArray(ids)?ids:[ids]).forEach(function(id){if(id)m[id]=1});
+ try{localStorage.setItem('kkm_mem_read_'+(S.member_code||'x'),JSON.stringify(m))}catch(e){}
+ renderNotif();
+}
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
 function rp(n){return 'Rp '+Math.round(Number(n)||0).toLocaleString('id-ID')}
 function dt(s){if(!s)return '-';var d=new Date(s);return isNaN(d)?s:d.toLocaleDateString('id-ID',{day:'numeric',month:'short',year:'numeric'})}
@@ -347,44 +354,53 @@ function hitungSisaPinjaman(l){
 }
 
 function renderNotif(){
- var items=[];
+ var items=[], readMap=getMemRead();
  (S.loans||[]).forEach(function(l){
   var h=hitungSisaPinjaman(l);
   if(l.status==='approved'){
-   items.push({cls:'ok',time:l.approved_at||l.submitted_at,text:'✅ Pinjaman <b>'+esc(l.loan_code)+'</b> ('+rp(l.amount_requested)+') <b>SUDAH ACC</b>. Sisa hutang saat ini: <b>'+rp(h.sisa)+'</b>.'});
+   items.push({id:'mloan_acc_'+l.loan_code,tab:'pinjaman',cls:'ok',time:l.approved_at||l.submitted_at,text:'✅ Pinjaman <b>'+esc(l.loan_code)+'</b> ('+rp(l.amount_requested)+') <b>SUDAH ACC</b>. Sisa hutang: <b>'+rp(h.sisa)+'</b>.'});
   }else if(l.status==='pending'){
-   items.push({cls:'warn',time:l.submitted_at,text:'⏳ Pengajuan pinjaman <b>'+esc(l.loan_code)+'</b> ('+rp(l.amount_requested)+') sedang dalam <b>PROSES</b> verifikasi pengurus.'});
+   items.push({id:'mloan_pend_'+l.loan_code,tab:'pinjaman',cls:'warn',time:l.submitted_at,text:'⏳ Pengajuan pinjaman <b>'+esc(l.loan_code)+'</b> ('+rp(l.amount_requested)+') sedang dalam <b>PROSES</b> verifikasi pengurus.'});
   }else if(l.status==='rejected'){
-   items.push({cls:'bad',time:l.approved_at||l.submitted_at,text:'❌ Pengajuan pinjaman <b>'+esc(l.loan_code)+'</b> ('+rp(l.amount_requested)+') ditolak pengurus.'});
+   items.push({id:'mloan_rej_'+l.loan_code,tab:'pinjaman',cls:'bad',time:l.approved_at||l.submitted_at,text:'❌ Pengajuan pinjaman <b>'+esc(l.loan_code)+'</b> ('+rp(l.amount_requested)+') ditolak pengurus.'});
   }else if(l.status==='paid_off'){
-   items.push({cls:'ok',time:l.approved_at||l.submitted_at,text:'🎉 Pinjaman <b>'+esc(l.loan_code)+'</b> telah dinyatakan <b>LUNAS</b>.'});
+   items.push({id:'mloan_off_'+l.loan_code,tab:'pinjaman',cls:'ok',time:l.approved_at||l.submitted_at,text:'🎉 Pinjaman <b>'+esc(l.loan_code)+'</b> telah dinyatakan <b>LUNAS</b>.'});
   }
  });
 
  (S.payments||[]).forEach(function(p){
   var l=S.loans.filter(function(x){return x.loan_code===p.loan_code})[0];
   var sisaInfo=l?' Sisa hutang: <b>'+rp(hitungSisaPinjaman(l).sisa)+'</b>.':'';
-  items.push({cls:'ok',time:p.paid_at,text:'💵 Pembayaran cicilan masuk sebesar <b>'+rp(p.amount_paid)+'</b> untuk pinjaman <b>'+esc(p.loan_code)+'</b>'+(p.note?' ('+esc(p.note)+')':'')+'.'+sisaInfo});
+  items.push({id:'mpay_'+p.payment_id,tab:'pinjaman',cls:'ok',time:p.paid_at,text:'💵 Pembayaran cicilan masuk sebesar <b>'+rp(p.amount_paid)+'</b> untuk pinjaman <b>'+esc(p.loan_code)+'</b>'+(p.note?' ('+esc(p.note)+')':'')+'.'+sisaInfo});
  });
 
  (S.dansos||[]).forEach(function(d){
   var st=String(d.status||'pending').trim();
+  var rec=String(d.member_receipt_status||'').trim();
   if(st==='approved'){
-   items.push({cls:'ok',time:d.verified_at||d.created_at,text:'✅ Pengajuan Dana Sosial <b>'+esc(d.dansos_code)+'</b> ('+esc(d.jenis_dana_sosial)+') <b>DISETUJUI</b> (Rp 1.000.000 ke '+esc(d.nomor_rekening)+').'});
+   var extra=!rec?' <b>Klik untuk konfirmasi santunan sudah diterima / belum diterima.</b>':'';
+   items.push({id:'mds_acc_'+d.dansos_code+(d.transfer_bukti_id?'_tf':''),tab:'dansos',cls:'ok',time:d.verified_at||d.created_at,text:'✅ Pengajuan Dana Sosial <b>'+esc(d.dansos_code)+'</b> ('+esc(d.jenis_dana_sosial)+') <b>DISETUJUI</b> (Rp 1.000.000 ke '+esc(d.nomor_rekening)+').'+(d.transfer_bukti_url?' Bukti transfer sudah diunggah pengurus.':'')+extra});
   }else if(st==='pending'){
-   items.push({cls:'warn',time:d.created_at,text:'⏳ Pengajuan Dana Sosial <b>'+esc(d.dansos_code)+'</b> ('+esc(d.jenis_dana_sosial)+') sedang <b>PROSES</b> verifikasi pengurus.'});
+   items.push({id:'mds_pend_'+d.dansos_code,tab:'dansos',cls:'warn',time:d.created_at,text:'⏳ Pengajuan Dana Sosial <b>'+esc(d.dansos_code)+'</b> ('+esc(d.jenis_dana_sosial)+') sedang <b>PROSES</b> verifikasi pengurus.'});
   }else if(st==='rejected'){
-   items.push({cls:'bad',time:d.verified_at||d.created_at,text:'❌ Pengajuan Dana Sosial <b>'+esc(d.dansos_code)+'</b> ditolak pengurus.'});
+   items.push({id:'mds_rej_'+d.dansos_code,tab:'dansos',cls:'bad',time:d.verified_at||d.created_at,text:'❌ Pengajuan Dana Sosial <b>'+esc(d.dansos_code)+'</b> ditolak pengurus.'});
   }
  });
 
  items.sort(function(a,b){return String(b.time||'').localeCompare(String(a.time||''))});
- $('notif-badge').textContent=items.length+' catatan';
- $('notif-list').innerHTML=items.length
-  ?items.map(function(n){return '<div class="notif-item '+n.cls+'"><div>'+n.text+'</div><small style="color:var(--mute);white-space:nowrap">'+dt(n.time)+'</small></div>'}).join('')
-  :'<div style="font-size:13.5px;color:var(--mute)">Belum ada notifikasi aktivitas.</div>';
-}
+ var unread=items.filter(function(x){return !readMap[x.id]});
+ S.unreadNotifs=unread;
 
+ $('notif-badge').innerHTML=unread.length+' belum dibaca'+(unread.length?' · <button type="button" class="btn sm alt" id="mem-read-all" style="min-height:24px;padding:0 8px;font-size:11.5px">Tandai semua dibaca</button>':'');
+ $('notif-list').innerHTML=unread.length
+  ?unread.map(function(n){
+    return '<div class="notif-item '+n.cls+'" data-mnid="'+esc(n.id)+'" data-mtab="'+esc(n.tab)+'" style="cursor:pointer">'+
+     '<div style="flex:1">'+n.text+' <small style="color:var(--mute)">('+dt(n.time)+')</small></div>'+
+     '<button type="button" class="btn sm alt" data-mread="'+esc(n.id)+'" style="flex:none">Tandai dibaca</button>'+
+    '</div>';
+   }).join('')
+  :'<div style="font-size:13.5px;color:var(--mute)">Semua notifikasi sudah dibaca.</div>';
+}
 function load(){
  $('list').innerHTML='<p class="empty">Memuat data keanggotaan…</p>';
  call({action:'mloans',token:S.token}).then(function(j){
@@ -462,11 +478,32 @@ function renderDansos(){
  var DL={pending:'Proses Verifikasi',approved:'Sudah ACC / Cair',rejected:'Ditolak'};
  $('ds-list').innerHTML=D.map(function(d){
   var st=String(d.status||'pending').trim();
+  var rec=String(d.member_receipt_status||'').trim();
   var bCls=st==='approved'?'active':st==='rejected'?'rejected':'pending';
+  var tfUrl=d.transfer_bukti_url||(d.transfer_bukti_id?'https://drive.google.com/file/d/'+d.transfer_bukti_id+'/view':'');
+  var tfHtml=(st==='approved'&&tfUrl)
+   ?'<a href="'+esc(tfUrl)+'" target="_blank" rel="noopener" style="font-weight:700">📄 Lihat Bukti Transfer</a>'
+   :(st==='approved'?'<span style="color:var(--mute)">Menunggu upload bukti transfer</span>':'—');
+
+  var confirmHtml='';
+  if(st==='approved'){
+   if(rec==='received'){
+    confirmHtml='<div style="margin-top:8px"><span class="badge active">✓ Sudah Anda Terima ('+dt(d.member_receipt_at)+')</span></div>';
+   }else if(rec==='not_received'){
+    confirmHtml='<div style="margin-top:8px;display:flex;flex-wrap:wrap;align-items:center;gap:8px"><span class="badge rejected">✕ Dilaporkan Belum Diterima</span><button type="button" class="btn sm ok" data-dsconf="received" data-code="'+esc(d.dansos_code)+'">Ubah: Sudah Diterima</button></div>';
+   }else{
+    confirmHtml='<div style="margin-top:10px;padding:10px 12px;border-radius:10px;background:var(--surf);border:1px solid var(--line)">'+
+     '<div style="font-size:13px;font-weight:700;margin-bottom:6px">Konfirmasi penerimaan santunan di rekening Anda:</div>'+
+     '<div class="acts"><button type="button" class="btn sm ok" data-dsconf="received" data-code="'+esc(d.dansos_code)+'">✓ Sudah Diterima</button><button type="button" class="btn sm bad" data-dsconf="not_received" data-code="'+esc(d.dansos_code)+'">✕ Belum Diterima</button></div>'+
+    '</div>';
+   }
+  }
+
   return '<article class="item">'+
    '<div class="top"><div><h3>'+esc(d.jenis_dana_sosial)+'</h3><span style="font-size:13px;color:var(--mute)">Kode: '+esc(d.dansos_code)+' · '+dt(d.created_at)+'</span></div>'+
    '<span class="badge '+bCls+'">'+esc(DL[st]||st)+'</span></div>'+
-   '<div class="meta"><div>Rekening Tujuan<br><b>'+esc(d.nomor_rekening)+'</b></div><div>Nominal Santunan<br><b>Rp 1.000.000</b></div></div>'+
+   '<div class="meta"><div>Rekening Tujuan<br><b>'+esc(d.nomor_rekening)+'</b></div><div>Nominal Santunan<br><b>Rp 1.000.000</b></div><div>Bukti Transfer Pengurus<br>'+tfHtml+'</div></div>'+
+   confirmHtml+
   '</article>';
  }).join('');
 }
@@ -618,6 +655,33 @@ $('pwf').addEventListener('submit',function(e){
   b.disabled=false;if(j.expired){$('pw').close();logout(j.error);return}
   if(j.ok){m.style.color='var(--ok)';m.textContent='Password berhasil diganti.';e.target.reset();setTimeout(function(){$('pw').close()},1200)}else m.textContent=j.error||'Gagal.';
  }).catch(function(){b.disabled=false;m.textContent='Koneksi gagal.'});
+});
+document.addEventListener('click',function(e){
+ var rbtn=e.target.closest('[data-mread]');
+ if(rbtn){e.stopPropagation();markMemRead(rbtn.dataset.mread);return}
+ if(e.target.id==='mem-read-all'){markMemRead((S.unreadNotifs||[]).map(function(x){return x.id}));return}
+ var ncard=e.target.closest('[data-mnid]');
+ if(ncard){
+  markMemRead(ncard.dataset.mnid);
+  var tabBtn=document.querySelector('[data-mt="'+ncard.dataset.mtab+'"]');
+  if(tabBtn)tabBtn.click();
+  return;
+ }
+
+ var cbtn=e.target.closest('[data-dsconf]');
+ if(cbtn){
+  var code=cbtn.dataset.code, st=cbtn.dataset.dsconf;
+  var lbl=st==='received'?'SUDAH DITERIMA':'BELUM DITERIMA';
+  if(!confirm('Konfirmasi bahwa santunan '+code+' '+lbl+' di rekening Anda?'))return;
+  cbtn.disabled=true;
+  call({action:'mdansos_confirm',token:S.token,dansos_code:code,receipt_status:st}).then(function(j){
+   if(j.expired){logout(j.error);return}
+   cbtn.disabled=false;
+   if(!j.ok){alert(j.error||'Gagal menyimpan konfirmasi.');return}
+   alert('Konfirmasi '+lbl+' berhasil dikirim ke pengurus.');
+   load();
+  }).catch(function(){cbtn.disabled=false;alert('Koneksi gagal.')});
+ }
 });
 if(S.token){show(false);load()}else show(true);
 </script>
