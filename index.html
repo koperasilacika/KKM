@@ -1,611 +1,479 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="id">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Koperasi Konsumen Mandiri — Kesejahteraan Anggota</title>
-<meta name="theme-color" content="#0b2447">
-<link rel="icon" type="image/png" href="logo.png">
-<meta name="description" content="Koperasi Konsumen Mandiri, Cikarang Pusat: Kesejahteraan Anggota adalah Prioritas Kami.">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Koperasi Konsumen Mandiri — Lapas Kelas IIA Cikarang</title>
+<meta name="description" content="Portal resmi Koperasi Konsumen Mandiri Lapas Kelas IIA Cikarang: simpan pinjam, dana sosial, pendaftaran anggota, dan laporan usaha.">
 <style>
-:root{--bg:#fff;--surf:#f4f7fc;--ink:#0f1b33;--mute:#4b5a75;--brand:#0b2447;--navy:#0b2447;--navy2:#2557a7;--logo:url(logo.png);--on:#fff;--line:#dfe6f2;--acc:#fbc31d;--ok:#15803d;--sh:0 6px 24px rgba(11,36,71,.06);box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#07142a;--surf:#0d1f3d;--ink:#eef3fb;--mute:#9bb0cf;--navy:#2f5fb3;--navy2:#6ea0f0;--line:#1e3559;--ok:#4ade80;--sh:0 8px 28px rgba(0,0,0,.35)}}
-:root[data-theme="dark"]{--bg:#07142a;--surf:#0d1f3d;--ink:#eef3fb;--mute:#9bb0cf;--navy:#2f5fb3;--navy2:#6ea0f0;--line:#1e3559;--ok:#4ade80;--sh:0 8px 28px rgba(0,0,0,.35)}
-*,*::before,*::after{box-sizing:inherit}
-html{scroll-behavior:smooth;scroll-padding-top:calc(78px + env(safe-area-inset-top,0px))}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Plus Jakarta Sans",system-ui,-apple-system,"Segoe UI",sans-serif;font-variant-numeric:tabular-nums;-webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent}
-body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:60}
-a{color:inherit}
-.skip{position:absolute;left:-999px;top:8px;background:var(--acc);color:#000;padding:10px 14px;z-index:99;border-radius:8px;font-weight:700}
-.skip:focus{left:8px}
-:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
-.wrap{max-width:1160px;margin:0 auto;padding:0 18px}
-
-/* Header & Navigasi */
-header{position:sticky;top:env(safe-area-inset-top,0px);z-index:50;background:rgba(255,255,255,.94);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) header{background:rgba(7,20,42,.92)}}
-:root[data-theme="dark"] header{background:rgba(7,20,42,.92)}
-.bar{display:flex;align-items:center;justify-content:space-between;min-height:70px;padding:6px 0;gap:12px}
-.brand{text-decoration:none;color:var(--navy);display:flex;align-items:center;gap:11px;flex:none}
-.brand-stack{display:flex;flex-direction:column;font-weight:800;font-size:13.5px;line-height:1.12;letter-spacing:-.015em;text-align:left}
-.lg{width:44px;height:44px;flex:none;border-radius:50%;background:#fff var(--logo) center/contain no-repeat;box-shadow:0 0 0 1px var(--line)}.lg.big{width:76px;height:76px;margin:0 0 14px;box-shadow:0 6px 18px rgba(0,0,0,.2)}.lg.mid{width:60px;height:60px;box-shadow:none}
-
-nav{flex:1;display:flex;justify-content:center}
-nav > ul{display:none;list-style:none;margin:0;padding:0;gap:6px;align-items:center;justify-content:center}
-nav li{position:relative}
-.nav-item{position:relative;display:inline-flex;align-items:center;justify-content:center;gap:5px;padding:9px 14px;border-radius:11px;border:0;background:transparent;text-decoration:none;font:600 14px "Plus Jakarta Sans",sans-serif;color:var(--mute);white-space:nowrap;cursor:pointer;overflow:hidden;transition:color .22s ease,background-color .22s ease,transform .14s cubic-bezier(.22,1,.36,1)}
-.nav-item::after{content:"";position:absolute;left:50%;bottom:4px;width:0;height:2.5px;border-radius:99px;background:var(--acc);transform:translateX(-50%);transition:width .24s cubic-bezier(.22,1,.36,1)}
-.nav-item:hover,.nav-item:focus-visible,.nav-item.active{color:var(--navy);background:rgba(37,87,167,.09)}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .nav-item:hover,:root:not([data-theme="light"]) .nav-item.active{color:#fff;background:rgba(110,160,240,.16)}}
-:root[data-theme="dark"] .nav-item:hover,:root[data-theme="dark"] .nav-item.active{color:#fff;background:rgba(110,160,240,.16)}
-.nav-item:hover::after,.nav-item.active::after{width:64%}
-.nav-item:active{transform:scale(.95);background:rgba(251,195,29,.25)}
-.chev{font-size:11px;transition:transform .2s ease}
-.has-sub:hover .chev,.has-sub.open .chev{transform:rotate(180deg)}
-
-.sub-menu{position:absolute;top:calc(100% + 6px);left:50%;transform:translateX(-50%) translateY(-6px);min-width:210px;background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:6px;box-shadow:0 16px 36px rgba(11,36,71,.16);list-style:none;margin:0;opacity:0;visibility:hidden;pointer-events:none;transition:opacity .2s ease,transform .2s cubic-bezier(.22,1,.36,1),visibility .2s}
-.has-sub:hover .sub-menu,.has-sub:focus-within .sub-menu,.has-sub.open .sub-menu{opacity:1;visibility:visible;pointer-events:auto;transform:translateX(-50%) translateY(0)}
-.sub-menu a{display:flex;align-items:center;justify-content:space-between;padding:10px 12px;border-radius:9px;text-decoration:none;font-size:13.5px;font-weight:600;color:var(--ink);transition:background .16s,color .16s,transform .12s}
-.sub-menu a:hover,.sub-menu a:focus-visible{background:rgba(37,87,167,.09);color:var(--navy2)}
-
-.nav-acts{display:flex;align-items:center;gap:8px;flex:none}
-.btn{position:relative;overflow:hidden;display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:0 20px;border-radius:11px;font-weight:600;text-decoration:none;border:2px solid var(--navy);background:var(--navy);color:var(--on);cursor:pointer;font-size:15px;font-family:inherit;transition:transform .16s cubic-bezier(.22,1,.36,1),box-shadow .2s ease,background-color .2s ease,border-color .2s ease}
-.btn:hover{transform:translateY(-2px);box-shadow:0 8px 20px rgba(11,36,71,.2)}
-.btn:active{transform:scale(.96)}
-.btn.ghost{background:transparent;color:var(--navy)}
-.btn.ghost:hover{background:rgba(37,87,167,.08)}
-.hdr-cta{display:none}
-
-.menu{width:44px;height:44px;padding:0;border:1px solid var(--line);background:var(--surf);color:var(--ink);border-radius:11px;display:inline-flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;cursor:pointer}
-.menu span{display:block;width:20px;height:2px;background:currentColor;border-radius:2px;transition:transform .24s,opacity .18s}
-.menu[aria-expanded="true"]{background:var(--navy);color:#fff;border-color:var(--navy)}
-.menu[aria-expanded="true"] span:nth-child(1){transform:translateY(7px) rotate(45deg)}
-.menu[aria-expanded="true"] span:nth-child(2){opacity:0}
-.menu[aria-expanded="true"] span:nth-child(3){transform:translateY(-7px) rotate(-45deg)}
-
-#mnav{display:none;border-top:1px solid var(--line);padding:14px 18px 22px;background:var(--bg);box-shadow:0 18px 36px rgba(11,36,71,.16);max-height:calc(100dvh - 70px);overflow-y:auto}
-#mnav.open{display:block}
-.mnav-list{max-width:480px;margin:0 auto;display:grid;gap:6px}
-.mgroup{border:1px solid var(--line);border-radius:12px;background:var(--surf);overflow:hidden}
-.mgroup-btn{width:100%;display:flex;align-items:center;justify-content:space-between;padding:12px 14px;border:0;background:transparent;color:var(--ink);font:700 15px "Plus Jakarta Sans",sans-serif;cursor:pointer}
-.mgroup-sub{display:grid;gap:2px;padding:0 8px 8px;border-top:1px solid var(--line);background:var(--bg)}
-.mgroup-sub[hidden]{display:none!important}
-.mlink{display:flex;align-items:center;justify-content:space-between;padding:11px 14px;text-decoration:none;font-weight:600;font-size:14.5px;border-radius:10px;color:var(--ink)}
-.mlink.top-link{border:1px solid var(--line);background:var(--surf);font-weight:700;font-size:15px}
-.mlink::after{content:"›";font-size:18px;color:var(--mute)}
-
-/* Hero & Slot Banner Foto */
-.hero{background:linear-gradient(145deg,#0b2447 0%,#14386e 100%);color:var(--on);padding:52px 0 64px}
-.hero .wrap{display:grid;gap:32px}
-.eyebrow{display:inline-block;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--acc);font-weight:700;margin:0 0 12px;background:rgba(251,195,29,.12);padding:4px 12px;border-radius:999px;border:1px solid rgba(251,195,29,.3)}
-h1{font-size:clamp(28px,5.5vw,50px);font-weight:800;line-height:1.12;margin:0 0 16px;letter-spacing:-.025em}
-.hero p.lead{font-size:17px;max-width:52ch;margin:0 0 26px;opacity:.9;line-height:1.65}
-.cta{display:flex;flex-wrap:wrap;gap:12px}
-.hero .btn{background:var(--acc);border-color:var(--acc);color:#0b2447;font-weight:700}
-.hero .btn.ghost{background:rgba(255,255,255,.08);color:#fff;border-color:rgba(255,255,255,.45)}
-
-/* Slot Banner Foto Dashboard Awal */
-.hero-banner{margin-top:26px;border-radius:20px;overflow:hidden;border:1px solid rgba(255,255,255,.22);background:rgba(255,255,255,.06);box-shadow:0 18px 40px rgba(0,0,0,.28);position:relative}
-.hero-banner-frame{position:relative;aspect-ratio:16/7;min-height:190px;max-height:300px;width:100%;display:flex;align-items:center;justify-content:center;overflow:hidden;background:linear-gradient(135deg,rgba(37,99,235,.24),rgba(251,195,29,.14))}
-.hero-banner-frame img{width:100%;height:100%;object-fit:cover;display:block}
-.hero-banner-placeholder{text-align:center;padding:24px;color:rgba(255,255,255,.82)}
-.hero-banner-placeholder strong{display:block;font-size:15px;color:var(--acc);margin-bottom:4px}
-.hero-banner-placeholder span{font-size:13px;opacity:.85}
-.hero-banner-cap{padding:10px 16px;background:rgba(4,11,26,.65);backdrop-filter:blur(8px);font-size:13px;color:#e2e8f0;display:flex;align-items:center;justify-content:space-between;gap:10px}
-
-.panel{background:rgba(255,255,255,.08);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.22);border-radius:18px;padding:24px;box-shadow:0 16px 36px rgba(0,0,0,.22)}
-.panel h2{font-size:13.5px;margin:0 0 14px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;opacity:.85}
-.stat{display:flex;justify-content:space-between;align-items:center;gap:14px;padding:14px 0;border-top:1px solid rgba(255,255,255,.16)}
-.stat:first-of-type{border-top:0}
-.stat span{font-size:15px;font-weight:500;opacity:.88}
-.stat b{font-size:clamp(36px,4.5vw,48px);line-height:1;font-weight:800;letter-spacing:-.03em;color:var(--acc);text-shadow:0 4px 16px rgba(251,195,29,.28)}.note{font-size:12.5px;opacity:.75;margin:12px 0 0}
-
-section{padding:72px 0}
-section.alt{background:var(--surf)}
-h2.t{font-size:clamp(25px,4vw,36px);font-weight:800;line-height:1.15;margin:0 0 10px;letter-spacing:-.02em;color:var(--navy)}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) h2.t,:root:not([data-theme="light"]) .brand{color:var(--ink)}}
-:root[data-theme="dark"] h2.t,:root[data-theme="dark"] .brand{color:var(--ink)}
-.sub{color:var(--mute);max-width:60ch;margin:0 0 30px;font-size:16px}
-.units{display:grid;gap:0;border-top:3px solid var(--acc);background:var(--bg);border-radius:0 0 14px 14px;padding:0 20px;border-left:1px solid var(--line);border-right:1px solid var(--line);border-bottom:1px solid var(--line);box-shadow:var(--sh)}
-.unit{display:grid;gap:6px;padding:22px 0;border-bottom:1px solid var(--line)}
-.unit:last-child{border-bottom:0}
-.unit .n{font-weight:800;color:var(--navy2);font-size:14px;letter-spacing:.04em}
-.unit h3{margin:0;font-size:19px;font-weight:700}.unit p{margin:0;color:var(--mute);font-size:15px}
-.two{display:grid;gap:24px}
-.card{background:var(--bg);border:1px solid var(--line);border-radius:16px;padding:24px;box-shadow:var(--sh)}
-.card h3{margin:0 0 12px;font-size:18px;font-weight:700;letter-spacing:-.01em}
-.card ul{margin:0;padding-left:20px;color:var(--mute)}
-table{width:100%;border-collapse:collapse;font-size:14.5px}
-th,td{text-align:left;padding:11px 10px;border-bottom:1px solid var(--line);vertical-align:top}
-th{color:var(--mute);font-weight:700;font-size:12px;text-transform:uppercase;letter-spacing:.04em}
-tbody tr:last-child td{border-bottom:0}
-.scroll{overflow-x:auto}
-.org-list{margin:0;padding-left:18px;color:var(--ink)}
-.org-list li{margin-bottom:2px}
-.news{display:grid;gap:18px}
-.post{border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--bg);box-shadow:var(--sh);transition:transform .18s ease,box-shadow .18s ease}
-.post:hover{transform:translateY(-3px);box-shadow:0 12px 28px rgba(11,36,71,.12)}
-.ph{height:140px;background:repeating-linear-gradient(135deg,var(--surf),var(--surf) 10px,var(--line) 10px,var(--line) 11px);display:grid;place-items:center;color:var(--mute);font-size:13px}
-.post div.b{padding:18px}.tag{font-size:11.5px;font-weight:700;color:var(--navy2);text-transform:uppercase;letter-spacing:.05em}
-.post h3{margin:6px 0;font-size:17px;font-weight:700;line-height:1.35}.post p{margin:0;color:var(--mute);font-size:14px}
-label{display:block;font-weight:600;font-size:14px;margin:0 0 6px}
-input,select,textarea{width:100%;min-height:44px;padding:10px 13px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font:inherit;transition:border-color .15s,box-shadow .15s}
-input:focus,select:focus,textarea:focus{border-color:var(--navy2);box-shadow:0 0 0 3px rgba(37,87,167,.12);outline:none}
-.f{margin-bottom:16px}.err{color:#c0392b;font-size:13px;min-height:18px;margin-top:4px;font-weight:500}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .err{color:#ff8a7a}}
-.res{background:var(--surf);border:1px solid var(--line);border-radius:12px;padding:16px 18px;margin-top:8px}
-.res b{font-size:25px;font-weight:800;color:var(--navy);letter-spacing:-.02em}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .res b{color:var(--ink)}}
-.steps{counter-reset:s;list-style:none;padding:0;margin:0 0 20px}
-.steps li{counter-increment:s;padding:12px 0 12px 42px;position:relative;border-bottom:1px solid var(--line);font-size:15px}
-.steps li::before{content:counter(s);position:absolute;left:0;top:11px;width:28px;height:28px;border-radius:50%;background:var(--acc);color:#0b2447;display:grid;place-items:center;font-size:13.5px;font-weight:800}
-.dansos-rules{list-style:none;padding:0;margin:0 0 18px;display:grid;gap:12px}
-.dansos-rules li{background:var(--bg);border:1px solid var(--line);border-left:4px solid var(--acc);border-radius:12px;padding:14px 16px;font-size:14.5px;line-height:1.55;box-shadow:var(--sh)}
-.dansos-rules li strong{display:block;color:var(--navy);font-size:15px;margin-bottom:3px}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .dansos-rules li strong{color:var(--ink)}}
-.nominal-pill{display:inline-block;margin-top:6px;font-size:12.5px;font-weight:700;color:var(--ok);background:rgba(21,128,61,.09);padding:3px 10px;border-radius:999px}
-[hidden]{display:none!important}
-.ok{color:var(--ok);font-weight:600}
-.lock-banner{margin-top:20px;padding:18px 20px;border-radius:14px;background:linear-gradient(135deg,rgba(11,36,71,.05),rgba(37,87,167,.08));border:1px solid var(--line);border-left:4px solid var(--acc);display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:14px}
-.lock-info{display:flex;align-items:center;gap:14px;flex:1;min-width:240px}
-.lock-ico{width:42px;height:42px;border-radius:12px;background:var(--brand);color:var(--acc);display:grid;place-items:center;flex:none}
-.lock-text strong{display:block;font-size:15px;font-weight:700;color:var(--ink);margin-bottom:2px}
-.lock-text span{display:block;font-size:13.5px;color:var(--mute);line-height:1.45}
-footer{background:var(--brand);color:var(--on);padding:44px 0}
-footer .wrap{display:grid;gap:10px;font-size:14px}footer a{color:var(--acc);font-weight:600;text-decoration:none}footer a:hover{text-decoration:underline}
-
-@media (min-width:960px){
-nav > ul{display:flex}.menu{display:none}#mnav{display:none!important}.hdr-cta{display:inline-flex}
-.hero .wrap{grid-template-columns:1.3fr .9fr;align-items:center}
-.unit{grid-template-columns:64px 1fr 1.4fr;align-items:baseline}
-.two{grid-template-columns:1fr 1fr}.news{grid-template-columns:repeat(3,1fr)}
+:root{
+  --bg:#f4f7fb;--card:#ffffff;--ink:#0f172a;--mute:#475569;--line:#e2e8f0;
+  --brand:#0f4c81;--brand2:#15803d;--accent:#f59e0b;--bad:#b91c1c;
+  --r:18px;--shadow:0 12px 30px rgba(15,23,42,.06);
 }
-@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
-.ph img{width:100%;height:100%;object-fit:cover;display:block}.post h3 a{text-decoration:none}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font:15.5px/1.6 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:var(--ink);background:var(--bg)}
+a{color:var(--brand);text-decoration:none}
+.wrap{max-width:1160px;margin:0 auto;padding:0 20px}
+
+/* Header */
+header{position:sticky;top:0;z-index:50;background:rgba(255,255,255,.88);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+.nav{display:flex;align-items:center;justify-content:space-between;gap:14px;min-height:68px;flex-wrap:wrap;padding:8px 0}
+.brand{display:flex;align-items:center;gap:12px;font-weight:800;color:var(--ink);font-size:17px}
+.logo{width:40px;height:40px;border-radius:12px;background:linear-gradient(135deg,var(--brand),var(--brand2));color:#fff;display:grid;place-items:center;font-weight:800;font-size:15px;box-shadow:0 6px 14px rgba(15,76,129,.25)}
+.nav-links{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.nav-links a{padding:8px 13px;border-radius:10px;color:var(--ink);font-weight:600;font-size:14px}
+.nav-links a:hover{background:#eef4fb;color:var(--brand)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 20px;border-radius:12px;border:0;background:var(--brand);color:#fff;font:inherit;font-weight:700;cursor:pointer;transition:.18s}
+.btn:hover{filter:brightness(1.06);transform:translateY(-1px)}
+.btn.ok{background:var(--brand2)}
+.btn.gold{background:var(--accent);color:#0f172a}
+.btn.glass{background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.35);color:#fff;backdrop-filter:blur(8px)}
+.btn.glass:hover{background:rgba(255,255,255,.26)}
+
+/* 1. HERO BANNER SLIDER ALA KOPNUS */
+.hero-kopnus{
+  position:relative;overflow:hidden;
+  background:radial-gradient(circle at 85% 20%,rgba(21,128,61,.55),transparent 45%),
+             linear-gradient(125deg,#072543 0%,#0f4c81 55%,#0e6b50 100%);
+  color:#fff;padding:34px 0 88px;
+}
+.hero-kopnus::before{
+  content:"";position:absolute;inset:0;
+  background-image:radial-gradient(rgba(255,255,255,.08) 1px,transparent 1px);
+  background-size:24px 24px;pointer-events:none;
+}
+.slider-wrap{position:relative;z-index:2}
+.slide{display:none;grid-template-columns:1.15fr .85fr;gap:32px;align-items:center;min-height:340px;animation:fadeSlide .45s ease}
+.slide.active{display:grid}
+@keyframes fadeSlide{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+.slide-pill{display:inline-flex;align-items:center;gap:8px;padding:6px 14px;border-radius:999px;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.25);font-size:12.5px;font-weight:700;letter-spacing:.3px;margin-bottom:14px}
+.slide h1{margin:0 0 12px;font-size:clamp(26px,3.6vw,40px);line-height:1.18;font-weight:800;letter-spacing:-.4px}
+.slide p{margin:0 0 22px;color:rgba(255,255,255,.88);font-size:16px;max-width:540px}
+.slide-acts{display:flex;gap:12px;flex-wrap:wrap}
+.slide-media{position:relative;border-radius:22px;overflow:hidden;border:1px solid rgba(255,255,255,.28);background:rgba(255,255,255,.1);box-shadow:0 22px 48px rgba(2,12,27,.35);aspect-ratio:16/10;display:flex;align-items:center;justify-content:center}
+.slide-media img{width:100%;height:100%;object-fit:cover;display:block}
+.slide-media-card{padding:26px;text-align:left;width:100%}
+.slide-media-card h3{margin:0 0 8px;font-size:20px}
+.slide-media-card ul{margin:0;padding-left:18px;color:rgba(255,255,255,.9);font-size:14.5px;line-height:1.7}
+.slider-ctrl{display:flex;align-items:center;justify-content:space-between;margin-top:20px}
+.slider-dots{display:flex;gap:8px}
+.dot{width:10px;height:10px;border-radius:999px;border:0;background:rgba(255,255,255,.35);cursor:pointer;padding:0;transition:.2s}
+.dot.active{width:28px;background:#f59e0b}
+.slider-arrows{display:flex;gap:8px}
+.arr{width:38px;height:38px;border-radius:50%;border:1px solid rgba(255,255,255,.3);background:rgba(255,255,255,.12);color:#fff;font-size:18px;cursor:pointer;display:grid;place-items:center}
+.arr:hover{background:rgba(255,255,255,.26)}
+
+/* 2. PANEL RINGKASAN KOPERASI GLASSMORPHISM */
+.glass-summary-wrap{position:relative;z-index:10;margin-top:-56px;margin-bottom:28px}
+.glass-panel{
+  background:rgba(255,255,255,.72);
+  backdrop-filter:blur(20px) saturate(160%);
+  -webkit-backdrop-filter:blur(20px) saturate(160%);
+  border:1px solid rgba(255,255,255,.85);
+  border-radius:24px;
+  padding:22px 24px;
+  box-shadow:0 20px 45px rgba(15,23,42,.10), inset 0 1px 0 rgba(255,255,255,.9);
+}
+.glass-head{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:16px}
+.glass-head h2{margin:0;font-size:16px;font-weight:800;color:var(--brand);letter-spacing:.2px}
+.glass-badge{font-size:12px;font-weight:700;padding:4px 12px;border-radius:999px;background:rgba(21,128,61,.12);color:var(--brand2);border:1px solid rgba(21,128,61,.25)}
+.glass-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.glass-item{
+  background:linear-gradient(145deg,rgba(255,255,255,.88),rgba(241,245,249,.62));
+  border:1px solid rgba(255,255,255,.95);
+  border-radius:18px;padding:16px 18px;
+  box-shadow:0 6px 18px rgba(15,23,42,.04);
+  transition:.2s;
+}
+.glass-item:hover{transform:translateY(-2px);box-shadow:0 10px 24px rgba(15,76,129,.09)}
+.glass-item small{display:block;color:var(--mute);font-size:12.5px;font-weight:600;margin-bottom:4px}
+.glass-item b{display:block;font-size:26px;font-weight:800;color:var(--ink);line-height:1.15}
+.glass-item span{display:block;font-size:12px;color:var(--brand2);font-weight:600;margin-top:4px}
+
+/* Sections */
+section{padding:36px 0}
+.sec-head{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap;margin-bottom:20px}
+.sec-head h2{margin:0;font-size:24px}
+.sec-head p{margin:4px 0 0;color:var(--mute);font-size:14.5px}
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.grid-3{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:22px;box-shadow:var(--shadow)}
+.card h3{margin:0 0 8px;font-size:18px}
+
+/* Form Pendaftaran */
+.f{margin-bottom:14px}
+label{display:block;font-weight:600;font-size:14px;margin-bottom:5px}
+input,textarea{width:100%;min-height:44px;padding:10px 13px;border:1px solid var(--line);border-radius:12px;font:inherit;background:#fff}
+input:focus,textarea:focus{outline:2px solid rgba(15,76,129,.25);border-color:var(--brand)}
+.msg{margin-top:10px;font-size:14px;font-weight:600;min-height:20px}
+
+/* News & Reports */
+.news-card{background:#fff;border:1px solid var(--line);border-radius:16px;overflow:hidden;display:flex;flex-direction:column;box-shadow:var(--shadow)}
+.news-card img{width:100%;height:175px;object-fit:cover;background:#e2e8f0}
+.news-body{padding:16px;flex:1;display:flex;flex-direction:column}
+.news-cat{font-size:12px;font-weight:700;color:var(--brand2);margin-bottom:4px}
+.news-body h3{margin:0 0 8px;font-size:16.5px}
+.news-body p{margin:0 0 12px;color:var(--mute);font-size:14px;flex:1}
+.rep-item{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px 16px;border-bottom:1px solid var(--line)}
+.rep-item:last-child{border-bottom:0}
+
+footer{background:#0f172a;color:#cbd5e1;padding:32px 0;margin-top:32px;font-size:14px}
+@media(max-width:900px){
+  .slide{grid-template-columns:1fr}
+  .glass-grid{grid-template-columns:repeat(2,1fr)}
+  .grid-2,.grid-3{grid-template-columns:1fr}
+}
+@media(max-width:520px){
+  .glass-grid{grid-template-columns:1fr}
+}
 </style>
-<link href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="theme.css">
 </head>
-<body class="site">
-<a class="skip" href="#main">Lewati ke konten</a>
+<body>
+
 <header>
- <div class="wrap bar">
-  <a class="brand" href="#top" aria-label="Koperasi Konsumen Mandiri">
-   <span class="lg" role="img" aria-label="Logo Primkopasindo, Lapas Kelas IIA Cikarang"></span>
-   <span class="brand-stack"><span>Koperasi</span><span>Konsumen</span><span>Mandiri</span></span>
-  </a>
-
-  <nav aria-label="Menu utama">
-   <ul>
-    <li class="has-sub">
-     <button type="button" class="nav-item" aria-expanded="false">Profil <span class="chev">▾</span></button>
-     <ul class="sub-menu">
-      <li><a href="#profil">Visi dan Misi</a></li>
-      <li><a href="#pengurus">Pengurus dan Pengawas</a></li>
-      <li><a href="#usaha">Usaha</a></li>
-     </ul>
-    </li>
-    <li><a class="nav-item" href="#berita">Berita</a></li>
-    <li><a class="nav-item" href="#laporan">Laporan</a></li>
-    <li><a class="nav-item" href="#dansos">Dana Sosial</a></li>
-    <li><a class="nav-item" href="#pinjam">Simpan Pinjam</a></li>
-    <li class="has-sub">
-     <button type="button" class="nav-item" aria-expanded="false">Log in <span class="chev">▾</span></button>
-     <ul class="sub-menu">
-      <li><a href="admin.html">Pengurus</a></li>
-      <li><a href="anggota.html">Anggota</a></li>
-     </ul>
-    </li>
-   </ul>
-  </nav>
-
-  <div class="nav-acts">
-   <a class="btn hdr-cta" href="#anggota" style="min-height:40px;padding:0 16px;font-size:13.5px">Daftar Anggota</a>
-   <button class="menu" id="mb" type="button" aria-label="Buka menu navigasi" aria-expanded="false" aria-controls="mnav">
-    <span></span><span></span><span></span>
-   </button>
+  <div class="wrap nav">
+    <a class="brand" href="#">
+      <span class="logo">KKM</span>
+      <span>Koperasi Konsumen Mandiri</span>
+    </a>
+    <nav class="nav-links" aria-label="Navigasi utama">
+      <a href="#profil">Profil</a>
+      <a href="#layanan">Layanan</a>
+      <a href="#berita">Berita</a>
+      <a href="#laporan">Laporan</a>
+      <a href="#daftar">Daftar Anggota</a>
+      <a class="btn ok" href="anggota.html" style="min-height:38px;padding:0 14px;font-size:13.5px">Portal Anggota</a>
+      <a class="btn" href="admin.html" style="min-height:38px;padding:0 14px;font-size:13.5px">Pengurus</a>
+    </nav>
   </div>
- </div>
-
- <div id="mnav">
-  <div class="mnav-list">
-   <div class="mgroup">
-    <button type="button" class="mgroup-btn" data-acc="mg-profil" aria-expanded="true">1. Profil <span class="chev">▾</span></button>
-    <div class="mgroup-sub" id="mg-profil">
-     <a class="mlink" href="#profil">Visi dan Misi</a>
-     <a class="mlink" href="#pengurus">Pengurus dan Pengawas</a>
-     <a class="mlink" href="#usaha">Usaha</a>
-    </div>
-   </div>
-   <a class="mlink top-link" href="#laporan">2. Laporan</a>
-   <a class="mlink top-link" href="#dansos">3. Dana Sosial</a>
-   <a class="mlink top-link" href="#pinjam">4. Simpan Pinjam</a>
-   <div class="mgroup">
-    <button type="button" class="mgroup-btn" data-acc="mg-login" aria-expanded="true">5. Log in <span class="chev">▾</span></button>
-    <div class="mgroup-sub" id="mg-login">
-     <a class="mlink" href="admin.html">Log in Pengurus</a>
-     <a class="mlink" href="anggota.html">Log in Anggota</a>
-    </div>
-   </div>
-   <a class="btn" href="#anggota" style="margin-top:6px;width:100%">Daftar Jadi Anggota</a>
-  </div>
- </div>
 </header>
 
-<main id="main">
-<div id="top"></div>
-<section class="hero">
- <div class="wrap">
-  <div>
-   <p class="eyebrow">Cikarang Pusat, Kabupaten Bekasi</p>
-   <h1>Kesejahteraan Anggota adalah Prioritas Kami.</h1>
-   <p class="lead">Koperasi Konsumen Mandiri menjual barang dan makanan kemasan, menyediakan makanan jadi setiap hari, melayani simpan pinjam, serta menyalurkan dana sosial untuk anggota.</p>
-   <div class="cta"><a class="btn" href="#anggota">Daftar jadi anggota</a><a class="btn ghost" href="anggota.html">Masuk Portal Anggota</a></div>
+<!-- 1. HERO BANNER SLIDER MODEL KOPNUS -->
+<section class="hero-kopnus" aria-label="Sorotan Utama Koperasi">
+  <div class="wrap slider-wrap">
+    <div id="hero-slides">
+      <!-- Slide 1 (Dinamis mengikuti foto banner pengurus jika ada) -->
+      <div class="slide active">
+        <div>
+          <span class="slide-pill">✨ Koperasi Konsumen Mandiri · Lapas Kelas IIA Cikarang</span>
+          <h1 id="hero-title">Tumbuh Bersama, Sejahtera Bersama Anggota</h1>
+          <p id="hero-desc">Layanan simpan pinjam transparan, dana sosial peduli anggota, serta unit usaha ritel &amp; kuliner yang dikelola secara profesional dan akuntabel.</p>
+          <div class="slide-acts">
+            <a href="#daftar" class="btn gold">Gabung Jadi Anggota</a>
+            <a href="anggota.html" class="btn glass">Masuk Portal Anggota →</a>
+          </div>
+        </div>
+        <div class="slide-media" id="hero-media-1">
+          <div class="slide-media-card">
+            <h3>Keunggulan Keanggotaan KKM</h3>
+            <ul>
+              <li>Simpanan pokok &amp; wajib tercatat rapi secara digital</li>
+              <li>Pengajuan pinjaman cepat dengan bunga ringan 1% flat/bulan</li>
+              <li>Santunan Dana Sosial Rp 1.000.000 untuk anggota aktif</li>
+              <li>Transparansi laporan usaha berkala bagi seluruh anggota</li>
+            </ul>
+          </div>
+        </div>
+      </div>
 
-   <!-- 1. SLOT BANNER FOTO DASHBOARD AWAL -->
-   <div class="hero-banner" aria-label="Banner Kegiatan Koperasi">
-    <div class="hero-banner-frame" id="banner-slot">
-     <div class="hero-banner-placeholder">
-      <strong>Koperasi Konsumen Mandiri — Lapas Kelas IIA Cikarang</strong>
-      <span>Slot Banner Foto Kegiatan & Informasi Utama (Dapat diunggah pengurus melalui Panel Pengurus → Profil)</span>
-     </div>
+      <!-- Slide 2 -->
+      <div class="slide">
+        <div>
+          <span class="slide-pill">💰 Simpan Pinjam Digital &amp; Fleksibel</span>
+          <h1>Ajukan Pinjaman Mudah Langsung dari Portal Anggota</h1>
+          <p>Pilih tenor 3, 6, 12, hingga 24 bulan dengan simulasi angsuran transparan dan riwayat pembayaran cicilan yang terpantau real-time.</p>
+          <div class="slide-acts">
+            <a href="anggota.html" class="btn gold">Ajukan Pinjaman Sekarang</a>
+            <a href="#layanan" class="btn glass">Lihat Ketentuan Layanan</a>
+          </div>
+        </div>
+        <div class="slide-media">
+          <div class="slide-media-card">
+            <h3>Simulasi Pinjaman Koperasi</h3>
+            <ul>
+              <li>Tenor fleksibel: 3, 6, 12, atau 24 bulan</li>
+              <li>Jasa pinjaman ringan: 1% per bulan</li>
+              <li>Notifikasi persetujuan (ACC) &amp; cicilan masuk langsung ke akun</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <!-- Slide 3 -->
+      <div class="slide">
+        <div>
+          <span class="slide-pill">🤝 Program Dana Sosial Peduli Anggota</span>
+          <h1>Santunan Rawat Inap, Kelahiran &amp; Duka Cita</h1>
+          <p>Wujud solidaritas antaranggota Koperasi Konsumen Mandiri dengan pencairan santunan sosial yang terverifikasi dan transparan.</p>
+          <div class="slide-acts">
+            <a href="anggota.html" class="btn gold">Klaim Dana Sosial di Portal</a>
+            <a href="#profil" class="btn glass">Tentang Koperasi</a>
+          </div>
+        </div>
+        <div class="slide-media">
+          <div class="slide-media-card">
+            <h3>Cakupan Dana Sosial KKM</h3>
+            <ul>
+              <li>Rawat inap rumah sakit minimal 3 hari</li>
+              <li>Kelahiran putra/putri anggota</li>
+              <li>Berita duka keluarga inti anggota</li>
+              <li>Bukti transfer &amp; konfirmasi penerimaan terpantau di portal</li>
+            </ul>
+          </div>
+        </div>
+      </div>
     </div>
-    <div class="hero-banner-cap" id="banner-cap" hidden>
-     <span id="banner-caption-text"></span>
+
+    <div class="slider-ctrl">
+      <div class="slider-dots" id="slider-dots">
+        <button type="button" class="dot active" data-idx="0" aria-label="Slide 1"></button>
+        <button type="button" class="dot" data-idx="1" aria-label="Slide 2"></button>
+        <button type="button" class="dot" data-idx="2" aria-label="Slide 3"></button>
+      </div>
+      <div class="slider-arrows">
+        <button type="button" class="arr" id="prev-slide" aria-label="Slide sebelumnya">‹</button>
+        <button type="button" class="arr" id="next-slide" aria-label="Slide berikutnya">›</button>
+      </div>
     </div>
-   </div>
   </div>
-
-  <aside class="panel" aria-label="Ringkasan koperasi">
-   <div class="lg big" role="img" aria-label="Logo Primkopasindo, Lapas Kelas IIA Cikarang"></div>
-   <h2>Koperasi Konsumen Mandiri</h2>
-   <div class="stat"><span>Anggota aktif</span><b id="cA" data-val="0">0</b></div>
-   <div class="stat"><span>Pendaftar diproses</span><b id="cP" data-val="0">0</b></div>
-   <div class="stat"><span>Unit usaha aktif</span><b id="cU" data-val="0">0</b></div>
-   <p class="note">Angka anggota diambil dari data keanggotaan saat sistem terhubung.</p>
-  </aside>
- </div>
- <a class="scroll-cue" href="#profil" aria-label="Gulir ke bawah"></a>
 </section>
 
-<section id="profil" class="alt">
- <div class="wrap">
-  <h2 class="t">Visi dan Misi</h2>
-  <p class="sub" id="pad">Jln. Cilampayan, Desa Pasirtanjung, Cikarang Pusat, Kabupaten Bekasi.</p>
-  <div class="card" style="margin-bottom:32px">
-   <div class="two">
-    <div>
-     <h3>Visi</h3>
-     <p id="pv" style="color:var(--mute);margin:0">Koperasi yang mandiri dan menyejahterakan anggotanya.</p>
+<!-- 2. PANEL RINGKASAN KOPERASI GLASSMORPHISM -->
+<div class="wrap glass-summary-wrap">
+  <div class="glass-panel">
+    <div class="glass-head">
+      <h2>📊 Ringkasan Koperasi Konsumen Mandiri</h2>
+      <span class="glass-badge">● Data Real-Time Terintegrasi</span>
     </div>
-    <div>
-     <h3>Misi</h3>
-     <ul id="pm">
-      <li>Melayani kebutuhan harian anda dengan barang dan makanan yang terjangkau.</li>
-      <li>Menjalankan simpan pinjam yang sehat dan transparan.</li>
-      <li>Melaporkan kinerja usaha secara berkala kepada anggota.</li>
-     </ul>
+    <div class="glass-grid">
+      <div class="glass-item">
+        <small>Anggota Aktif</small>
+        <b id="st-active">—</b>
+        <span>Terverifikasi &amp; berhak layanan</span>
+      </div>
+      <div class="glass-item">
+        <small>Pendaftar Baru</small>
+        <b id="st-pending">—</b>
+        <span>Menunggu verifikasi pengurus</span>
+      </div>
+      <div class="glass-item">
+        <small>Jasa Simpan Pinjam</small>
+        <b>1% / bln</b>
+        <span>Tenor s.d. 24 bulan</span>
+      </div>
+      <div class="glass-item">
+        <small>Santunan Dana Sosial</small>
+        <b>Rp 1 Juta</b>
+        <span>Rawat inap, kelahiran &amp; duka</span>
+      </div>
     </div>
-   </div>
-   <p class="note" id="pi" style="color:var(--mute);opacity:1;border-top:1px solid var(--line);padding-top:12px;margin-top:16px">Nomor badan hukum & jam operasional: [isi]</p>
   </div>
+</div>
 
-  <div id="pengurus" style="scroll-margin-top:86px">
-   <h2 class="t" style="font-size:clamp(22px,3.2vw,30px);margin-bottom:16px">Pengurus dan Pengawas</h2>
-   <div class="two">
-    <div class="card">
-     <h3>Susunan Pengurus</h3>
-     <div class="scroll">
-      <table>
-       <thead><tr><th style="width:45%">Jabatan</th><th>Nama</th></tr></thead>
-       <tbody id="po-pengurus">
-        <tr><td>Ketua</td><td>Rido Cahyono</td></tr>
-        <tr><td>Sekretaris</td><td>Pandji Kusumo Pradigyo</td></tr>
-        <tr><td>Bendahara Umum</td><td>Yana Mulyana</td></tr>
-        <tr><td>Bendahara Simpan Pinjam</td><td>Rian Barli</td></tr>
-        <tr><td>Seksi Usaha</td><td><ul class="org-list"><li>Jaka Ariansyah</li><li>Abdul Rovi</li></ul></td></tr>
-       </tbody>
-      </table>
-     </div>
+<main class="wrap">
+  <!-- PROFIL -->
+  <section id="profil">
+    <div class="sec-head">
+      <div>
+        <h2>Profil &amp; Struktur Organisasi</h2>
+        <p id="pf-addr">Jln. Cilampayan Desa Pasirtanjung Cikarang Pusat Kabupaten Bekasi</p>
+      </div>
     </div>
-
-    <div class="card">
-     <h3>Badan Pengawas</h3>
-     <div class="scroll">
-      <table>
-       <thead><tr><th style="width:45%">Jabatan</th><th>Nama</th></tr></thead>
-       <tbody id="po-pengawas">
-        <tr><td>Ketua Pengawas</td><td>Eko Adi Prasetio</td></tr>
-        <tr><td>Anggota Pengawas</td><td><ul class="org-list"><li>Niken Dwi Astuti Desmawati</li><li>Sukma Gagah Irawan</li><li>Damaiyanto</li><li>Subud Pramuditya</li></ul></td></tr>
-       </tbody>
-      </table>
-     </div>
+    <div class="grid-2">
+      <div class="card">
+        <h3>Visi &amp; Misi Koperasi</h3>
+        <p><strong>Visi:</strong> <span id="pf-vision">Menjadi koperasi konsumen yang mandiri, transparan, dan terpercaya dalam meningkatkan kesejahteraan seluruh anggota.</span></p>
+        <p style="margin-bottom:4px"><strong>Misi:</strong></p>
+        <div id="pf-mission" style="white-space:pre-line;color:var(--mute);font-size:14.5px">1. Menyediakan layanan simpan pinjam yang mudah, cepat, dan adil.
+2. Mengelola unit usaha barang kemasan dan makanan siap saji secara profesional.
+3. Menyalurkan dana sosial sebagai wujud solidaritas anggota.</div>
+        <p style="margin-top:14px;font-size:13.5px;color:var(--mute)">
+          <span id="pf-legal"></span> · Jam Layanan: <span id="pf-hours">Senin – Jumat, 08.00 – 16.00 WIB</span>
+        </p>
+      </div>
+      <div class="card">
+        <h3>Susunan Pengurus &amp; Pengawas</h3>
+        <div id="org-list" style="display:grid;gap:10px"></div>
+      </div>
     </div>
-   </div>
-  </div>
- </div>
-</section>
+  </section>
 
-<section id="usaha">
- <div class="wrap">
-  <h2 class="t">Unit Usaha Koperasi</h2>
-  <p class="sub">Dua unit perdagangan dan satu layanan keuangan untuk anggota.</p>
-  <div class="units">
-   <div class="unit"><span class="n">01</span><h3>Barang & makanan kemasan</h3><p>Penjualan barang kebutuhan sehari-hari dan makanan kemasan.</p></div>
-   <div class="unit"><span class="n">02</span><h3>Makanan jadi harian</h3><p>Makanan siap santap yang disediakan setiap hari.</p></div>
-   <div class="unit"><span class="n">03</span><h3>Simpan pinjam anggota</h3><p>Pengajuan pinjaman dengan tenor 3, 6, 12, atau 24 bulan dengan rincian cicilan dan sisa hutang yang transparan.</p></div>
-  </div>
- </div>
-</section>
-
-<section id="berita" class="alt">
- <div class="wrap">
-  <h2 class="t">Berita kegiatan</h2>
-  <p class="sub">Kabar terbaru dari kegiatan usaha, keanggotaan, rapat anggota, dan kegiatan sosial.</p>
-  <div class="news" id="nl"><p class="sub">Berita akan tampil setelah sistem terhubung.</p></div>
-  <p style="margin-top:20px"><a class="btn ghost" href="berita.html">Lihat semua berita</a></p>
- </div>
-</section>
-
-<!-- 7. LAPORAN DI DASHBOARD UTAMA (FORMAT RINGKAS & DOWNLOAD WAJIB LOGIN ANGGOTA) -->
-<section id="laporan">
- <div class="wrap">
-  <h2 class="t">Laporan usaha</h2>
-  <p class="sub">Pertanggungjawaban pengurus per periode. Berkas PDF lengkap dapat diunduh melalui Portal Anggota.</p>
-  <div class="card scroll">
-   <table>
-    <thead>
-     <tr>
-      <th>Judul Laporan</th>
-      <th>Periode</th>
-      <th>Tanggal Publikasi</th>
-      <th>Berkas PDF</th>
-     </tr>
-    </thead>
-    <tbody id="rl">
-     <tr><td colspan="4">Daftar laporan tampil setelah sistem terhubung.</td></tr>
-    </tbody>
-   </table>
-  </div>
-  <div class="lock-banner" role="note">
-   <div class="lock-info">
-    <div class="lock-ico" aria-hidden="true">
-     <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
+  <!-- LAYANAN -->
+  <section id="layanan">
+    <div class="sec-head">
+      <div>
+        <h2>Layanan Utama Koperasi</h2>
+        <p>Seluruh layanan anggota terhubung langsung dengan Portal Anggota.</p>
+      </div>
     </div>
-    <div class="lock-text">
-     <strong>Akses Unduh Laporan PDF Khusus Anggota</strong>
-     <span>Untuk mengunduh berkas PDF laporan pertanggungjawaban pengurus, silakan masuk terlebih dahulu ke Portal Anggota.</span>
+    <div class="grid-3">
+      <div class="card">
+        <h3>1. Simpanan Anggota</h3>
+        <p style="color:var(--mute)">Simpanan pokok Rp 150.000/bulan tercatat otomatis sejak tanggal bergabung dan dapat dipantau langsung oleh anggota.</p>
+      </div>
+      <div class="card">
+        <h3>2. Unit Simpan Pinjam</h3>
+        <p style="color:var(--mute)">Pinjaman modal &amp; kebutuhan anggota dengan tenor 3–24 bulan, pencatatan cicilan masuk fleksibel, serta notifikasi status real-time.</p>
+      </div>
+      <div class="card">
+        <h3>3. Dana Sosial Anggota</h3>
+        <p style="color:var(--mute)">Santunan Rp 1.000.000 untuk rawat inap, kelahiran anak, dan keluarga inti meninggal dunia dengan bukti transfer transparan.</p>
+      </div>
     </div>
-   </div>
-   <a class="btn" href="anggota.html" style="min-height:40px;padding:0 16px;font-size:14px">Masuk Portal Anggota</a>
-  </div>
- </div>
-</section>
+  </section>
 
-<!-- 5. DANA SOSIAL (ALUR SAMA SEPERTI PINJAMAN: HANYA BISA DIAJUKAN MELALUI AKUN ANGGOTA) -->
-<section id="dansos" class="alt">
- <div class="wrap two">
-  <div>
-   <h2 class="t">Dana sosial anggota</h2>
-   <p class="sub">Ketentuan penyaluran Dana Sosial Koperasi Konsumen Mandiri Lapas Cikarang bagi anggota aktif beserta keluarga inti.</p>
-   <ul class="dansos-rules">
-    <li>
-     <strong>1. Bantuan Kesehatan (Rawat Inap)</strong>
-     Untuk anggota, istri/suami, anak, dan orang tua kandung (ayah/ibu) yang dirawat inap di Rumah Sakit minimal <b>2 (dua) malam</b> dan seterusnya (maks. 1 kali dalam 1 tahun) dengan melampirkan Surat Keterangan Rawat Inap dari RS.
-     <span class="nominal-pill">Santunan: Rp 1.000.000</span>
-    </li>
-    <li>
-     <strong>2. Bantuan Persalinan</strong>
-     Diberikan untuk istri anggota yang melahirkan dengan batasan maksimal kelahiran anak kedua.
-     <span class="nominal-pill">Santunan: Rp 1.000.000</span>
-    </li>
-    <li>
-     <strong>3. Bantuan Belasungkawa Anggota</strong>
-     Diberikan apabila anggota Koperasi Konsumen Mandiri Lapas Cikarang meninggal dunia.
-     <span class="nominal-pill">Santunan: Rp 1.000.000</span>
-    </li>
-    <li>
-     <strong>4. Bantuan Belasungkawa Keluarga Inti</strong>
-     Diberikan apabila orang tua kandung (ayah/ibu), istri/suami, atau anak anggota meninggal dunia.
-     <span class="nominal-pill">Santunan: Rp 1.000.000</span>
-    </li>
-   </ul>
-  </div>
+  <!-- BERITA -->
+  <section id="berita">
+    <div class="sec-head">
+      <div>
+        <h2>Berita &amp; Kegiatan Koperasi</h2>
+        <p>Informasi terkini seputar kegiatan usaha, keanggotaan, dan rapat anggota.</p>
+      </div>
+    </div>
+    <div class="grid-3" id="news-grid"><p style="color:var(--mute)">Memuat berita…</p></div>
+  </section>
 
-  <div class="card" style="display:flex;flex-direction:column;justify-content:center">
-   <h3>Alur Pengajuan Dana Sosial</h3>
-   <p style="color:var(--mute);margin-top:0">Sama seperti layanan pinjaman, pengajuan dana sosial kini terintegrasi penuh dengan akun keanggotaan Anda agar status verifikasi dan notifikasi pencairan terpantau langsung.</p>
-   <ol class="steps">
-    <li>Masuk ke <b>Portal Anggota</b> menggunakan nomor anggota (contoh: KKM001) dan password Anda.</li>
-    <li>Pilih menu <b>Ajukan Dana Sosial</b>, lengkapi data peristiwa, nomor rekening, dan unggah bukti pendukung (PDF/Foto).</li>
-    <li>Pengurus memverifikasi berkas pengajuan Anda.</li>
-    <li>Hasil verifikasi (Disetujui / Proses / Ditolak) akan langsung muncul sebagai <b>notifikasi di akun anggota</b> Anda.</li>
-   </ol>
-   <a class="btn" href="anggota.html#dansos-form" style="width:100%">Masuk Portal Anggota untuk Ajukan Dana Sosial</a>
-  </div>
- </div>
-</section>
+  <!-- LAPORAN USAHA -->
+  <section id="laporan">
+    <div class="sec-head">
+      <div>
+        <h2>Laporan Usaha Berkala</h2>
+        <p>Dokumen PDF lengkap dapat diunduh setelah masuk ke Portal Anggota.</p>
+      </div>
+      <a class="btn ok" href="anggota.html">Unduh di Portal Anggota</a>
+    </div>
+    <div class="card" style="padding:0;overflow:hidden" id="rep-list">
+      <p style="padding:18px;color:var(--mute)">Memuat daftar laporan…</p>
+    </div>
+  </section>
 
-<section id="pinjam">
- <div class="wrap two">
-  <div>
-   <h2 class="t">Simpan pinjam</h2>
-   <p class="sub">Hanya anggota aktif yang dapat mengajukan pinjaman. Pembayaran cicilan dicatat secara fleksibel sesuai pembayaran masuk dan sisa hutang diperbarui otomatis.</p>
-   <p style="color:var(--mute)">Pengajuan, pantauan status ACC, rincian pembayaran cicilan masuk, dan sisa hutang dapat diakses langsung di Portal Anggota.</p>
-   <a class="btn ghost" href="anggota.html">Masuk untuk mengajukan</a>
-  </div>
-  <div class="card">
-   <h3>Simulasi cicilan</h3>
-   <div class="f"><label for="pa">Nominal pinjaman (Rp)</label><input id="pa" inputmode="numeric" value="5.000.000"></div>
-   <div class="f"><label for="pt">Tenor</label><select id="pt"><option>3</option><option>6</option><option selected>12</option><option>24</option></select></div>
-   <div class="f"><label for="pr">Jasa per bulan (%)</label><input id="pr" inputmode="decimal" value="1"></div>
-   <div class="res" aria-live="polite">Estimasi cicilan per bulan<br><b id="ang">—</b><br><small id="tot" style="color:var(--mute)"></small></div>
-  </div>
- </div>
-</section>
-
-<section id="anggota" class="alt">
- <div class="wrap two">
-  <div>
-   <h2 class="t">Jadi anggota</h2>
-   <p class="sub">Daftar online, lalu pengurus memeriksa data dan setoran simpanan pokok Anda.</p>
-   <ol class="steps">
-    <li>Isi formulir dengan data identitas.</li>
-    <li>Data masuk antrean dengan status <i>pending</i>.</li>
-    <li>Pengurus memverifikasi data dan setoran.</li>
-    <li>Anda menerima nomor anggota (contoh: KKM001) dan akun login.</li>
-   </ol>
-  </div>
-  <form class="card" id="reg" novalidate>
-   <h3>Formulir pendaftaran</h3>
-   <div class="f"><label for="nm">Nama lengkap</label><input id="nm" autocomplete="name" required><div class="err" id="e1"></div></div>
-   <div class="f"><label for="nik">NIK (16 digit)</label><input id="nik" inputmode="numeric" maxlength="16" required><div class="err" id="e2"></div></div>
-   <div class="f"><label for="hp">Nomor HP / WhatsApp</label><input id="hp" type="tel" autocomplete="tel" required><div class="err" id="e3"></div></div>
-   <div class="f"><label for="al">Alamat domisili</label><textarea id="al" rows="2" required></textarea><div class="err" id="e4"></div></div>
-   <div aria-hidden="true" style="position:absolute;left:-9999px"><label for="hp2">Jangan diisi</label><input id="hp2" tabindex="-1" autocomplete="off"></div>
-   <div class="f"><label for="sp">Simpanan pokok awal (Rp 150.000)</label><input id="sp" inputmode="numeric" value="150.000" placeholder="150.000"></div>
-   <button class="btn" type="submit">Kirim pendaftaran</button>
-   <div id="rok" class="ok" role="status" style="margin-top:12px"></div>
-  </form>
- </div>
-</section>
+  <!-- PENDAFTARAN ANGGOTA -->
+  <section id="daftar">
+    <div class="grid-2">
+      <div class="card">
+        <h3>Formulir Pendaftaran Anggota Baru</h3>
+        <p style="color:var(--mute);font-size:14px">Isi data diri Anda dengan benar. Pengurus akan memverifikasi pendaftaran dan menerbitkan Nomor Anggota.</p>
+        <form id="reg-form" novalidate>
+          <input type="text" name="website" tabindex="-1" autocomplete="off" style="display:none">
+          <div class="f"><label for="r-name">Nama Lengkap *</label><input id="r-name" required placeholder="Sesuai KTP"></div>
+          <div class="f"><label for="r-nik">NIK (16 Digit) *</label><input id="r-nik" maxlength="16" inputmode="numeric" required placeholder="3216xxxxxxxxxxxx"></div>
+          <div class="f"><label for="r-phone">Nomor HP / WhatsApp *</label><input id="r-phone" type="tel" required placeholder="08xxxxxxxxxx"></div>
+          <div class="f"><label for="r-addr">Alamat Domisili *</label><textarea id="r-addr" rows="2" required placeholder="Alamat lengkap"></textarea></div>
+          <div class="f"><label for="r-sav">Setoran Simpanan Pokok Awal (Rp)</label><input id="r-sav" inputmode="numeric" value="150.000"></div>
+          <button class="btn ok" type="submit" style="width:100%">Kirim Pendaftaran</button>
+          <div class="msg" id="reg-msg" role="status"></div>
+        </form>
+      </div>
+      <div class="card" style="background:linear-gradient(160deg,#0f4c81,#0a365c);color:#fff">
+        <h3>Sudah Menjadi Anggota?</h3>
+        <p style="color:rgba(255,255,255,.85)">Masuk ke Portal Anggota menggunakan Nomor Anggota (contoh: <b>KKM001</b>) dan password dari pengurus untuk:</p>
+        <ul style="line-height:1.9;color:rgba(255,255,255,.92)">
+          <li>Cek saldo simpanan pokok terkini</li>
+          <li>Ajukan pinjaman &amp; pantau sisa cicilan</li>
+          <li>Ajukan klaim Dana Sosial &amp; konfirmasi penerimaan</li>
+          <li>Unduh dokumen PDF Laporan Usaha Koperasi</li>
+        </ul>
+        <p style="margin-top:20px"><a class="btn gold" href="anggota.html">Masuk Portal Anggota →</a></p>
+      </div>
+    </div>
+  </section>
 </main>
 
 <footer>
- <div class="wrap">
-  <div class="lg mid" role="img" aria-label="Logo Primkopasindo"></div>
-  <strong>Koperasi Konsumen Mandiri</strong>
-  <span>Jln. Cilampayan, Desa Pasirtanjung, Cikarang Pusat, Kabupaten Bekasi</span>
-  <span id="fk">Kontak & jam operasional: [isi]</span>
-  <span><a href="anggota.html">Portal Anggota</a> · <a href="admin.html">Portal Pengurus</a></span>
- </div>
+  <div class="wrap" style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px">
+    <div><strong>Koperasi Konsumen Mandiri</strong> — Lapas Kelas IIA Cikarang</div>
+    <div id="ft-contact">Cikarang Pusat, Kabupaten Bekasi</div>
+  </div>
 </footer>
 
 <script src="config.js"></script>
 <script>
 var API=window.KKM_API||'';
 var $=function(i){return document.getElementById(i)};
-$('mb').onclick=function(){var o=$('mnav').classList.toggle('open');this.setAttribute('aria-expanded',o)};
-$('mnav').onclick=function(e){
- var acc=e.target.closest('[data-acc]');
- if(acc){
-  var box=$(acc.dataset.acc);
-  if(box){var h=!box.hidden;box.hidden=h;acc.setAttribute('aria-expanded',!h)}
-  return;
- }
- if(e.target.tagName==='A'){this.classList.remove('open');$('mb').setAttribute('aria-expanded',false)}
-};
-
-var navLinks=document.querySelectorAll('nav a, #mnav a.mlink');
-navLinks.forEach(function(a){
- a.addEventListener('click',function(){
-  navLinks.forEach(function(x){x.classList.remove('active')});
-  var href=a.getAttribute('href');
-  document.querySelectorAll('a[href="'+href+'"]').forEach(function(m){m.classList.add('active')});
- });
-});
-
-function countUp(el,target,dur){
- var to=parseInt(target,10);
- if(isNaN(to))to=0;
- var from=parseInt(el.dataset.val,10)||0;
- el.dataset.val=to;
- if(from===to){el.textContent=to.toLocaleString('id-ID');return}
- var start=null,ms=dur||1100;
- function step(ts){
-  if(!start)start=ts;
-  var p=Math.min((ts-start)/ms,1);
-  var ease=1-Math.pow(1-p,3);
-  var cur=Math.round(from+(to-from)*ease);
-  el.textContent=cur.toLocaleString('id-ID');
-  if(p<1)requestAnimationFrame(step);
-  else el.textContent=to.toLocaleString('id-ID');
- }
- requestAnimationFrame(step);
-}
-countUp($('cU'),3,900);
-
-function rp(n){return 'Rp '+Math.round(n).toLocaleString('id-ID')}
-function fmtRibuan(el){var raw=(el.value||'').replace(/\D/g,'');el.value=raw?parseInt(raw,10).toLocaleString('id-ID'):'';return parseInt(raw,10)||0}
-$('sp').addEventListener('input',function(){fmtRibuan($('sp'))});
-function sim(){
- var P=fmtRibuan($('pa')),n=parseInt($('pt').value,10),r=parseFloat(($('pr').value||'').replace(',','.'))||0;
- if(!P){$('ang').textContent='—';$('tot').textContent='';return}
- var jasa=P*(r/100)*n,total=P+jasa,per=Math.floor(total/n),last=total-per*(n-1);
- $('ang').textContent=rp(per);
- $('tot').textContent='Total bayar '+rp(total)+' selama '+n+' bulan'+(Math.round(last)!==per?' (cicilan terakhir '+rp(last)+')':'');
-}
-['pa','pt','pr'].forEach(function(i){$(i).addEventListener('input',sim)});sim();
-
-$('reg').addEventListener('submit',function(e){
- e.preventDefault();var ok=true;
- function chk(id,eid,bad,msg){$(eid).textContent=bad?msg:'';if(bad)ok=false}
- chk('nm','e1',!$('nm').value.trim(),'Nama wajib diisi.');
- chk('nik','e2',!/^\d{16}$/.test($('nik').value),'NIK harus 16 digit angka.');
- chk('hp','e3',!/^[0-9+\-\s]{9,}$/.test($('hp').value.trim()),'Isi nomor HP yang valid.');
- chk('al','e4',!$('al').value.trim(),'Alamat wajib diisi.');
- if(!ok){$('rok').textContent='';return}
- if(!API){$('rok').className='ok';$('rok').textContent='Mode demo: data lolos pemeriksaan tetapi belum dikirim ke mana pun.';return}
- var btn=e.target.querySelector('button'),f=e.target;
- var body={name:$('nm').value,nik:$('nik').value,phone:$('hp').value,address:$('al').value,savings:($('sp').value||'').replace(/\D/g,''),website:$('hp2').value};
- btn.disabled=true;$('rok').className='';$('rok').textContent='Mengirim…';
- fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(body)})
- .then(function(r){return r.json()})
- .then(function(j){
-  if(j.ok){f.reset();$('sp').value='150.000';$('rok').className='ok';$('rok').textContent='Pendaftaran diterima. Nomor registrasi sementara Anda: '+j.reg_no+'. Simpan nomor ini; pengurus akan memverifikasi data dan setoran simpanan pokok.'}
-  else{$('rok').className='err';$('rok').textContent=j.error||'Gagal mengirim.'}
- })
- .catch(function(){$('rok').className='err';$('rok').textContent='Koneksi gagal. Coba lagi sebentar lagi.'})
- .then(function(){btn.disabled=false});
-});
-
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
-function dt(s){var d=new Date(s);return isNaN(d)?'':d.toLocaleDateString('id-ID',{day:'numeric',month:'long',year:'numeric'})}
+function dt(s){if(!s)return '-';var d=new Date(s);return isNaN(d)?s:d.toLocaleDateString('id-ID',{day:'numeric',month:'short',year:'numeric'})}
 
-if(API){fetch(API+'?action=public').then(function(r){return r.json()}).then(function(j){
- if(!j.ok)return;
- countUp($('cA'),j.active,1200);
- countUp($('cP'),j.pending,1000);
- var p=j.profile||{};
+/* Slider Hero Kopnus */
+var curSlide=0,slides=document.querySelectorAll('#hero-slides .slide'),dots=document.querySelectorAll('#slider-dots .dot');
+function showSlide(n){
+  curSlide=(n+slides.length)%slides.length;
+  slides.forEach(function(el,i){el.classList.toggle('active',i===curSlide)});
+  dots.forEach(function(el,i){el.classList.toggle('active',i===curSlide)});
+}
+$('prev-slide').onclick=function(){showSlide(curSlide-1)};
+$('next-slide').onclick=function(){showSlide(curSlide+1)};
+$('slider-dots').onclick=function(e){var d=e.target.closest('[data-idx]');if(d)showSlide(Number(d.dataset.idx))};
+setInterval(function(){showSlide(curSlide+1)},6500);
 
- /* Render Banner Foto Dashboard Awal jika sudah diunggah pengurus */
- if(p.banner_image_id){
-  $('banner-slot').innerHTML='<img src="https://drive.google.com/thumbnail?id='+esc(p.banner_image_id)+'&sz=w1200" alt="'+esc(p.banner_caption||'Banner Koperasi Konsumen Mandiri')+'">';
-  if(p.banner_caption){
-   $('banner-caption-text').textContent=p.banner_caption;
-   $('banner-cap').hidden=false;
-  }
- }
+/* Format input rupiah */
+$('r-sav').addEventListener('input',function(){
+  var v=this.value.replace(/\D/g,'');
+  this.value=v?parseInt(v,10).toLocaleString('id-ID'):'';
+});
 
- if(p.address)$('pad').textContent=p.address;
- if(p.vision)$('pv').textContent=p.vision;
- if(p.mission)$('pm').innerHTML=p.mission.split('\n').filter(function(x){return x.trim()}).map(function(x){return '<li>'+esc(x)+'</li>'}).join('');
- var info=[p.legal_number?'Badan hukum: '+p.legal_number:'',p.hours?'Jam operasional: '+p.hours:'',p.contact?'Kontak: '+p.contact:''].filter(Boolean);
- if(info.length){$('pi').textContent=info.join(' · ');$('fk').textContent=[p.hours,p.contact].filter(Boolean).join(' · ')}
- var org=j.org||[];
- if(org.length){
-  var g=function(t){return org.filter(function(o){return o.group_type===t})};
-  var row=function(o){return '<tr><td>'+esc(o.position)+(o.period_label?'<br><small style="color:var(--mute)">'+esc(o.period_label)+'</small>':'')+'</td><td>'+esc(o.full_name)+'</td></tr>'};
-  if(g('pengurus').length)$('po-pengurus').innerHTML=g('pengurus').map(row).join('');
-  if(g('pengawas').length)$('po-pengawas').innerHTML=g('pengawas').map(row).join('');
- }
- $('nl').innerHTML=j.news.length?j.news.slice(0,3).map(function(n){return '<article class="post"><div class="ph">'+(n.image_id?'<img loading="lazy" alt="" src="https://drive.google.com/thumbnail?id='+n.image_id+'&sz=w600">':'Foto kegiatan')+'</div><div class="b"><span class="tag">'+esc(n.category)+'</span><h3><a href="berita.html?slug='+encodeURIComponent(n.slug)+'">'+esc(n.title)+'</a></h3><p>'+esc(n.excerpt)+'</p></div></article>'}).join(''):'<p class="sub">Belum ada berita.</p>';
+/* Load Data Publik */
+if(API){
+  fetch(API+'?action=public').then(function(r){return r.json()}).then(function(j){
+    if(!j.ok)return;
+    $('st-active').textContent=j.active||0;
+    $('st-pending').textContent=j.pending||0;
+    var p=j.profile||{};
+    if(p.address)$('pf-addr').textContent=p.address;
+    if(p.vision)$('pf-vision').textContent=p.vision;
+    if(p.mission)$('pf-mission').textContent=p.mission;
+    if(p.legal_number)$('pf-legal').textContent='No. Badan Hukum: '+p.legal_number;
+    if(p.hours)$('pf-hours').textContent=p.hours;
+    if(p.contact)$('ft-contact').textContent=p.contact;
+    if(p.banner_image_id){
+      $('hero-media-1').innerHTML='<img src="https://drive.google.com/thumbnail?id='+esc(p.banner_image_id)+'&sz=w1000" alt="Banner Koperasi Konsumen Mandiri">';
+    }
+    if(p.banner_caption){
+      $('hero-desc').textContent=p.banner_caption;
+    }
+    var org=j.org||[];
+    $('org-list').innerHTML=org.length?org.map(function(o){
+      return '<div style="display:flex;justify-content:space-between;align-items:center;padding:10px 14px;border:1px solid var(--line);border-radius:12px"><div><b>'+esc(o.full_name)+'</b><div style="font-size:13px;color:var(--mute)">'+esc(o.position)+'</div></div><span style="font-size:12px;font-weight:700;padding:3px 10px;border-radius:999px;background:#eef4fb;color:var(--brand)">'+esc(o.group_type==='pengawas'?'Pengawas':'Pengurus')+'</span></div>';
+    }).join(''):'<p style="color:var(--mute)">Data pengurus belum diisi.</p>';
 
- /* Format Laporan Dashboard Utama: Judul Laporan, Periode, Tanggal Publikasi, Unduh (Wajib Login Anggota) */
- $('rl').innerHTML=j.reports.length?j.reports.slice(0,6).map(function(r){
-  return '<tr>'+
-   '<td><b>'+esc(r.title)+'</b></td>'+
-   '<td>'+esc(r.period_label)+'</td>'+
-   '<td>'+dt(r.published_at)+'</td>'+
-   '<td><a class="btn ghost" href="anggota.html" style="min-height:34px;padding:0 12px;font-size:13px">Login untuk Unduh PDF</a></td>'+
-  '</tr>';
- }).join(''):'<tr><td colspan="4">Belum ada laporan.</td></tr>';
-}).catch(function(){})}
+    var news=j.news||[];
+    $('news-grid').innerHTML=news.length?news.slice(0,6).map(function(n){
+      var img=n.image_id?'<img src="https://drive.google.com/thumbnail?id='+esc(n.image_id)+'&sz=w600" alt="">':'';
+      return '<article class="news-card">'+img+'<div class="news-body"><span class="news-cat">'+esc(n.category)+' · '+dt(n.published_at)+'</span><h3>'+esc(n.title)+'</h3><p>'+esc(n.excerpt)+'</p></div></article>';
+    }).join(''):'<p style="color:var(--mute)">Belum ada berita dipublikasikan.</p>';
+
+    var reps=j.reports||[];
+    $('rep-list').innerHTML=reps.length?reps.map(function(r){
+      return '<div class="rep-item"><div><b>'+esc(r.title)+'</b><div style="font-size:13px;color:var(--mute)">Periode: '+esc(r.period_label)+' · Terbit: '+dt(r.published_at)+'</div></div><a class="btn" style="min-height:36px;padding:0 12px;font-size:13px" href="anggota.html">Unduh PDF</a></div>';
+    }).join(''):'<p style="padding:18px;color:var(--mute)">Belum ada laporan usaha dipublikasikan.</p>';
+  }).catch(function(){});
+}
+
+/* Submit Pendaftaran */
+$('reg-form').addEventListener('submit',function(e){
+  e.preventDefault();
+  var m=$('reg-msg'),b=e.target.querySelector('button[type=submit]');
+  m.style.color='var(--bad)';m.textContent='';
+  b.disabled=true;
+  fetch(API,{
+    method:'POST',
+    headers:{'Content-Type':'text/plain;charset=utf-8'},
+    body:JSON.stringify({
+      name:$('r-name').value.trim(),
+      nik:$('r-nik').value.trim(),
+      phone:$('r-phone').value.trim(),
+      address:$('r-addr').value.trim(),
+      savings:$('r-sav').value
+    })
+  }).then(function(r){return r.json()}).then(function(j){
+    b.disabled=false;
+    if(!j.ok){m.textContent=j.error||'Gagal mendaftar.';return}
+    m.style.color='var(--brand2)';
+    m.textContent='Pendaftaran terkirim! Nomor Registrasi Anda: '+j.reg_no+'. Menunggu verifikasi pengurus.';
+    e.target.reset();
+  }).catch(function(){b.disabled=false;m.textContent='Koneksi gagal.'});
+});
 </script>
-<a class="fab" id="fab" href="#top" aria-label="Kembali ke atas">&uarr;</a>
-<script>(function(){var f=document.getElementById("fab"),h=document.querySelector("header");function s(){var y=window.scrollY||0;f.classList.toggle("show",y>600);h.classList.toggle("scrolled",y>20)}addEventListener("scroll",s,{passive:true});s()})();</script>
 </body>
 </html>
