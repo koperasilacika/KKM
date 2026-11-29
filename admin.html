@@ -778,7 +778,7 @@ $('list').addEventListener('click',function(e){
   var amtEl=$('pay-amt-'+r),dtEl=$('pay-dt-'+r),noteEl=$('pay-note-'+r);
   var amt=parseInt((amtEl.value||'').replace(/\D/g,''),10)||0;
   if(amt<=0){toast('Masukkan nominal pembayaran masuk yang valid.');return}
-  if(!confirm('Catat pembayaran masuk sebesar '+rp(amt)+' untuk pinjaman '+r+'?\n\nSisa hutang akan otomatis diperbarui dan notifikasi dikirim ke akun anggota.'))return;
+  if(!confirm('Catat pembayaran masuk sebesar '+rp(amt)+' untuk pinjaman '+r+'?\n\nSisa hutang akan otomatis diperbarui dan bukti bayar dikirim ke email & akun anggota.'))return;
   b.disabled=true;
   call({
    action:'pay_flexible',
@@ -791,13 +791,17 @@ $('list').addEventListener('click',function(e){
    if(j.expired){logout(j.error);return}
    b.disabled=false;
    if(!j.ok){toast(j.error||'Gagal menyimpan pembayaran.');return}
-   toast('Pembayaran '+rp(amt)+' dicatat. Sisa hutang: '+rp(j.remaining));
+   toast('Pembayaran '+rp(amt)+' dicatat. Sisa: '+rp(j.remaining)+(j.email_sent?' · Email bukti bayar terkirim!':''));
    loadL();
   }).catch(function(){b.disabled=false;toast('Koneksi gagal.')});
   return;
  }
 
- var M={acct:['make_account','Reset & buat password login baru untuk '+r+' (dan kirim ke email anggota)?'],lok:['loan_approve','Setujui (ACC) pinjaman '+r+'? Notifikasi ACC akan langsung masuk ke akun anggota.'],lno:['loan_reject','Tolak pinjaman '+r+'?']}[k];
+ var M={
+  acct:['make_account','Reset & buat password login baru untuk '+r+' (dan kirim ke email anggota)?'],
+  lok:['loan_approve','Setujui (ACC) pinjaman '+r+'? Notifikasi ACC akan otomatis dikirim ke email & akun anggota.'],
+  lno:['loan_reject','Tolak pinjaman '+r+'? Pemberitahuan akan dikirim ke email & akun anggota.']
+ }[k];
  if(!M||!confirm(M[1]))return;
  var body={action:M[0],token:S.token};
  if(k==='acct')body.member_code=r;else body.loan_code=r;
