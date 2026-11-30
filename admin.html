@@ -136,6 +136,7 @@ dialog::backdrop{background:rgba(0,0,0,.55);backdrop-filter:blur(4px)}dialog h2{
    <button class="tab" type="button" data-v="members" aria-pressed="false">Anggota <span class="menu-badge" id="bdg-members" hidden>0</span></button>
    <button class="tab" type="button" data-v="loans" aria-pressed="false">Pinjaman & Cicilan <span class="menu-badge" id="bdg-loans" hidden>0</span></button>
    <button class="tab" type="button" data-v="dansos" aria-pressed="false">Dana Sosial <span class="menu-badge" id="bdg-dansos" hidden>0</span></button>
+   <button class="tab" type="button" data-v="funds" aria-pressed="false">Pos Dana</button>
    <button class="tab" type="button" data-v="news" aria-pressed="false">Berita</button>
    <button class="tab" type="button" data-v="reports" aria-pressed="false">Laporan</button>
    <button class="tab" type="button" data-v="profile" aria-pressed="false">Profil &amp; Banner</button>
@@ -587,7 +588,7 @@ function load(){
  $('tabs').style.display=$('stools').style.display=c?'':'none';
  $('csvb').hidden=$('bulkb').hidden=S.view!=='members';
  if(S.view!=='members')$('bulkbox').hidden=true;
- ({members:loadM,loans:loadL,dansos:loadDS,dash:loadD,news:loadN,reports:loadR,profile:loadP})[S.view]();
+ ({members:loadM,loans:loadL,dansos:loadDS,funds:loadF,dash:loadD,news:loadN,reports:loadR,profile:loadP})[S.view]();
 }
 $('views').onclick=function(e){var b=e.target.closest('[data-v]');if(!b)return;S.view=b.dataset.v;S.tab='pending';$('q').value='';[].forEach.call($('views').children,function(x){x.setAttribute('aria-pressed',x===b)});load()};
 
@@ -897,6 +898,40 @@ function loadD(){
  }).catch(fail);
 }
 
+/* ---- Pos Dana Koperasi (6 Pos Dana) ---- */
+function loadF(){
+ $('list').innerHTML='<p class="empty">Memuat data pos dana koperasi…</p>';
+ call({action:'funds_get',token:S.token}).then(function(j){
+  if(!guard(j))return;
+  var funds=j.funds||[],logs=j.logs||[];
+  var total=funds.reduce(function(a,x){return a+(Number(x.amount)||0)},0);
+
+  var rowsHtml=funds.map(function(f){
+   return '<tr>'+
+    '<td><b>'+esc(f.label)+'</b><span class="sub-txt">Update terakhir: '+(f.updated_at?dt(f.updated_at):'-')+(f.updated_by?' oleh '+esc(f.updated_by):'')+'</span></td>'+
+    '<td><input type="text" inputmode="numeric" class="bulk-inp f-amt" data-fkey="'+esc(f.key)+'" value="'+Math.round(Number(f.amount)||0).toLocaleString('id-ID')+'" oninput="var v=this.value.replace(/\\D/g,\'\');this.value=v?parseInt(v,10).toLocaleString(\'id-ID\'):\'0\'"></td>'+
+    '<td><input type="text" class="bulk-inp f-note" data-fkey="'+esc(f.key)+'" placeholder="Keterangan mutasi / sumber dana" value="'+esc(f.note||'')+'"></td>'+
+   '</tr>';
+  }).join('');
+
+  var logHtml=logs.length
+   ?logs.map(function(l){
+     return '<tr><td>'+dt(l.logged_at)+'</td><td><b>'+esc(l.label)+'</b></td><td>'+rp(l.old_amount)+'</td><td><b style="color:var(--ok)">'+rp(l.new_amount)+'</b></td><td>'+esc(l.note||'-')+'</td><td>'+esc(l.updated_by||'-')+'</td></tr>';
+    }).join('')
+   :'<tr><td colspan="6" style="text-align:center;color:var(--mute)">Belum ada riwayat perubahan saldo pos dana.</td></tr>';
+
+  $('list').innerHTML='<div class="kpis"><div class="kpi"><small>Total Akumulasi Dana Tersedia (6 Pos)</small><b style="color:var(--ok);font-size:24px">'+rp(total)+'</b></div></div>'+
+  '<form class="card" id="fform" novalidate>'+
+   '<h3 style="margin:0 0 6px">Input & Pembaruan Saldo Pos Dana Saat Ini</h3>'+
+   '<p class="sub-txt" style="margin-bottom:14px">Nominal yang disimpan di sini akan langsung tampil secara real-time pada Portal Pengawas.</p>'+
+   '<div class="scroll"><table><thead><tr><th>Nama Pos Dana</th><th style="width:220px">Nominal Tersedia (Rp)</th><th>Catatan / Keterangan</th></tr></thead><tbody>'+rowsHtml+'</tbody></table></div>'+
+   '<div class="acts" style="margin-top:14px"><button class="btn ok" type="submit">Simpan Perubahan Pos Dana</button></div>'+
+   '<div class="msg" id="fmsg" role="status"></div>'+
+  '</form>'+
+  '<div class="tbl-card"><div style="padding:14px 16px;border-bottom:1px solid var(--line)"><strong>Riwayat Mutasi / Perubahan Saldo Pos Dana</strong></div><div class="scroll"><table><thead><tr><th>Tanggal</th><th>Pos Dana</th><th>Saldo Sebelum</th><th>Saldo Sesudah</th><th>Catatan</th><th>Oleh</th></tr></thead><tbody>'+logHtml+'</tbody></table></div></div>';
+ }).catch(fail);
+}
+
 function loadN(){
  $('list').innerHTML='<p class="empty">Memuat…</p>';
  call({action:'news_list',token:S.token}).then(function(j){if(!guard(j))return;S.news=j.news;S.nedit=null;renderN()}).catch(fail);
@@ -979,6 +1014,25 @@ $('list').addEventListener('click',function(e){
 
 $('list').addEventListener('submit',function(e){
  e.preventDefault();var f=e.target,btn=f.querySelector('button[type=submit]');
+ if(f.id==='fform'){
+  var items=[].map.call(document.querySelectorAll('.f-amt'),function(el){
+   var k=el.dataset.fkey;
+   var noteEl=document.querySelector('.f-note[data-fkey="'+k+'"]');
+   return {
+    key:k,
+    amount:parseInt((el.value||'').replace(/\D/g,''),10)||0,
+    note:noteEl?noteEl.value.trim():''
+   };
+  });
+  btn.disabled=true;say('fmsg','Menyimpan perubahan saldo pos dana…',1);
+  call({action:'funds_save',token:S.token,funds:items}).then(function(j){
+   if(j.expired){logout(j.error);return}
+   btn.disabled=false;
+   if(!j.ok){say('fmsg',j.error||'Gagal menyimpan pos dana.');return}
+   toast('Saldo pos dana berhasil diperbarui!');
+   loadF();
+  }).catch(function(){btn.disabled=false;say('fmsg','Koneksi gagal.')});
+ }
  if(f.id==='nf'){
   if(!$('nf-t').value.trim()||!$('nf-e').value.trim()||!$('nf-k').value.trim()){say('nf-m','Judul, cuplikan, dan isi wajib diisi.');return}
   btn.disabled=true;say('nf-m','Menyimpan…',1);
