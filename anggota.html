@@ -207,7 +207,7 @@ function buildNotifications(){
  var h=S.home||{};
  if(h.bank_account_no){
   var bSt=String(h.bank_status||'pending');
-  var bLbl=bSt==='approved'?'TERVERIFIKASI oleh pengurus':bSt==='rejected'?'DITOLAK'+(h.bank_note?' ('+h.bank_note+')':''):'MENUNGGU VERIFIKASI pengurus';
+  var bLbl=bSt==='approved'?'TERVERIFIKASI oleh pengurus':bSt==='rejected'?'DITOLAK'+(h.bank_note?' ('+h.bank_note+')':''):'Tersimpan di Data Keanggotaan';
   list.push({
    id:'bank_'+bSt+'_'+(h.bank_updated_at||h.bank_account_no),
    cat:'bank',view:'bank',date:h.bank_updated_at||today(),
