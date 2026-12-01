@@ -407,7 +407,7 @@ function render(){
       '<div class="f"><label for="bk-no">Nomor Rekening *</label><input id="bk-no" type="text" inputmode="numeric" placeholder="Masukkan nomor rekening tanpa spasi" value="'+esc(h.bank_account_no||'')+'" required oninput="this.value=this.value.replace(/\\D/g,\'\')"></div>'+
      '</div>'+
      '<div class="f"><label for="bk-holder">Nama Pemilik Rekening (Sesuai Buku Tabungan) *</label><input id="bk-holder" type="text" value="'+esc(h.bank_account_holder||S.name)+'" required></div>'+
-     '<button type="submit" class="btn ok">Simpan & Ajukan Verifikasi Pengurus</button>'+
+     '<button type="submit" class="btn ok">Simpan & Ajukan Pembaharuan Rek Bank</button>'+
      '<div class="msg" id="bkm" role="status"></div>'+
     '</form>'+
    '</div>';
