@@ -33,6 +33,10 @@ header{background:linear-gradient(135deg,#081c3a 0%,#123466 100%);color:#fff;pos
 .pill-btn svg{width:15px;height:15px;flex:none}
 @media(max-width:560px){.pill-btn{padding:0 10px;min-height:36px}.hide-xs{display:none}}
 
+.sync-pill{display:inline-flex;align-items:center;gap:6px;font-size:11.5px;font-weight:600;color:#fde68a;background:rgba(251,195,29,.14);border:1px solid rgba(251,195,29,.3);padding:4px 10px;border-radius:999px}
+.sync-dot{width:7px;height:7px;border-radius:50%;background:var(--acc);animation:pulse 1s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.25}}
+
 .btn{position:relative;overflow:hidden;display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:40px;padding:0 15px;border-radius:10px;font:600 14px inherit;font-family:inherit;border:2px solid var(--navy);background:var(--navy);color:var(--on);cursor:pointer;text-decoration:none;white-space:nowrap;transition:transform .14s}
 .btn:hover{transform:translateY(-1px)}
 .btn.sm{min-height:32px;padding:0 10px;font-size:12.5px}
@@ -104,6 +108,7 @@ dialog::backdrop{background:rgba(0,0,0,.55);backdrop-filter:blur(4px)}dialog h2{
    </div>
   </a>
   <div class="bar-acts">
+   <span class="sync-pill" id="sync-ind" hidden><span class="sync-dot"></span><span class="hide-xs">Sinkronisasi…</span></span>
    <a class="pill-btn" href="index.html" title="Kembali ke Dashboard Utama">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
     <span class="hide-xs">Beranda</span>
@@ -235,9 +240,50 @@ dialog::backdrop{background:rgba(0,0,0,.55);backdrop-filter:blur(4px)}dialog h2{
 var API=window.KKM_API||'';
 var $=function(i){return document.getElementById(i)};
 function ss(k,v){try{if(v===undefined)return sessionStorage.getItem(k)||'';if(v===null)sessionStorage.removeItem(k);else sessionStorage.setItem(k,v)}catch(e){return ''}}
-var S={token:ss('kkm_t'),rows:[],tab:'pending',view:'dash',loans:[],inst:[],payments:[],dansos:[],news:[],reps:[],dashNotifs:[],open:{},bulkRows:[],bulkDone:[]};
+var S={token:ss('kkm_t'),rows:[],tab:'pending',view:'dash',dashData:null,loans:[],inst:[],payments:[],dansos:[],funds:[],fundLogs:[],news:[],reps:[],dashNotifs:[],open:{},bulkRows:[],bulkDone:[]};
 var TABS=[['pending','Menunggu'],['active','Aktif'],['inactive','Nonaktif'],['rejected','Ditolak'],['all','Semua']];
 var TARIF_POKOK=150000;
+
+/* ---- Stale-While-Revalidate Cache Instan Browser ---- */
+var CACHE_KEY='kkm_adm_cache_v1';
+function saveCache(){
+ try{
+  localStorage.setItem(CACHE_KEY,JSON.stringify({
+   ts:Date.now(),
+   dashData:S.dashData,
+   rows:S.rows,
+   loans:S.loans,
+   inst:S.inst,
+   payments:S.payments,
+   dansos:S.dansos,
+   funds:S.funds,
+   fundLogs:S.fundLogs,
+   news:S.news,
+   reps:S.reps
+  }));
+ }catch(e){}
+}
+function loadCache(){
+ try{
+  var raw=localStorage.getItem(CACHE_KEY);
+  if(!raw)return false;
+  var c=JSON.parse(raw);
+  if(!c||!c.ts)return false;
+  S.dashData=c.dashData||null;
+  S.rows=c.rows||[];
+  S.loans=c.loans||[];
+  S.inst=c.inst||[];
+  S.payments=c.payments||[];
+  S.dansos=c.dansos||[];
+  S.funds=c.funds||[];
+  S.fundLogs=c.fundLogs||[];
+  S.news=c.news||[];
+  S.reps=c.reps||[];
+  refreshAllBadges();
+  return true;
+ }catch(e){return false}
+}
+function setSyncing(on){var el=$('sync-ind');if(el)el.hidden=!on}
 
 function setBadge(id,n){
  var el=$(id);if(!el)return;
@@ -302,7 +348,7 @@ document.addEventListener('click',function(e){
  if(eye){var inp=$(eye.dataset.eye);if(inp)inp.type=inp.type==='password'?'text':'password'}
 });
 function show(login){$('login').style.display=login?'':'none';$('app').style.display=login?'none':'block';$('out').hidden=login;$('pwb').hidden=login}
-function logout(msg){S.token='';ss('kkm_t',null);show(true);if(msg)$('lm').textContent=msg}
+function logout(msg){S.token='';ss('kkm_t',null);try{localStorage.removeItem(CACHE_KEY)}catch(e){}show(true);if(msg)$('lm').textContent=msg}
 $('out').onclick=function(){logout()};
 $('login').addEventListener('submit',function(e){
  e.preventDefault();var b=e.target.querySelector('button[type=submit]');$('lm').textContent='';
@@ -477,14 +523,18 @@ $('bulkbox').addEventListener('click',function(e){
 
 /* ---- Monitoring Anggota, Simpanan Wajib & Nomor Rekening Otomatis ---- */
 function loadM(){
- $('list').innerHTML='<p class="empty">Memuat daftar anggota…</p>';
+ if(S.rows&&S.rows.length)renderM();
+ else $('list').innerHTML='<p class="empty">Memuat daftar anggota…</p>';
+ setSyncing(true);
  call({action:'list',token:S.token}).then(function(j){
+  setSyncing(false);
   if(j.expired){logout(j.error);return}
-  if(!j.ok){$('list').innerHTML='<p class="empty">'+esc(j.error)+'</p>';return}
+  if(!j.ok){if(!S.rows.length)$('list').innerHTML='<p class="empty">'+esc(j.error)+'</p>';return}
   S.rows=j.rows;
+  saveCache();
   refreshAllBadges();
-  renderM();
- }).catch(function(){$('list').innerHTML='<p class="empty">Koneksi gagal. Coba muat ulang.</p>'});
+  if(S.view==='members')renderM();
+ }).catch(function(){setSyncing(false);if(!S.rows.length)$('list').innerHTML='<p class="empty">Koneksi gagal. Coba muat ulang.</p>'});
 }
 function count(k){return k==='all'?S.rows.length:S.rows.filter(function(r){return r.status===k}).length}
 function filteredMembers(){
@@ -673,14 +723,18 @@ $('views').onclick=function(e){var b=e.target.closest('[data-v]');if(!b)return;S
 var DT=[['pending','Menunggu'],['approved','Disetujui / Cair'],['rejected','Ditolak'],['all','Semua']];
 var DL={pending:'Menunggu',approved:'Disetujui',rejected:'Ditolak'};
 function loadDS(){
- $('list').innerHTML='<p class="empty">Memuat pengajuan dana sosial…</p>';
+ if(S.dansos&&S.dansos.length)renderDS();
+ else $('list').innerHTML='<p class="empty">Memuat pengajuan dana sosial…</p>';
+ setSyncing(true);
  call({action:'dansos_list',token:S.token}).then(function(j){
+  setSyncing(false);
   if(j.expired){logout(j.error);return}
-  if(!j.ok){$('list').innerHTML='<p class="empty">'+esc(j.error||'Belum ada data dana sosial.')+'</p>';return}
+  if(!j.ok){if(!S.dansos.length)$('list').innerHTML='<p class="empty">'+esc(j.error||'Belum ada data dana sosial.')+'</p>';return}
   S.dansos=(j.rows||[]);
+  saveCache();
   refreshAllBadges();
-  renderDS();
- }).catch(function(){$('list').innerHTML='<p class="empty">Koneksi gagal.</p>'});
+  if(S.view==='dansos')renderDS();
+ }).catch(function(){setSyncing(false);if(!S.dansos.length)$('list').innerHTML='<p class="empty">Koneksi gagal.</p>'});
 }
 function renderDS(){
  var n=function(k){return k==='all'?S.dansos.length:S.dansos.filter(function(d){return String(d.status).trim()===k}).length};
@@ -741,16 +795,20 @@ function renderDS(){
 var LT=[['pending','Menunggu'],['approved','Berjalan'],['paid_off','Lunas'],['rejected','Ditolak'],['all','Semua']];
 var LL={pending:'Menunggu',approved:'Berjalan',rejected:'Ditolak',paid_off:'Lunas'};
 function loadL(){
- $('list').innerHTML='<p class="empty">Memuat data pinjaman…</p>';
+ if(S.loans&&S.loans.length)renderL();
+ else $('list').innerHTML='<p class="empty">Memuat data pinjaman…</p>';
+ setSyncing(true);
  call({action:'loans',token:S.token}).then(function(j){
+  setSyncing(false);
   if(j.expired){logout(j.error);return}
-  if(!j.ok){$('list').innerHTML='<p class="empty">'+esc(j.error)+'</p>';return}
+  if(!j.ok){if(!S.loans.length)$('list').innerHTML='<p class="empty">'+esc(j.error)+'</p>';return}
   S.loans=j.loans;
   S.inst=j.installments||[];
   S.payments=j.payments||[];
+  saveCache();
   refreshAllBadges();
-  renderL();
- }).catch(function(){$('list').innerHTML='<p class="empty">Koneksi gagal. Coba muat ulang.</p>'});
+  if(S.view==='loans')renderL();
+ }).catch(function(){setSyncing(false);if(!S.loans.length)$('list').innerHTML='<p class="empty">Koneksi gagal. Coba muat ulang.</p>'});
 }
 
 function getLoanBalance(l){
@@ -829,14 +887,18 @@ function renderL(){
 
 /* ---- Pos Dana Koperasi (6 Pos) ---- */
 function loadF(){
- $('list').innerHTML='<p class="empty">Memuat data 6 Pos Dana Koperasi…</p>';
+ if(S.funds&&S.funds.length)renderF();
+ else $('list').innerHTML='<p class="empty">Memuat data 6 Pos Dana Koperasi…</p>';
+ setSyncing(true);
  call({action:'funds_get',token:S.token}).then(function(j){
+  setSyncing(false);
   if(j.expired){logout(j.error);return}
-  if(!j.ok){$('list').innerHTML='<p class="empty">'+esc(j.error||'Gagal memuat pos dana.')+'</p>';return}
+  if(!j.ok){if(!S.funds.length)$('list').innerHTML='<p class="empty">'+esc(j.error||'Gagal memuat pos dana.')+'</p>';return}
   S.funds=j.funds||[];
   S.fundLogs=j.logs||[];
-  renderF();
- }).catch(function(){$('list').innerHTML='<p class="empty">Koneksi gagal.</p>'});
+  saveCache();
+  if(S.view==='funds')renderF();
+ }).catch(function(){setSyncing(false);if(!S.funds.length)$('list').innerHTML='<p class="empty">Koneksi gagal.</p>'});
 }
 function renderF(){
  var totalAll=(S.funds||[]).reduce(function(a,x){return a+(Number(x.amount)||0)},0);
@@ -875,69 +937,81 @@ function renderF(){
   '<div class="scroll"><table><thead><tr><th>Waktu</th><th>Pos Dana</th><th>Saldo Sebelumnya</th><th>Saldo Baru</th><th>Keterangan</th><th>Pengurus</th></tr></thead><tbody>'+logRows+'</tbody></table></div></div>';
 }
 
-/* ---- Dashboard ---- */
+/* ---- Dashboard (1x Request dash_bundle + Render Instan) ---- */
+function renderDashFromState(){
+ var j=S.dashData;if(!j)return;
+ var notifs=[];
+ (S.rows||[]).filter(function(r){return r.status==='pending'}).forEach(function(r){
+  notifs.push({id:'mem_'+r.reg_no,view:'members',text:'👤 Pendaftar anggota baru: <b>'+esc(r.full_name)+'</b> ('+esc(r.reg_no)+') menunggu verifikasi.'});
+ });
+ (S.rows||[]).filter(function(r){return r.bank_account_no&&r.bank_updated_at}).forEach(function(r){
+  notifs.push({id:'bank_'+r.member_code+'_'+r.bank_updated_at,view:'members',text:'🏦 Data rekening anggota diperbarui oleh <b>'+esc(r.full_name)+'</b> ('+esc(r.member_code)+'): <b>'+esc(r.bank_name)+' '+esc(r.bank_account_no)+'</b>.'});
+ });
+ (S.loans||[]).filter(function(l){return l.status==='pending'}).forEach(function(l){
+  notifs.push({id:'loan_'+l.loan_code,view:'loans',text:'💳 Pengajuan pinjaman baru: <b>'+esc(l.name)+'</b> sebesar <b>'+rp(l.amount_requested)+'</b> ('+esc(l.loan_code)+').'});
+ });
+ (S.dansos||[]).forEach(function(d){
+  var st=String(d.status||'pending').trim();
+  var rec=String(d.member_receipt_status||'').trim();
+  if(st==='pending'){
+   notifs.push({id:'ds_pend_'+d.dansos_code,view:'dansos',text:'🤝 Pengajuan Dana Sosial baru: <b>'+esc(d.nama_anggota)+'</b> — '+esc(d.jenis_dana_sosial)+' ('+esc(d.dansos_code)+').'});
+  }else if(st==='approved'&&rec){
+   var lbl=rec==='received'?'SUDAH DITERIMA':'BELUM DITERIMA';
+   notifs.push({id:'ds_rec_'+d.dansos_code+'_'+rec,view:'dansos',text:'📩 Konfirmasi anggota <b>'+esc(d.nama_anggota)+'</b> untuk santunan <b>'+esc(d.dansos_code)+'</b>: <b>'+lbl+'</b>.'});
+  }
+ });
+ S.dashNotifs=notifs;
+
+ var bankFilledCount=(S.rows||[]).filter(function(r){return r.status==='active'&&String(r.bank_account_no||'').trim()!==''}).length;
+ var K=[
+  ['Anggota aktif',j.active],
+  ['Pendaftar menunggu',j.pending],
+  ['Rekening terisi',bankFilledCount+' / '+j.active],
+  ['Pinjaman berjalan',rp(j.loan_running)],
+  ['Pengajuan pinjaman',j.loan_pending],
+  ['Omzet '+(j.omzet_period||'terakhir'),rp(j.omzet)]
+ ];
+ var L=(j.logs||[]).map(function(x){return '<div style="padding:10px 0;border-bottom:1px solid var(--line);font-size:14px"><b>'+esc(x.user)+'</b> — '+esc(x.desc)+' <small style="color:var(--mute)">('+dt(x.at)+')</small></div>'}).join('')||'<p class="empty">Belum ada aktivitas.</p>';
+ $('list').innerHTML=
+  '<div id="dash-notif-area"></div>'+
+  '<div class="kpis">'+K.map(function(x){return '<div class="kpi"><small>'+x[0]+'</small><b>'+x[1]+'</b></div>'}).join('')+'</div>'+
+  '<div class="card"><strong>Aktivitas pengurus terakhir</strong>'+L+'</div>';
+ renderDashNotif();
+}
+
 function loadD(){
- $('list').innerHTML='<p class="empty">Memuat ringkasan…</p>';
- Promise.all([
-  call({action:'dash',token:S.token}),
-  call({action:'list',token:S.token}),
-  call({action:'loans',token:S.token}),
-  call({action:'dansos_list',token:S.token})
- ]).then(function(res){
-  var j=res[0];
-  if(j.expired){logout(j.error);return}
-  if(!j.ok){$('list').innerHTML='<p class="empty">'+esc(j.error)+'</p>';return}
+ if(S.dashData)renderDashFromState();
+ else $('list').innerHTML='<p class="empty">Memuat ringkasan…</p>';
+ setSyncing(true);
+ call({action:'dash_bundle',token:S.token}).then(function(res){
+  setSyncing(false);
+  if(res.expired){logout(res.error);return}
+  if(!res.ok||!res.dash){if(!S.dashData)$('list').innerHTML='<p class="empty">'+esc(res.error||'Gagal memuat ringkasan.')+'</p>';return}
 
-  if(res[1]&&res[1].ok)S.rows=res[1].rows||[];
-  if(res[2]&&res[2].ok){S.loans=res[2].loans||[];S.inst=res[2].installments||[];S.payments=res[2].payments||[]}
-  if(res[3]&&res[3].ok)S.dansos=res[3].rows||[];
+  S.dashData=res.dash;
+  S.rows=res.rows||[];
+  S.loans=res.loans||[];
+  S.inst=res.installments||[];
+  S.payments=res.payments||[];
+  S.dansos=res.dansos||[];
+  saveCache();
   refreshAllBadges();
-
-  var notifs=[];
-  (S.rows||[]).filter(function(r){return r.status==='pending'}).forEach(function(r){
-   notifs.push({id:'mem_'+r.reg_no,view:'members',text:'👤 Pendaftar anggota baru: <b>'+esc(r.full_name)+'</b> ('+esc(r.reg_no)+') menunggu verifikasi.'});
-  });
-  (S.rows||[]).filter(function(r){return r.bank_account_no&&r.bank_updated_at}).forEach(function(r){
-   notifs.push({id:'bank_'+r.member_code+'_'+r.bank_updated_at,view:'members',text:'🏦 Data rekening anggota diperbarui oleh <b>'+esc(r.full_name)+'</b> ('+esc(r.member_code)+'): <b>'+esc(r.bank_name)+' '+esc(r.bank_account_no)+'</b>.'});
-  });
-  (S.loans||[]).filter(function(l){return l.status==='pending'}).forEach(function(l){
-   notifs.push({id:'loan_'+l.loan_code,view:'loans',text:'💳 Pengajuan pinjaman baru: <b>'+esc(l.name)+'</b> sebesar <b>'+rp(l.amount_requested)+'</b> ('+esc(l.loan_code)+').'});
-  });
-  (S.dansos||[]).forEach(function(d){
-   var st=String(d.status||'pending').trim();
-   var rec=String(d.member_receipt_status||'').trim();
-   if(st==='pending'){
-    notifs.push({id:'ds_pend_'+d.dansos_code,view:'dansos',text:'🤝 Pengajuan Dana Sosial baru: <b>'+esc(d.nama_anggota)+'</b> — '+esc(d.jenis_dana_sosial)+' ('+esc(d.dansos_code)+').'});
-   }else if(st==='approved'&&rec){
-    var lbl=rec==='received'?'SUDAH DITERIMA':'BELUM DITERIMA';
-    notifs.push({id:'ds_rec_'+d.dansos_code+'_'+rec,view:'dansos',text:'📩 Konfirmasi anggota <b>'+esc(d.nama_anggota)+'</b> untuk santunan <b>'+esc(d.dansos_code)+'</b>: <b>'+lbl+'</b>.'});
-   }
-  });
-  S.dashNotifs=notifs;
-
-  var bankFilledCount=(S.rows||[]).filter(function(r){return r.status==='active'&&String(r.bank_account_no||'').trim()!==''}).length;
-  var K=[
-   ['Anggota aktif',j.active],
-   ['Pendaftar menunggu',j.pending],
-   ['Rekening terisi',bankFilledCount+' / '+j.active],
-   ['Pinjaman berjalan',rp(j.loan_running)],
-   ['Pengajuan pinjaman',j.loan_pending],
-   ['Omzet '+(j.omzet_period||'terakhir'),rp(j.omzet)]
-  ];
-  var L=(j.logs||[]).map(function(x){return '<div style="padding:10px 0;border-bottom:1px solid var(--line);font-size:14px"><b>'+esc(x.user)+'</b> — '+esc(x.desc)+' <small style="color:var(--mute)">('+dt(x.at)+')</small></div>'}).join('')||'<p class="empty">Belum ada aktivitas.</p>';
-  $('list').innerHTML=
-   '<div id="dash-notif-area"></div>'+
-   '<div class="kpis">'+K.map(function(x){return '<div class="kpi"><small>'+x[0]+'</small><b>'+x[1]+'</b></div>'}).join('')+'</div>'+
-   '<div class="card"><strong>Aktivitas pengurus terakhir</strong>'+L+'</div>';
-  renderDashNotif();
- }).catch(function(){$('list').innerHTML='<p class="empty">Koneksi gagal.</p>'});
+  if(S.view==='dash')renderDashFromState();
+ }).catch(function(){setSyncing(false);if(!S.dashData)$('list').innerHTML='<p class="empty">Koneksi gagal.</p>'});
 }
 
 /* ---- Berita ---- */
 var CAT=['Kegiatan Usaha','Keanggotaan','Rapat Anggota','Kegiatan Sosial'];
 function loadN(){
- $('list').innerHTML='<p class="empty">Memuat berita…</p>';
- call({action:'news_list',token:S.token}).then(function(j){if(j.expired){logout(j.error);return}if(!j.ok){$('list').innerHTML='<p class="empty">'+esc(j.error)+'</p>';return}S.news=j.news;renderN()}).catch(function(){$('list').innerHTML='<p class="empty">Koneksi gagal.</p>'});
+ if(S.news&&S.news.length)renderN();
+ else $('list').innerHTML='<p class="empty">Memuat berita…</p>';
+ setSyncing(true);
+ call({action:'news_list',token:S.token}).then(function(j){
+  setSyncing(false);
+  if(j.expired){logout(j.error);return}
+  if(!j.ok){if(!S.news.length)$('list').innerHTML='<p class="empty">'+esc(j.error)+'</p>';return}
+  S.news=j.news;saveCache();if(S.view==='news')renderN();
+ }).catch(function(){setSyncing(false);if(!S.news.length)$('list').innerHTML='<p class="empty">Koneksi gagal.</p>'});
 }
 function renderN(){
  var q=$('q').value.toLowerCase().trim(),rows=S.news.filter(function(n){return !q||(n.title+' '+n.category+' '+n.excerpt).toLowerCase().indexOf(q)>-1});
@@ -973,8 +1047,15 @@ function newsForm(n){
 /* ---- Laporan Usaha ---- */
 var UNIT={barang_kemasan:'Barang & makanan kemasan',makanan_jadi:'Makanan jadi harian',konsolidasi:'Konsolidasi'};
 function loadR(){
- $('list').innerHTML='<p class="empty">Memuat laporan…</p>';
- call({action:'reports',token:S.token}).then(function(j){if(j.expired){logout(j.error);return}if(!j.ok){$('list').innerHTML='<p class="empty">'+esc(j.error)+'</p>';return}S.reps=j.reports;renderR()}).catch(function(){$('list').innerHTML='<p class="empty">Koneksi gagal.</p>'});
+ if(S.reps&&S.reps.length)renderR();
+ else $('list').innerHTML='<p class="empty">Memuat laporan…</p>';
+ setSyncing(true);
+ call({action:'reports',token:S.token}).then(function(j){
+  setSyncing(false);
+  if(j.expired){logout(j.error);return}
+  if(!j.ok){if(!S.reps.length)$('list').innerHTML='<p class="empty">'+esc(j.error)+'</p>';return}
+  S.reps=j.reports;saveCache();if(S.view==='reports')renderR();
+ }).catch(function(){setSyncing(false);if(!S.reps.length)$('list').innerHTML='<p class="empty">Koneksi gagal.</p>'});
 }
 function renderR(){
  var q=$('q').value.toLowerCase().trim(),rows=S.reps.filter(function(r){return !q||(r.title+' '+r.period_label+' '+r.report_code).toLowerCase().indexOf(q)>-1});
@@ -1022,7 +1103,8 @@ function repForm(){
 /* ---- Profil & Banner ---- */
 function loadP(){
  $('list').innerHTML='<p class="empty">Memuat profil…</p>';
- fetch(API+'?action=public').then(function(r){return r.json()}).then(function(j){if(!j.ok){$('list').innerHTML='<p class="empty">Gagal memuat.</p>';return}renderP(j.profile||{},j.org||[])}).catch(function(){$('list').innerHTML='<p class="empty">Koneksi gagal.</p>'});
+ setSyncing(true);
+ fetch(API+'?action=public').then(function(r){return r.json()}).then(function(j){setSyncing(false);if(!j.ok){$('list').innerHTML='<p class="empty">Gagal memuat.</p>';return}renderP(j.profile||{},j.org||[])}).catch(function(){setSyncing(false);$('list').innerHTML='<p class="empty">Koneksi gagal.</p>'});
 }
 function renderP(p,org){
  var bannerPreview=p.banner_image_id
@@ -1202,7 +1284,7 @@ $('pwf').addEventListener('submit',function(e){
   else m.textContent=j.error||'Gagal.';
  }).catch(function(){b.disabled=false;m.textContent='Koneksi gagal.'});
 });
-if(S.token){show(false);load()}else show(true);
+if(S.token){loadCache();show(false);load()}else show(true);
 </script>
 </body>
 </html>
