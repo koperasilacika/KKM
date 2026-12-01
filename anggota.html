@@ -388,7 +388,7 @@ function render(){
 
  if(S.view==='bank'){
   var bSt=String(h.bank_status||'');
-  var stBadge=bSt==='approved'?'<span class="badge active">✓ Sudah Diverifikasi Pengurus</span>'
+  var stBadge=bSt==='approved'?'<span class="badge active">✓ Sudah tersimpan di Data Anggota</span>'
    :bSt==='rejected'?'<span class="badge rejected">✕ Ditolak Pengurus'+(h.bank_note?' — '+esc(h.bank_note):'')+'</span>'
    :bSt==='pending'?'<span class="badge pending">⏳ Menunggu Verifikasi Pengurus</span>'
    :'<span class="badge">Belum Didaftarkan</span>';
