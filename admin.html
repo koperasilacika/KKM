@@ -16,7 +16,7 @@
 *,*::before,*::after{box-sizing:inherit}
 body{margin:0;background:var(--surf);color:var(--ink);font:15px/1.55 "Plus Jakarta Sans",system-ui,-apple-system,"Segoe UI",sans-serif;font-variant-numeric:tabular-nums;-webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 :focus-visible{outline:3px solid var(--acc);outline-offset:2px}
-.wrap{max-width:1200px;margin:0 auto;padding:0 16px}
+.wrap{max-width:1240px;margin:0 auto;padding:0 16px}
 
 header{background:linear-gradient(135deg,#081c3a 0%,#123466 100%);color:#fff;position:sticky;top:0;z-index:10;box-shadow:0 6px 24px rgba(8,28,58,.24);border-bottom:1px solid rgba(255,255,255,.1)}
 .bar{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:68px;padding:8px 0}
@@ -134,7 +134,6 @@ dialog::backdrop{background:rgba(0,0,0,.55);backdrop-filter:blur(4px)}dialog h2{
   <div class="tools" id="views" role="group" aria-label="Bagian">
    <button class="tab" type="button" data-v="dash" aria-pressed="true">Dashboard <span class="menu-badge" id="bdg-dash" hidden>0</span></button>
    <button class="tab" type="button" data-v="members" aria-pressed="false">Anggota & Simpanan <span class="menu-badge" id="bdg-members" hidden>0</span></button>
-   <button class="tab" type="button" data-v="banks" aria-pressed="false">Verifikasi Rekening <span class="menu-badge" id="bdg-banks" hidden>0</span></button>
    <button class="tab" type="button" data-v="loans" aria-pressed="false">Pinjaman & Cicilan <span class="menu-badge" id="bdg-loans" hidden>0</span></button>
    <button class="tab" type="button" data-v="dansos" aria-pressed="false">Dana Sosial <span class="menu-badge" id="bdg-dansos" hidden>0</span></button>
    <button class="tab" type="button" data-v="funds" aria-pressed="false">Pos Dana</button>
@@ -144,7 +143,7 @@ dialog::backdrop{background:rgba(0,0,0,.55);backdrop-filter:blur(4px)}dialog h2{
   </div>
   <div class="tools" id="tabs" role="group" aria-label="Filter status"></div>
   <div class="tools" id="stools">
-   <input class="search" id="q" type="search" placeholder="Cari nama, NIK, rekening, atau kode…" aria-label="Cari data">
+   <input class="search" id="q" type="search" placeholder="Cari nama, NIK, no. rekening, atau kode…" aria-label="Cari data">
    <select class="sort-sel" id="sort-by" aria-label="Urutkan daftar">
     <option value="newest">Urutkan: Terbaru</option>
     <option value="oldest">Urutkan: Terlama</option>
@@ -238,7 +237,6 @@ var $=function(i){return document.getElementById(i)};
 function ss(k,v){try{if(v===undefined)return sessionStorage.getItem(k)||'';if(v===null)sessionStorage.removeItem(k);else sessionStorage.setItem(k,v)}catch(e){return ''}}
 var S={token:ss('kkm_t'),rows:[],tab:'pending',view:'dash',loans:[],inst:[],payments:[],dansos:[],news:[],reps:[],dashNotifs:[],open:{},bulkRows:[],bulkDone:[]};
 var TABS=[['pending','Menunggu'],['active','Aktif'],['inactive','Nonaktif'],['rejected','Ditolak'],['all','Semua']];
-var BTABS=[['pending','Menunggu Verifikasi'],['approved','Terverifikasi'],['rejected','Ditolak'],['all','Semua']];
 var TARIF_POKOK=150000;
 
 function setBadge(id,n){
@@ -249,7 +247,6 @@ function setBadge(id,n){
 }
 function refreshAllBadges(){
  var mPend=(S.rows||[]).filter(function(r){return r.status==='pending'}).length;
- var bPend=(S.rows||[]).filter(function(r){return String(r.bank_status||'')==='pending'}).length;
  var lPend=(S.loans||[]).filter(function(l){return l.status==='pending'}).length;
  var dActive=(S.dansos||[]).filter(function(d){
   var st=String(d.status||'pending').trim();
@@ -260,10 +257,9 @@ function refreshAllBadges(){
  }).length;
 
  setBadge('bdg-members',mPend);
- setBadge('bdg-banks',bPend);
  setBadge('bdg-loans',lPend);
  setBadge('bdg-dansos',dActive);
- setBadge('bdg-dash',mPend+bPend+lPend+dActive);
+ setBadge('bdg-dash',mPend+lPend+dActive);
 }
 
 function getAdmRead(){try{return JSON.parse(localStorage.getItem('kkm_adm_read')||'{}')}catch(e){return{}}}
@@ -479,7 +475,7 @@ $('bulkbox').addEventListener('click',function(e){
  }
 });
 
-/* ---- Daftar Anggota & Simpanan Wajib ---- */
+/* ---- Monitoring Anggota, Simpanan Wajib & Nomor Rekening Otomatis ---- */
 function loadM(){
  $('list').innerHTML='<p class="empty">Memuat daftar anggota…</p>';
  call({action:'list',token:S.token}).then(function(j){
@@ -487,15 +483,14 @@ function loadM(){
   if(!j.ok){$('list').innerHTML='<p class="empty">'+esc(j.error)+'</p>';return}
   S.rows=j.rows;
   refreshAllBadges();
-  if(S.view==='banks')renderBanks();
-  else renderM();
+  renderM();
  }).catch(function(){$('list').innerHTML='<p class="empty">Koneksi gagal. Coba muat ulang.</p>'});
 }
 function count(k){return k==='all'?S.rows.length:S.rows.filter(function(r){return r.status===k}).length}
 function filteredMembers(){
  var q=$('q').value.toLowerCase().trim();
  var list=S.rows.filter(function(r){
-  return (S.tab==='all'||r.status===S.tab)&&(!q||(r.full_name+' '+r.nik+' '+r.reg_no+' '+r.member_code+' '+r.phone+' '+(r.email||'')+' '+(r.status_note||'')).toLowerCase().indexOf(q)>-1);
+  return (S.tab==='all'||r.status===S.tab)&&(!q||(r.full_name+' '+r.nik+' '+r.reg_no+' '+r.member_code+' '+r.phone+' '+(r.email||'')+' '+(r.bank_name||'')+' '+(r.bank_account_no||'')+' '+(r.bank_account_holder||'')+' '+(r.status_note||'')).toLowerCase().indexOf(q)>-1);
  });
  return applySort(list,'created_at','full_name','mandatory_total');
 }
@@ -508,6 +503,11 @@ function renderM(){
   var wn=waNum(r.phone);
   var phoneHtml=wn?'<a class="wa-link" href="https://wa.me/'+wn+'" target="_blank" rel="noopener">'+esc(r.phone)+'</a>':esc(r.phone||'-');
   var emailHtml=r.email?'<span class="sub-txt">Email: <b>'+esc(r.email)+'</b></span>':'';
+
+  var rekCell=r.bank_account_no
+   ?'<b>'+esc(r.bank_name)+'</b> · <code>'+esc(r.bank_account_no)+'</code><span class="sub-txt">a.n. <b>'+esc(r.bank_account_holder||r.full_name)+'</b>'+(r.bank_updated_at?' · Diisi '+dt(r.bank_updated_at):'')+'</span>'
+   :'<span class="sub-txt" style="font-style:italic">Belum diisi anggota</span>';
+
   var aksi='';
   if(r.status==='pending'){
    aksi='<div class="acts"><button class="btn sm ok" data-a="approve" data-r="'+esc(r.reg_no)+'">Setujui</button><button class="btn sm bad" data-a="reject" data-r="'+esc(r.reg_no)+'">Tolak</button></div>';
@@ -525,6 +525,7 @@ function renderM(){
    '<td><b>'+esc(r.member_code||r.reg_no)+'</b>'+(r.member_code?'<span class="sub-txt">'+esc(r.reg_no)+'</span>':'')+'</td>'+
    '<td><b>'+esc(r.full_name)+'</b><span class="sub-txt">'+esc(r.address)+'</span></td>'+
    '<td><span>'+esc(r.nik)+'</span><span class="sub-txt">HP/WA: '+phoneHtml+'</span>'+emailHtml+'</td>'+
+   '<td>'+rekCell+'</td>'+
    '<td><b>'+rp(r.savings_principal)+'</b><span class="sub-txt">'+(r.joined_at?'Gabung: '+dt(r.joined_at):'Daftar: '+dt(r.created_at))+'</span></td>'+
    '<td><b style="color:var(--ok)">'+rp(r.mandatory_total)+'</b><span class="sub-txt">Awal: '+rp(r.mandatory_initial)+' + '+r.mandatory_months+' bln</span></td>'+
    '<td><span class="badge '+esc(r.status)+'">'+esc(L[r.status]||r.status)+'</span>'+(r.status_note?'<span class="sub-txt">Ket: <b>'+esc(r.status_note)+'</b></span>':'')+(r.verified_by?'<span class="sub-txt">Oleh: '+esc(r.verified_by)+'</span>':'')+'</td>'+
@@ -532,42 +533,7 @@ function renderM(){
   '</tr>';
  }).join('');
  $('list').innerHTML='<div class="tbl-card"><div class="scroll"><table><thead><tr>'+
-  '<th style="width:40px">No</th><th>Kode / Reg</th><th>Nama & Alamat</th><th>NIK, Kontak & Email</th><th>Simpanan Pokok</th><th>Simpanan Wajib (+150rb/bln)</th><th>Status & Keterangan</th><th>Aksi Pengurus</th>'+
- '</tr></thead><tbody>'+body+'</tbody></table></div></div>';
-}
-
-/* ---- Verifikasi Nomor Rekening Anggota ---- */
-function renderBanks(){
- var withBank=S.rows.filter(function(r){return String(r.bank_account_no||'').trim()!==''});
- var cnt=function(k){return k==='all'?withBank.length:withBank.filter(function(r){return String(r.bank_status||'pending')===k}).length};
- $('tabs').innerHTML=BTABS.map(function(t){return '<button class="tab" type="button" data-t="'+t[0]+'" aria-pressed="'+(S.tab===t[0])+'">'+t[1]+'<span>'+cnt(t[0])+'</span></button>'}).join('');
-
- var q=$('q').value.toLowerCase().trim();
- var list=withBank.filter(function(r){
-  var st=String(r.bank_status||'pending');
-  return (S.tab==='all'||st===S.tab)&&(!q||(r.member_code+' '+r.full_name+' '+r.bank_name+' '+r.bank_account_no+' '+r.bank_account_holder).toLowerCase().indexOf(q)>-1);
- });
- list=applySort(list,'bank_updated_at','full_name','bank_account_no');
-
- if(!list.length){$('list').innerHTML='<p class="empty">Tidak ada data rekening anggota pada kategori ini.</p>';return}
- var BL={pending:'Menunggu Verifikasi',approved:'Terverifikasi',rejected:'Ditolak'};
- var body=list.map(function(r,idx){
-  var st=String(r.bank_status||'pending');
-  var acts=st==='pending'
-   ?'<div class="acts"><button class="btn sm ok" data-bk="approved" data-r="'+esc(r.member_code)+'">Setujui Rekening</button><button class="btn sm bad" data-bk="rejected" data-r="'+esc(r.member_code)+'">Tolak</button></div>'
-   :'<div class="acts"><button class="btn sm ok" data-bk="approved" data-r="'+esc(r.member_code)+'">Verifikasi Ulang</button><button class="btn sm bad" data-bk="rejected" data-r="'+esc(r.member_code)+'">Tolak</button></div>';
-  return '<tr>'+
-   '<td><b>'+(idx+1)+'</b></td>'+
-   '<td><b>'+esc(r.member_code)+'</b><span class="sub-txt">'+dt(r.bank_updated_at)+'</span></td>'+
-   '<td><b>'+esc(r.full_name)+'</b></td>'+
-   '<td><b>'+esc(r.bank_name)+'</b> — <code>'+esc(r.bank_account_no)+'</code><span class="sub-txt">a.n. <b>'+esc(r.bank_account_holder)+'</b></span></td>'+
-   '<td><span class="badge '+esc(st)+'">'+esc(BL[st]||st)+'</span>'+(r.bank_note?'<span class="sub-txt">Ket: '+esc(r.bank_note)+'</span>':'')+(r.bank_verified_by?'<span class="sub-txt">Oleh: '+esc(r.bank_verified_by)+'</span>':'')+'</td>'+
-   '<td>'+acts+'</td>'+
-  '</tr>';
- }).join('');
-
- $('list').innerHTML='<div class="tbl-card"><div class="scroll"><table><thead><tr>'+
-  '<th style="width:40px">No</th><th>Kode Anggota</th><th>Nama Anggota</th><th>Detail Rekening Bank</th><th>Status Verifikasi</th><th>Aksi Pengurus</th>'+
+  '<th style="width:40px">No</th><th>Kode / Reg</th><th>Nama & Alamat</th><th>NIK, Kontak & Email</th><th>Rekening Bank Anggota</th><th>Simpanan Pokok</th><th>Simpanan Wajib (+150rb/bln)</th><th>Status & Keterangan</th><th>Aksi Pengurus</th>'+
  '</tr></thead><tbody>'+body+'</tbody></table></div></div>';
 }
 
@@ -616,9 +582,9 @@ $('stf').addEventListener('submit',function(e){
 $('csvb').onclick=function(){
  var rows=filteredMembers();
  if(!rows.length){toast('Tidak ada data untuk diunduh.');return}
- var head=['No_Registrasi','Kode_Anggota','Nama_Lengkap','NIK','No_HP','Email','Alamat','Simpanan_Pokok','Saldo_Awal_Wajib','Total_Simpanan_Wajib','Bank','No_Rekening','Status','Keterangan_Status'];
+ var head=['No_Registrasi','Kode_Anggota','Nama_Lengkap','NIK','No_HP','Email','Alamat','Bank','No_Rekening','Atas_Nama_Rekening','Simpanan_Pokok','Saldo_Awal_Wajib','Total_Simpanan_Wajib','Status','Keterangan_Status'];
  var lines=[head.join(',')].concat(rows.map(function(r){
-  return [r.reg_no,r.member_code,r.full_name,r.nik,r.phone,r.email||'',r.address,r.savings_principal,r.mandatory_initial||0,r.mandatory_total||0,r.bank_name||'',r.bank_account_no||'',r.status,r.status_note||''].map(function(v){
+  return [r.reg_no,r.member_code,r.full_name,r.nik,r.phone,r.email||'',r.address,r.bank_name||'',r.bank_account_no||'',r.bank_account_holder||'',r.savings_principal,r.mandatory_initial||0,r.mandatory_total||0,r.status,r.status_note||''].map(function(v){
    return '"'+String(v==null?'':v).replace(/"/g,'""')+'"';
   }).join(',');
  }));
@@ -643,28 +609,6 @@ $('list').onclick=function(e){
   $('sw-start').value=(mem.mandatory_start_date||mem.joined_at||today()).slice(0,10);
   $('swm').textContent='';
   $('sw-dlg').showModal();
-  return;
- }
-
- var bkbtn=e.target.closest('[data-bk]');
- if(bkbtn){
-  var mCode=bkbtn.dataset.r,st=bkbtn.dataset.bk;
-  var note='';
-  if(st==='rejected'){
-   note=prompt('Masukkan alasan penolakan rekening anggota '+mCode+':','Nama pemilik rekening tidak sesuai data anggota');
-   if(note===null)return;
-   if(!note.trim()){toast('Alasan penolakan wajib diisi.');return}
-  }else{
-   if(!confirm('Setujui & verifikasi nomor rekening anggota '+mCode+'?'))return;
-  }
-  bkbtn.disabled=true;
-  call({action:'bank_decide',token:S.token,member_code:mCode,status:st,bank_note:note}).then(function(j){
-   bkbtn.disabled=false;
-   if(j.expired){logout(j.error);return}
-   if(!j.ok){toast(j.error||'Gagal memverifikasi rekening.');return}
-   toast(st==='approved'?'Rekening anggota '+mCode+' berhasil diverifikasi!':'Rekening anggota '+mCode+' ditolak.');
-   loadM();
-  }).catch(function(){bkbtn.disabled=false;toast('Koneksi gagal.')});
   return;
  }
 
@@ -711,18 +655,17 @@ $('list').onclick=function(e){
 function render(){
  if(S.view==='loans')renderL();
  else if(S.view==='dansos')renderDS();
- else if(S.view==='banks')renderBanks();
  else if(S.view==='news')renderN();
  else if(S.view==='reports')renderR();
  else renderM();
 }
 function load(){
- var c=['members','banks','loans','dansos','news','reports'].indexOf(S.view)>-1;
- $('tabs').style.display=(['members','banks','loans','dansos'].indexOf(S.view)>-1)?'':'none';
+ var c=['members','loans','dansos','news','reports'].indexOf(S.view)>-1;
+ $('tabs').style.display=(['members','loans','dansos'].indexOf(S.view)>-1)?'':'none';
  $('stools').style.display=c?'':'none';
  $('csvb').hidden=$('bulkb').hidden=S.view!=='members';
  if(S.view!=='members')$('bulkbox').hidden=true;
- ({members:loadM,banks:loadM,loans:loadL,dansos:loadDS,funds:loadF,dash:loadD,news:loadN,reports:loadR,profile:loadP})[S.view]();
+ ({members:loadM,loans:loadL,dansos:loadDS,funds:loadF,dash:loadD,news:loadN,reports:loadR,profile:loadP})[S.view]();
 }
 $('views').onclick=function(e){var b=e.target.closest('[data-v]');if(!b)return;S.view=b.dataset.v;S.tab='pending';$('q').value='';[].forEach.call($('views').children,function(x){x.setAttribute('aria-pressed',x===b)});load()};
 
@@ -954,8 +897,8 @@ function loadD(){
   (S.rows||[]).filter(function(r){return r.status==='pending'}).forEach(function(r){
    notifs.push({id:'mem_'+r.reg_no,view:'members',text:'👤 Pendaftar anggota baru: <b>'+esc(r.full_name)+'</b> ('+esc(r.reg_no)+') menunggu verifikasi.'});
   });
-  (S.rows||[]).filter(function(r){return String(r.bank_status||'')==='pending'}).forEach(function(r){
-   notifs.push({id:'bank_'+r.member_code+'_'+(r.bank_updated_at||r.bank_account_no),view:'banks',text:'🏦 Pengajuan verifikasi rekening dari <b>'+esc(r.full_name)+'</b> ('+esc(r.member_code)+'): <b>'+esc(r.bank_name)+' '+esc(r.bank_account_no)+'</b>.'});
+  (S.rows||[]).filter(function(r){return r.bank_account_no&&r.bank_updated_at}).forEach(function(r){
+   notifs.push({id:'bank_'+r.member_code+'_'+r.bank_updated_at,view:'members',text:'🏦 Data rekening anggota diperbarui oleh <b>'+esc(r.full_name)+'</b> ('+esc(r.member_code)+'): <b>'+esc(r.bank_name)+' '+esc(r.bank_account_no)+'</b>.'});
   });
   (S.loans||[]).filter(function(l){return l.status==='pending'}).forEach(function(l){
    notifs.push({id:'loan_'+l.loan_code,view:'loans',text:'💳 Pengajuan pinjaman baru: <b>'+esc(l.name)+'</b> sebesar <b>'+rp(l.amount_requested)+'</b> ('+esc(l.loan_code)+').'});
@@ -972,11 +915,11 @@ function loadD(){
   });
   S.dashNotifs=notifs;
 
-  var bankPendingCount=(S.rows||[]).filter(function(r){return String(r.bank_status||'')==='pending'}).length;
+  var bankFilledCount=(S.rows||[]).filter(function(r){return r.status==='active'&&String(r.bank_account_no||'').trim()!==''}).length;
   var K=[
    ['Anggota aktif',j.active],
    ['Pendaftar menunggu',j.pending],
-   ['Rekening menunggu ACC',bankPendingCount],
+   ['Rekening terisi',bankFilledCount+' / '+j.active],
    ['Pinjaman berjalan',rp(j.loan_running)],
    ['Pengajuan pinjaman',j.loan_pending],
    ['Omzet '+(j.omzet_period||'terakhir'),rp(j.omzet)]
