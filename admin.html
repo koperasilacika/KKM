@@ -176,8 +176,8 @@ tr.is-sel td{background:rgba(37,87,167,.06)}
 
 .adm-nav{display:flex;flex-direction:column;gap:5px}
 .adm-nav .tab{width:100%;justify-content:space-between;min-height:42px;padding:0 13px;border-radius:12px;border:1px solid transparent;background:transparent;color:rgba(238,243,251,.82);font:600 13.5px "Plus Jakarta Sans",sans-serif;transition:all .18s ease}
-.adm-nav .tab:hover{background:rgba(59,130,246,.14);color:#fff;border-color:rgba(96,165,250,.22);transform:translateX(2px)}
-.adm-nav .tab[aria-pressed=true]{background:linear-gradient(90deg,rgba(37,99,235,.34) 0%,rgba(59,130,246,.16) 100%);border-color:rgba(96,165,250,.55);color:#fff;box-shadow:0 0 20px rgba(59,130,246,.24),inset 3px 0 0 #38bdf8}
+.adm-nav .tab:hover{background:rgba(59,130,246,.14);color:#fff;border-color:rgba(96,165,240,.22);transform:translateX(2px)}
+.adm-nav .tab[aria-pressed=true]{background:linear-gradient(90deg,rgba(37,99,235,.34) 0%,rgba(59,130,246,.16) 100%);border-color:rgba(96,165,240,.55);color:#fff;box-shadow:0 0 20px rgba(59,130,246,.24),inset 3px 0 0 #38bdf8}
 .nav-lbl{display:inline-flex;align-items:center;gap:10px;min-width:0}
 .nav-lbl svg{width:17px;height:17px;flex:none;opacity:.85;color:#7dd3fc}
 .adm-nav .tab[aria-pressed=true] .nav-lbl svg{opacity:1;color:#38bdf8;filter:drop-shadow(0 0 6px rgba(56,189,248,.6))}
@@ -328,7 +328,7 @@ tr.is-sel td{background:rgba(37,87,167,.06)}
  </section>
 </main>
 
-<!-- Floating Bar Aksi Bersama (Muncul hanya saat ada item dicentang) -->
+<!-- Floating Bar Aksi Bersama & Unduh CSV Terpilih -->
 <div class="batch-bar" id="batch-bar" hidden>
  <span class="batch-cnt"><b id="batch-cnt">0</b> dipilih</span>
  <div class="acts" id="batch-acts"></div>
@@ -461,11 +461,72 @@ function restoreSnap(){
 var TABS=[['pending','Menunggu'],['active','Aktif'],['inactive','Nonaktif'],['rejected','Ditolak'],['all','Semua']];
 var TARIF_POKOK=150000;
 
-/* ---- Manajemen Checkbox & Aksi Bersama ---- */
+/* ---- Fungsi Helper Unduh CSV & Checkbox ---- */
+function downloadCSVFile(filename,head,matrix){
+ var lines=[head.join(',')].concat(matrix.map(function(row){
+  return row.map(function(v){
+   return '"'+String(v==null?'':v).replace(/"/g,'""')+'"';
+  }).join(',');
+ }));
+ var a=document.createElement('a');
+ a.href=URL.createObjectURL(new Blob(['\uFEFF'+lines.join('\n')],{type:'text/csv;charset=utf-8'}));
+ a.download=filename;
+ document.body.appendChild(a);a.click();a.remove();
+}
+function exportMembersCSV(rows,suffix){
+ var head=['No_Registrasi','Kode_Anggota','Nama_Lengkap','NIK','No_HP','Email','Alamat','Bank','No_Rekening','Atas_Nama_Rekening','Simpanan_Pokok','Saldo_Awal_Wajib','Total_Simpanan_Wajib','Status','Keterangan_Status'];
+ var matrix=rows.map(function(r){
+  return [r.reg_no,r.member_code,r.full_name,r.nik,r.phone,r.email||'',r.address,r.bank_name||'',r.bank_account_no||'',r.bank_account_holder||'',r.savings_principal,r.mandatory_initial||0,r.mandatory_total||0,r.status,r.status_note||''];
+ });
+ downloadCSVFile('data-anggota-kkm-'+(suffix||S.tab)+'.csv',head,matrix);
+}
+function exportSelectedCSV(){
+ var ids=selIds();
+ if(!ids.length){toast('Centang minimal 1 data terlebih dahulu.');return}
+ if(S.view==='members'){
+  var rows=filteredMembers().filter(function(r){return S.sel[r.reg_no]});
+  if(!rows.length)rows=S.rows.filter(function(r){return S.sel[r.reg_no]});
+  exportMembersCSV(rows,'terpilih-'+rows.length);
+  toast(rows.length+' data anggota terpilih diunduh ke CSV.');
+ }else if(S.view==='loans'){
+  var rowsL=S.loans.filter(function(l){return S.sel[l.loan_code]});
+  var headL=['Kode_Pinjaman','Tanggal_Pengajuan','Kode_Anggota','Nama_Anggota','Nominal_Pengajuan','Nominal_Disetujui','Tenor_Bulan','Total_Kewajiban','Terbayar','Sisa_Hutang','Tujuan','Status','Disetujui_Oleh'];
+  var matL=rowsL.map(function(l){
+   var bal=getLoanBalance(l);
+   return [l.loan_code,dt(l.submitted_at),l.member_code,l.name,l.amount_requested,l.amount_approved||0,l.tenor_months,bal.total,bal.paid,bal.left,l.purpose,l.status,l.approved_by||''];
+  });
+  downloadCSVFile('data-pinjaman-kkm-terpilih-'+rowsL.length+'.csv',headL,matL);
+  toast(rowsL.length+' data pinjaman terpilih diunduh ke CSV.');
+ }else if(S.view==='dansos'){
+  var rowsD=S.dansos.filter(function(d){return S.sel[d.dansos_code]});
+  var headD=['Kode_Dansos','Tanggal_Pengajuan','Kode_Anggota','Nama_Anggota','Jenis_Dana_Sosial','Nominal_Santunan','Nomor_Rekening','Status','Konfirmasi_Anggota','Diverifikasi_Oleh'];
+  var matD=rowsD.map(function(d){
+   return [d.dansos_code,dt(d.created_at),d.member_code,d.nama_anggota,d.jenis_dana_sosial,d.nominal_santunan||1000000,d.nomor_rekening,d.status,d.member_receipt_status||'',d.verified_by||''];
+  });
+  downloadCSVFile('data-dansos-kkm-terpilih-'+rowsD.length+'.csv',headD,matD);
+  toast(rowsD.length+' data dana sosial terpilih diunduh ke CSV.');
+ }else if(S.view==='news'){
+  var rowsN=S.news.filter(function(n){return S.sel[String(n.id)]});
+  var headN=['ID','Judul','Kategori','Tanggal_Terbit','Cuplikan'];
+  var matN=rowsN.map(function(n){return [n.id,n.title,n.category,dt(n.published_at),n.excerpt]});
+  downloadCSVFile('data-berita-kkm-terpilih-'+rowsN.length+'.csv',headN,matN);
+  toast(rowsN.length+' data berita terpilih diunduh ke CSV.');
+ }else if(S.view==='reports'){
+  var rowsR=S.reps.filter(function(r){return S.sel[r.report_code]});
+  var headR=['Kode_Laporan','Judul','Periode','Unit_Usaha','Omzet_Barang_Kemasan','Omzet_Makanan_Jadi','Total_Omzet','Tanggal_Terbit'];
+  var matR=rowsR.map(function(r){
+   var tot=(Number(r.packaged_goods_sales)||0)+(Number(r.ready_meals_sales)||0);
+   return [r.report_code,r.title,r.period_label,r.business_unit,r.packaged_goods_sales,r.ready_meals_sales,tot,dt(r.published_at)];
+  });
+  downloadCSVFile('data-laporan-kkm-terpilih-'+rowsR.length+'.csv',headR,matR);
+  toast(rowsR.length+' data laporan terpilih diunduh ke CSV.');
+ }
+}
+
 function clearSel(){S.sel={};updateBatchBar()}
 function selIds(){return Object.keys(S.sel).filter(function(k){return S.sel[k]})}
 function syncMasterChk(){
- var allChks=document.querySelectorAll('.row-chk');
+ var allChks=document.querySelectorAll('.row-chk[data-chk]');
  var mChk=$('chk-all');
  if(!mChk)return;
  if(!allChks.length){mChk.checked=false;mChk.indeterminate=false;return}
@@ -477,6 +538,10 @@ function syncMasterChk(){
 function updateBatchBar(){
  syncMasterChk();
  var ids=selIds();
+ var csvBtn=$('csvb');
+ if(csvBtn&&S.view==='members'){
+  csvBtn.textContent=ids.length?'Unduh CSV ('+ids.length+' dipilih)':'Unduh CSV';
+ }
  var bar=$('batch-bar');
  if(!bar)return;
  if(!ids.length||['members','loans','dansos','news','reports'].indexOf(S.view)<0){
@@ -484,7 +549,7 @@ function updateBatchBar(){
   return;
  }
  $('batch-cnt').textContent=ids.length;
- var btns='';
+ var btns='<button type="button" class="btn sm ok" data-bdo="export_csv">📥 Unduh CSV ('+ids.length+')</button>';
  if(S.view==='members'){
   var picked=S.rows.filter(function(r){return S.sel[r.reg_no]});
   var pendCount=picked.filter(function(r){return r.status==='pending'}).length;
@@ -887,19 +952,16 @@ $('bstf').addEventListener('submit',function(e){
  }).catch(function(){btn.disabled=false;m.textContent='Koneksi gagal.'});
 });
 
+/* Tombol Unduh CSV di Toolbar Anggota (Otomatis cek jika ada yg dicentang) */
 $('csvb').onclick=function(){
+ var ids=selIds();
+ if(ids.length){
+  exportSelectedCSV();
+  return;
+ }
  var rows=filteredMembers();
  if(!rows.length){toast('Tidak ada data untuk diunduh.');return}
- var head=['No_Registrasi','Kode_Anggota','Nama_Lengkap','NIK','No_HP','Email','Alamat','Bank','No_Rekening','Atas_Nama_Rekening','Simpanan_Pokok','Saldo_Awal_Wajib','Total_Simpanan_Wajib','Status','Keterangan_Status'];
- var lines=[head.join(',')].concat(rows.map(function(r){
-  return [r.reg_no,r.member_code,r.full_name,r.nik,r.phone,r.email||'',r.address,r.bank_name||'',r.bank_account_no||'',r.bank_account_holder||'',r.savings_principal,r.mandatory_initial||0,r.mandatory_total||0,r.status,r.status_note||''].map(function(v){
-   return '"'+String(v==null?'':v).replace(/"/g,'""')+'"';
-  }).join(',');
- }));
- var a=document.createElement('a');
- a.href=URL.createObjectURL(new Blob(['\uFEFF'+lines.join('\n')],{type:'text/csv;charset=utf-8'}));
- a.download='data-anggota-kkm-'+S.tab+'.csv';
- document.body.appendChild(a);a.click();a.remove();
+ exportMembersCSV(rows,S.tab);
 };
 $('tabs').onclick=function(e){var t=e.target.closest('[data-t]');if(t){S.tab=t.dataset.t;clearSel();render()}};
 $('q').addEventListener('input',function(){clearSel();render()});
@@ -1511,10 +1573,14 @@ document.addEventListener('change',function(e){
 });
 
 document.addEventListener('click',function(e){
- /* Eksekusi Aksi Bersama (Batch Action) */
+ /* Eksekusi Aksi Bersama (Batch Action & Unduh CSV Terpilih) */
  var bdo=e.target.closest('[data-bdo]');
  if(bdo){
   var act=bdo.dataset.bdo;
+  if(act==='export_csv'){
+   exportSelectedCSV();
+   return;
+  }
   if(act==='clear'){
    clearSel();
    document.querySelectorAll('.row-chk').forEach(function(el){el.checked=false});
