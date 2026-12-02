@@ -3,333 +3,785 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Admin Dashboard - KKM Lapas Cikarang</title>
+  <title>Panel Pengurus — Koperasi Konsumen Mandiri</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
   <style>
     body { font-family: 'Inter', sans-serif; }
+    input[type="checkbox"] { width: 1rem; height: 1rem; accent-color: #0f766e; cursor: pointer; }
   </style>
 </head>
-<body class="bg-slate-50 text-slate-800">
+<body class="bg-slate-50 text-slate-800 min-h-screen">
 
-  <!-- Navbar -->
-  <header class="bg-teal-800 text-white shadow-md sticky top-0 z-30">
-    <div class="max-w-7xl mx-auto px-4 py-3.5 flex flex-wrap items-center justify-between gap-3">
+  <!-- MODAL / HALAMAN LOGIN PENGURUS -->
+  <div id="loginScreen" class="min-h-screen flex items-center justify-center p-4 bg-gradient-to-br from-teal-900 via-teal-800 to-slate-900">
+    <div class="bg-white w-full max-w-md rounded-2xl shadow-2xl p-6 sm:p-8 space-y-5">
       <div class="flex items-center gap-3">
-        <div class="w-10 h-10 rounded-lg bg-teal-600 flex items-center justify-center font-bold text-lg shadow-inner">
-          KKM
+        <div class="w-11 h-11 rounded-xl bg-teal-700 text-white flex items-center justify-center font-bold text-lg">KKM</div>
+        <div>
+          <h1 class="font-bold text-lg text-slate-900">Panel Pengurus KKM</h1>
+          <p class="text-xs text-slate-500">Koperasi Konsumen Mandiri Lapas Cikarang</p>
+        </div>
+      </div>
+
+      <div class="space-y-3">
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">URL Web App Google Apps Script</label>
+          <input id="loginGasUrl" type="url" placeholder="https://script.google.com/macros/s/.../exec"
+            class="w-full text-xs px-3 py-2.5 rounded-lg border border-slate-300 focus:outline-none focus:ring-2 focus:ring-teal-600" />
         </div>
         <div>
-          <h1 class="font-bold text-base sm:text-lg leading-tight">Koperasi Konsumen Mandiri</h1>
-          <p class="text-xs text-teal-200">Panel Admin & Pengawas • Lapas Kelas IIA Cikarang</p>
-        </div>
-      </div>
-      <div class="flex items-center gap-2">
-        <button onclick="loadDashboard()" class="bg-teal-700 hover:bg-teal-600 text-xs sm:text-sm px-3 py-2 rounded-lg font-medium transition">
-          ↻ Muat Ulang Data
-        </button>
-      </div>
-    </div>
-  </header>
-
-  <main class="max-w-7xl mx-auto px-4 py-6 space-y-6">
-
-    <!-- Konfigurasi URL GAS (Untuk hosting eksternal seperti GitHub Pages / Netlify) -->
-    <div id="gasConfigBanner" class="bg-amber-50 border border-amber-200 rounded-xl p-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
-      <div class="text-sm text-amber-900">
-        <strong>Endpoint Web App GAS:</strong> Tempel URL Deployment Web App Google Apps Script Anda jika membuka file ini dari GitHub Pages / lokal.
-      </div>
-      <div class="flex w-full sm:w-auto gap-2">
-        <input id="gasUrlInput" type="url" placeholder="https://script.google.com/macros/s/.../exec"
-          class="w-full sm:w-80 text-xs px-3 py-2 rounded-lg border border-amber-300 bg-white focus:outline-none focus:ring-2 focus:ring-teal-500" />
-        <button onclick="saveGasUrl()" class="bg-teal-700 hover:bg-teal-800 text-white text-xs font-semibold px-4 py-2 rounded-lg whitespace-nowrap">
-          Simpan URL
-        </button>
-      </div>
-    </div>
-
-    <!-- Kartu Ringkasan -->
-    <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-      <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
-        <p class="text-xs font-medium text-slate-500 uppercase">Anggota Aktif</p>
-        <p id="statAnggota" class="text-2xl font-bold text-slate-900 mt-1">0</p>
-        <p class="text-xs text-teal-600 mt-1">Pegawai Lapas Cikarang</p>
-      </div>
-      <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
-        <p class="text-xs font-medium text-slate-500 uppercase">Total Simpanan</p>
-        <p id="statSimpanan" class="text-2xl font-bold text-teal-700 mt-1">Rp 0</p>
-        <p class="text-xs text-slate-500 mt-1">Pokok, Wajib & Sukarela</p>
-      </div>
-      <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
-        <p class="text-xs font-medium text-slate-500 uppercase">Pinjaman 0% Disalurkan</p>
-        <p id="statPinjaman" class="text-2xl font-bold text-indigo-700 mt-1">Rp 0</p>
-        <p class="text-xs text-slate-500 mt-1">Fasilitas Tanpa Bunga</p>
-      </div>
-      <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
-        <p class="text-xs font-medium text-slate-500 uppercase">Perlu Tindakan</p>
-        <p id="statPending" class="text-2xl font-bold text-amber-600 mt-1">0</p>
-        <p class="text-xs text-slate-500 mt-1">Pinjaman & Verifikasi Rekening</p>
-      </div>
-    </section>
-
-    <!-- Navigasi Tab -->
-    <div class="border-b border-slate-200 flex gap-2 overflow-x-auto">
-      <button onclick="switchTab('pinjaman')" id="tab-pinjaman" class="tab-btn px-4 py-2.5 text-sm font-semibold border-b-2 border-teal-700 text-teal-700">
-        Pengajuan Pinjaman 0%
-      </button>
-      <button onclick="switchTab('rekening')" id="tab-rekening" class="tab-btn px-4 py-2.5 text-sm font-medium border-b-2 border-transparent text-slate-500 hover:text-slate-700">
-        Verifikasi Rekening Bank
-      </button>
-      <button onclick="switchTab('simpanan')" id="tab-simpanan" class="tab-btn px-4 py-2.5 text-sm font-medium border-b-2 border-transparent text-slate-500 hover:text-slate-700">
-        Simpanan Wajib Otomatis
-      </button>
-    </div>
-
-    <!-- Panel 1: Pinjaman 0% -->
-    <section id="panel-pinjaman" class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
-      <div class="p-4 border-b border-slate-200 flex items-center justify-between">
-        <h2 class="font-semibold text-slate-800">Daftar Pengajuan Pinjaman Bunga 0%</h2>
-      </div>
-      <div class="overflow-x-auto">
-        <table class="w-full text-sm text-left">
-          <thead class="bg-slate-100 text-slate-600 text-xs uppercase">
-            <tr>
-              <th class="px-4 py-3">ID & Tanggal</th>
-              <th class="px-4 py-3">Nama Anggota</th>
-              <th class="px-4 py-3">Nominal & Tenor</th>
-              <th class="px-4 py-3">Keperluan</th>
-              <th class="px-4 py-3">Status</th>
-              <th class="px-4 py-3 text-right">Aksi</th>
-            </tr>
-          </thead>
-          <tbody id="tbodyPinjaman" class="divide-y divide-slate-200">
-            <tr><td colspan="6" class="px-4 py-6 text-center text-slate-400">Memuat data pinjaman...</td></tr>
-          </tbody>
-        </table>
-      </div>
-    </section>
-
-    <!-- Panel 2: Verifikasi Rekening -->
-    <section id="panel-rekening" class="hidden bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
-      <div class="p-4 border-b border-slate-200">
-        <h2 class="font-semibold text-slate-800">Verifikasi Rekening Pencairan Anggota</h2>
-      </div>
-      <div class="overflow-x-auto">
-        <table class="w-full text-sm text-left">
-          <thead class="bg-slate-100 text-slate-600 text-xs uppercase">
-            <tr>
-              <th class="px-4 py-3">ID / NIP</th>
-              <th class="px-4 py-3">Nama Anggota</th>
-              <th class="px-4 py-3">Bank & No. Rekening</th>
-              <th class="px-4 py-3">Atas Nama</th>
-              <th class="px-4 py-3">Status</th>
-              <th class="px-4 py-3 text-right">Aksi</th>
-            </tr>
-          </thead>
-          <tbody id="tbodyRekening" class="divide-y divide-slate-200">
-            <tr><td colspan="6" class="px-4 py-6 text-center text-slate-400">Memuat data anggota...</td></tr>
-          </tbody>
-        </table>
-      </div>
-    </section>
-
-    <!-- Panel 3: Generate Simpanan Wajib -->
-    <section id="panel-simpanan" class="hidden bg-white rounded-xl border border-slate-200 shadow-sm p-6 space-y-4">
-      <h2 class="font-semibold text-slate-800">Generate Simpanan Wajib Bulanan Otomatis</h2>
-      <p class="text-sm text-slate-600">
-        Fitur ini akan mencatat transaksi Simpanan Wajib untuk seluruh anggota berstatus <strong>Aktif</strong> yang belum tercatat pada periode bulan terpilih.
-      </p>
-      <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 max-w-2xl">
-        <div>
-          <label class="block text-xs font-medium text-slate-600 mb-1">Periode Bulan (YYYY-MM)</label>
-          <input id="inputPeriode" type="month" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm" />
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Username Pengurus</label>
+          <input id="loginUser" type="text" placeholder="Masukkan username admin"
+            class="w-full text-sm px-3 py-2.5 rounded-lg border border-slate-300 focus:outline-none focus:ring-2 focus:ring-teal-600" />
         </div>
         <div>
-          <label class="block text-xs font-medium text-slate-600 mb-1">Nominal Simpanan Wajib (Rp)</label>
-          <input id="inputNominalWajib" type="number" value="100000" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm" />
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Password</label>
+          <input id="loginPass" type="password" placeholder="••••••••"
+            onkeydown="if(event.key==='Enter') doLogin()"
+            class="w-full text-sm px-3 py-2.5 rounded-lg border border-slate-300 focus:outline-none focus:ring-2 focus:ring-teal-600" />
         </div>
-        <div class="flex items-end">
-          <button onclick="generateSimpananWajib()" class="w-full bg-teal-700 hover:bg-teal-800 text-white font-semibold py-2 px-4 rounded-lg text-sm transition">
-            Proses Simpanan Wajib
+      </div>
+
+      <div id="loginErr" class="hidden text-xs text-rose-600 bg-rose-50 border border-rose-200 rounded-lg p-2.5"></div>
+
+      <button id="btnLogin" onclick="doLogin()" class="w-full bg-teal-700 hover:bg-teal-800 text-white font-semibold py-2.5 rounded-xl text-sm transition shadow">
+        Masuk ke Panel Pengurus
+      </button>
+    </div>
+  </div>
+
+  <!-- DASHBOARD UTAMA -->
+  <div id="appScreen" class="hidden">
+    <header class="bg-teal-800 text-white shadow-md sticky top-0 z-30">
+      <div class="max-w-7xl mx-auto px-4 py-3.5 flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-lg bg-teal-600 flex items-center justify-center font-bold text-lg">KKM</div>
+          <div>
+            <h1 class="font-bold text-base sm:text-lg leading-tight">Koperasi Konsumen Mandiri</h1>
+            <p class="text-xs text-teal-200">Panel Pengurus • <span id="loggedUserLabel">-</span></p>
+          </div>
+        </div>
+        <div class="flex items-center gap-2">
+          <button onclick="loadBundle()" class="bg-teal-700 hover:bg-teal-600 text-xs sm:text-sm px-3 py-2 rounded-lg font-medium transition">
+            ↻ Muat Ulang
+          </button>
+          <button onclick="doLogout()" class="bg-rose-700 hover:bg-rose-600 text-xs sm:text-sm px-3 py-2 rounded-lg font-medium transition">
+            Keluar
           </button>
         </div>
       </div>
-    </section>
+    </header>
 
-  </main>
+    <main class="max-w-7xl mx-auto px-4 py-6 space-y-6">
+
+      <!-- Ringkasan Statistik -->
+      <section class="grid grid-cols-2 lg:grid-cols-5 gap-3 sm:gap-4">
+        <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
+          <p class="text-xs font-medium text-slate-500 uppercase">Anggota Aktif</p>
+          <p id="statAnggota" class="text-2xl font-bold text-slate-900 mt-1">0</p>
+          <p id="statPendaftar" class="text-xs text-amber-600 mt-1">0 pendaftar baru</p>
+        </div>
+        <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
+          <p class="text-xs font-medium text-slate-500 uppercase">Total Simpanan</p>
+          <p id="statSimpanan" class="text-xl sm:text-2xl font-bold text-teal-700 mt-1">Rp 0</p>
+          <p class="text-xs text-slate-500 mt-1">Pokok + Wajib Otomatis</p>
+        </div>
+        <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
+          <p class="text-xs font-medium text-slate-500 uppercase">Pinjaman Berjalan</p>
+          <p id="statPinjaman" class="text-xl sm:text-2xl font-bold text-indigo-700 mt-1">Rp 0</p>
+          <p id="statPinjamanPending" class="text-xs text-amber-600 mt-1">0 pengajuan baru</p>
+        </div>
+        <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
+          <p class="text-xs font-medium text-slate-500 uppercase">Verifikasi Rekening</p>
+          <p id="statRekening" class="text-2xl font-bold text-amber-600 mt-1">0</p>
+          <p class="text-xs text-slate-500 mt-1">Menunggu / belum valid</p>
+        </div>
+        <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm col-span-2 lg:col-span-1">
+          <p class="text-xs font-medium text-slate-500 uppercase">Klaim Dana Sosial</p>
+          <p id="statDansos" class="text-2xl font-bold text-rose-600 mt-1">0</p>
+          <p class="text-xs text-slate-500 mt-1">Menunggu persetujuan</p>
+        </div>
+      </section>
+
+      <!-- Navigasi Tab dengan Badge Jumlah Pending -->
+      <div class="border-b border-slate-200 flex gap-1 sm:gap-2 overflow-x-auto bg-white px-2 pt-2 rounded-t-xl">
+        <button onclick="switchTab('pendaftar')" id="tab-pendaftar" class="tab-btn px-3.5 py-2.5 text-xs sm:text-sm font-semibold border-b-2 border-teal-700 text-teal-700 whitespace-nowrap">
+          1. Pendaftaran Baru <span id="badge-pendaftar" class="ml-1 px-1.5 py-0.5 text-xs rounded-full bg-amber-100 text-amber-800">0</span>
+        </button>
+        <button onclick="switchTab('pinjaman')" id="tab-pinjaman" class="tab-btn px-3.5 py-2.5 text-xs sm:text-sm font-medium border-b-2 border-transparent text-slate-500 hover:text-slate-700 whitespace-nowrap">
+          2. Pengajuan Pinjaman 0% <span id="badge-pinjaman" class="ml-1 px-1.5 py-0.5 text-xs rounded-full bg-amber-100 text-amber-800">0</span>
+        </button>
+        <button onclick="switchTab('cicilan')" id="tab-cicilan" class="tab-btn px-3.5 py-2.5 text-xs sm:text-sm font-medium border-b-2 border-transparent text-slate-500 hover:text-slate-700 whitespace-nowrap">
+          3. Input Cicilan Massal <span id="badge-cicilan" class="ml-1 px-1.5 py-0.5 text-xs rounded-full bg-indigo-100 text-indigo-800">0</span>
+        </button>
+        <button onclick="switchTab('rekening')" id="tab-rekening" class="tab-btn px-3.5 py-2.5 text-xs sm:text-sm font-medium border-b-2 border-transparent text-slate-500 hover:text-slate-700 whitespace-nowrap">
+          4. Verifikasi Rekening <span id="badge-rekening" class="ml-1 px-1.5 py-0.5 text-xs rounded-full bg-amber-100 text-amber-800">0</span>
+        </button>
+        <button onclick="switchTab('dansos')" id="tab-dansos" class="tab-btn px-3.5 py-2.5 text-xs sm:text-sm font-medium border-b-2 border-transparent text-slate-500 hover:text-slate-700 whitespace-nowrap">
+          5. Dana Sosial <span id="badge-dansos" class="ml-1 px-1.5 py-0.5 text-xs rounded-full bg-rose-100 text-rose-800">0</span>
+        </button>
+      </div>
+
+      <!-- TAB 1: PENDAFTARAN ANGGOTA BARU (CEKLIS MASSAL) -->
+      <section id="panel-pendaftar" class="bg-white rounded-b-xl border border-t-0 border-slate-200 shadow-sm overflow-hidden">
+        <div class="p-4 border-b border-slate-200 flex flex-wrap items-center justify-between gap-3 bg-slate-50/70">
+          <div>
+            <h2 class="font-semibold text-slate-800">Verifikasi Pendaftaran Anggota Baru</h2>
+            <p class="text-xs text-slate-500">Centang pendaftar untuk menyetujui (otomatis terbitkan Nomor KKM & kirim email akun) atau menolak sekaligus.</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <span id="count-pendaftar" class="text-xs font-semibold text-teal-700 bg-teal-50 px-2.5 py-1.5 rounded-lg border border-teal-200">0 dipilih</span>
+            <button onclick="bulkApproveMembers(true)" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold px-3 py-2 rounded-lg transition">
+              ✓ Setujui Terpilih
+            </button>
+            <button onclick="bulkApproveMembers(false)" class="bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold px-3 py-2 rounded-lg transition">
+              ✕ Tolak Terpilih
+            </button>
+          </div>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-sm text-left">
+            <thead class="bg-slate-100 text-slate-600 text-xs uppercase">
+              <tr>
+                <th class="px-4 py-3 w-10"><input type="checkbox" id="chkAll-pendaftar" onchange="toggleAll('pendaftar', this.checked)" /></th>
+                <th class="px-4 py-3">No. Reg & Tanggal</th>
+                <th class="px-4 py-3">Nama & NIK</th>
+                <th class="px-4 py-3">Kontak & Email</th>
+                <th class="px-4 py-3">Simpanan Pokok</th>
+                <th class="px-4 py-3">Status</th>
+                <th class="px-4 py-3 text-right">Aksi Satuan</th>
+              </tr>
+            </thead>
+            <tbody id="tbody-pendaftar" class="divide-y divide-slate-200"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- TAB 2: PENGAJUAN PINJAMAN 0% (CEKLIS MASSAL) -->
+      <section id="panel-pinjaman" class="hidden bg-white rounded-b-xl border border-t-0 border-slate-200 shadow-sm overflow-hidden">
+        <div class="p-4 border-b border-slate-200 flex flex-wrap items-center justify-between gap-3 bg-slate-50/70">
+          <div>
+            <h2 class="font-semibold text-slate-800">Pengajuan Pinjaman Bunga 0%</h2>
+            <p class="text-xs text-slate-500">Centang pengajuan berstatus <strong>pending</strong> untuk ACC massal (otomatis buat jadwal cicilan & kirim email).</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <span id="count-pinjaman" class="text-xs font-semibold text-teal-700 bg-teal-50 px-2.5 py-1.5 rounded-lg border border-teal-200">0 dipilih</span>
+            <button onclick="bulkDecideLoans(true)" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold px-3 py-2 rounded-lg transition">
+              ✓ ACC Pinjaman Terpilih
+            </button>
+            <button onclick="bulkDecideLoans(false)" class="bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold px-3 py-2 rounded-lg transition">
+              ✕ Tolak Terpilih
+            </button>
+          </div>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-sm text-left">
+            <thead class="bg-slate-100 text-slate-600 text-xs uppercase">
+              <tr>
+                <th class="px-4 py-3 w-10"><input type="checkbox" id="chkAll-pinjaman" onchange="toggleAll('pinjaman', this.checked)" /></th>
+                <th class="px-4 py-3">Kode & Tanggal</th>
+                <th class="px-4 py-3">Anggota</th>
+                <th class="px-4 py-3">Nominal & Tenor</th>
+                <th class="px-4 py-3">Tujuan</th>
+                <th class="px-4 py-3">Status</th>
+                <th class="px-4 py-3 text-right">Aksi Satuan</th>
+              </tr>
+            </thead>
+            <tbody id="tbody-pinjaman" class="divide-y divide-slate-200"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- TAB 3: INPUT CICILAN PINJAMAN BERJALAN (CEKLIS MASSAL POTONG GAJI) -->
+      <section id="panel-cicilan" class="hidden bg-white rounded-b-xl border border-t-0 border-slate-200 shadow-sm overflow-hidden">
+        <div class="p-4 border-b border-slate-200 space-y-3 bg-slate-50/70">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h2 class="font-semibold text-slate-800">Input Pembayaran Cicilan Pinjaman Berjalan (Massal)</h2>
+              <p class="text-xs text-slate-500">Centang anggota yang membayar cicilan bulan ini (nominal otomatis terisi sesuai cicilan/bulan dan bisa diedit per baris).</p>
+            </div>
+            <div class="flex items-center gap-2">
+              <span id="count-cicilan" class="text-xs font-semibold text-indigo-700 bg-indigo-50 px-2.5 py-1.5 rounded-lg border border-indigo-200">0 dipilih</span>
+              <button onclick="bulkSubmitInstallments()" class="bg-indigo-700 hover:bg-indigo-800 text-white text-xs font-semibold px-3.5 py-2 rounded-lg transition">
+                💾 Simpan Cicilan Terpilih
+              </button>
+            </div>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 max-w-xl">
+            <div>
+              <label class="block text-xs font-medium text-slate-600 mb-1">Tanggal Bayar</label>
+              <input id="bulkPayDate" type="date" class="w-full px-3 py-1.5 border border-slate-300 rounded-lg text-xs bg-white" />
+            </div>
+            <div>
+              <label class="block text-xs font-medium text-slate-600 mb-1">Keterangan / Metode Pembayaran</label>
+              <input id="bulkPayNote" type="text" value="Potong Gaji Bulanan" class="w-full px-3 py-1.5 border border-slate-300 rounded-lg text-xs bg-white" />
+            </div>
+          </div>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-sm text-left">
+            <thead class="bg-slate-100 text-slate-600 text-xs uppercase">
+              <tr>
+                <th class="px-4 py-3 w-10"><input type="checkbox" id="chkAll-cicilan" onchange="toggleAll('cicilan', this.checked)" /></th>
+                <th class="px-4 py-3">Kode Pinjaman</th>
+                <th class="px-4 py-3">Nama Anggota</th>
+                <th class="px-4 py-3">Pokok / Sisa Tagihan</th>
+                <th class="px-4 py-3">Nominal Bayar (Rp)</th>
+              </tr>
+            </thead>
+            <tbody id="tbody-cicilan" class="divide-y divide-slate-200"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- TAB 4: VERIFIKASI REKENING BANK (CEKLIS MASSAL) -->
+      <section id="panel-rekening" class="hidden bg-white rounded-b-xl border border-t-0 border-slate-200 shadow-sm overflow-hidden">
+        <div class="p-4 border-b border-slate-200 flex flex-wrap items-center justify-between gap-3 bg-slate-50/70">
+          <div>
+            <h2 class="font-semibold text-slate-800">Verifikasi Rekening Bank Anggota</h2>
+            <p class="text-xs text-slate-500">Centang rekening anggota yang sudah sesuai buku tabungan untuk validasi massal.</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <span id="count-rekening" class="text-xs font-semibold text-teal-700 bg-teal-50 px-2.5 py-1.5 rounded-lg border border-teal-200">0 dipilih</span>
+            <button onclick="bulkDecideBanks('approved')" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold px-3 py-2 rounded-lg transition">
+              ✓ Validasi Rekening Terpilih
+            </button>
+            <button onclick="bulkDecideBanks('rejected')" class="bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold px-3 py-2 rounded-lg transition">
+              ✕ Tolak Terpilih
+            </button>
+          </div>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-sm text-left">
+            <thead class="bg-slate-100 text-slate-600 text-xs uppercase">
+              <tr>
+                <th class="px-4 py-3 w-10"><input type="checkbox" id="chkAll-rekening" onchange="toggleAll('rekening', this.checked)" /></th>
+                <th class="px-4 py-3">Kode Anggota</th>
+                <th class="px-4 py-3">Nama Anggota</th>
+                <th class="px-4 py-3">Bank & No. Rekening</th>
+                <th class="px-4 py-3">Atas Nama</th>
+                <th class="px-4 py-3">Status</th>
+                <th class="px-4 py-3 text-right">Aksi Satuan</th>
+              </tr>
+            </thead>
+            <tbody id="tbody-rekening" class="divide-y divide-slate-200"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- TAB 5: KLAIM DANA SOSIAL (CEKLIS MASSAL) -->
+      <section id="panel-dansos" class="hidden bg-white rounded-b-xl border border-t-0 border-slate-200 shadow-sm overflow-hidden">
+        <div class="p-4 border-b border-slate-200 flex flex-wrap items-center justify-between gap-3 bg-slate-50/70">
+          <div>
+            <h2 class="font-semibold text-slate-800">Verifikasi Klaim Dana Sosial (Santunan Rp 1.000.000)</h2>
+            <p class="text-xs text-slate-500">Centang klaim berstatus <strong>pending</strong> untuk menyetujui atau menolak sekaligus.</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <span id="count-dansos" class="text-xs font-semibold text-teal-700 bg-teal-50 px-2.5 py-1.5 rounded-lg border border-teal-200">0 dipilih</span>
+            <button onclick="bulkDecideDansos('approved')" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold px-3 py-2 rounded-lg transition">
+              ✓ Setujui Klaim Terpilih
+            </button>
+            <button onclick="bulkDecideDansos('rejected')" class="bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold px-3 py-2 rounded-lg transition">
+              ✕ Tolak Terpilih
+            </button>
+          </div>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-sm text-left">
+            <thead class="bg-slate-100 text-slate-600 text-xs uppercase">
+              <tr>
+                <th class="px-4 py-3 w-10"><input type="checkbox" id="chkAll-dansos" onchange="toggleAll('dansos', this.checked)" /></th>
+                <th class="px-4 py-3">Kode & Tanggal</th>
+                <th class="px-4 py-3">Nama Anggota</th>
+                <th class="px-4 py-3">Jenis Santunan</th>
+                <th class="px-4 py-3">Rekening & Bukti</th>
+                <th class="px-4 py-3">Status</th>
+                <th class="px-4 py-3 text-right">Aksi Satuan</th>
+              </tr>
+            </thead>
+            <tbody id="tbody-dansos" class="divide-y divide-slate-200"></tbody>
+          </table>
+        </div>
+      </section>
+
+    </main>
+  </div>
 
   <script>
-    const STORAGE_KEY = 'KKM_GAS_WEBAPP_URL';
+    const KEY_URL = 'KKM_GAS_URL';
+    const KEY_TOKEN = 'KKM_ADM_TOKEN';
+    const KEY_USER = 'KKM_ADM_USER';
 
-    function formatRupiah(angka) {
-      return 'Rp ' + (Number(angka) || 0).toLocaleString('id-ID');
+    let STATE = { rows: [], loans: [], installments: [], payments: [], dansos: [] };
+
+    function fmtRp(n) {
+      return 'Rp ' + Math.round(Number(n) || 0).toLocaleString('id-ID');
     }
 
-    function saveGasUrl() {
-      const val = document.getElementById('gasUrlInput').value.trim();
-      if (!val) return alert('Masukkan URL Web App GAS yang valid.');
-      localStorage.setItem(STORAGE_KEY, val);
-      alert('URL Web App berhasil disimpan!');
-      loadDashboard();
+    function esc(s) {
+      return String(s == null ? '' : s)
+        .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
     }
 
-    function switchTab(tabName) {
-      ['pinjaman', 'rekening', 'simpanan'].forEach(t => {
-        document.getElementById('panel-' + t).classList.add('hidden');
-        const btn = document.getElementById('tab-' + t);
-        btn.classList.remove('border-teal-700', 'text-teal-700', 'font-semibold');
-        btn.classList.add('border-transparent', 'text-slate-500');
-      });
-      document.getElementById('panel-' + tabName).classList.remove('hidden');
-      const activeBtn = document.getElementById('tab-' + tabName);
-      activeBtn.classList.add('border-teal-700', 'text-teal-700', 'font-semibold');
-      activeBtn.classList.remove('border-transparent', 'text-slate-500');
-    }
-
-    async function callBackend(payload) {
-      // Jika dibuka langsung dari Google Apps Script HtmlService
-      if (typeof google !== 'undefined' && google.script && google.script.run) {
-        return new Promise((resolve, reject) => {
-          google.script.run
-            .withSuccessHandler(resolve)
-            .withFailureHandler(reject)
-            [payload.action === 'getDashboard' ? 'getDashboardData' : 'doPost'](payload);
-        });
-      }
-
-      // Jika dibuka dari GitHub Pages / domain eksternal
-      const url = localStorage.getItem(STORAGE_KEY);
-      if (!url) {
-        throw new Error('URL Web App GAS belum diisi.');
-      }
-
+    async function api(payload) {
+      const url = localStorage.getItem(KEY_URL);
+      const token = localStorage.getItem(KEY_TOKEN);
+      if (!url) throw new Error('URL Web App GAS belum diatur.');
       const res = await fetch(url, {
         method: 'POST',
-        body: JSON.stringify(payload)
+        body: JSON.stringify(Object.assign({ token }, payload))
       });
-      return await res.json();
-    }
-
-    async function loadDashboard() {
-      const savedUrl = localStorage.getItem(STORAGE_KEY) || '';
-      document.getElementById('gasUrlInput').value = savedUrl;
-
-      // Set default bulan saat ini
-      const now = new Date();
-      document.getElementById('inputPeriode').value = now.toISOString().slice(0, 7);
-
-      try {
-        const data = await callBackend({ action: 'getDashboard' });
-        if (data.status !== 'success') throw new Error(data.message);
-
-        document.getElementById('statAnggota').textContent = data.summary.totalAnggota;
-        document.getElementById('statSimpanan').textContent = formatRupiah(data.summary.totalSimpanan);
-        document.getElementById('statPinjaman').textContent = formatRupiah(data.summary.totalPinjamanDisalurkan);
-        document.getElementById('statPending').textContent =
-          (data.summary.jumlahMenungguApproval + data.summary.jumlahRekeningPending);
-
-        renderPinjaman(data.pinjaman || []);
-        renderRekening(data.anggota || []);
-      } catch (err) {
-        console.warn(err.message);
-        document.getElementById('tbodyPinjaman').innerHTML =
-          `<tr><td colspan="6" class="px-4 py-6 text-center text-amber-600">Hubungkan URL Web App GAS di atas untuk memuat data langsung dari Spreadsheet.</td></tr>`;
+      const json = await res.json();
+      if (json.expired) {
+        doLogout(true);
+        throw new Error(json.error || 'Sesi berakhir.');
       }
+      return json;
     }
 
-    function renderPinjaman(list) {
-      const tbody = document.getElementById('tbodyPinjaman');
-      if (!list.length) {
-        tbody.innerHTML = `<tr><td colspan="6" class="px-4 py-6 text-center text-slate-400">Belum ada pengajuan pinjaman.</td></tr>`;
+    async function doLogin() {
+      const url = document.getElementById('loginGasUrl').value.trim();
+      const username = document.getElementById('loginUser').value.trim();
+      const password = document.getElementById('loginPass').value;
+      const errBox = document.getElementById('loginErr');
+      const btn = document.getElementById('btnLogin');
+
+      errBox.classList.add('hidden');
+      if (!url || !username || !password) {
+        errBox.textContent = 'URL Web App, username, dan password wajib diisi.';
+        errBox.classList.remove('hidden');
         return;
       }
-      tbody.innerHTML = list.map(p => {
-        const badge = p.Status === 'Disetujui'
+
+      btn.disabled = true;
+      btn.textContent = 'Memproses...';
+      try {
+        localStorage.setItem(KEY_URL, url);
+        const res = await fetch(url, {
+          method: 'POST',
+          body: JSON.stringify({ action: 'login', username, password })
+        }).then(r => r.json());
+
+        if (!res.ok) throw new Error(res.error || 'Login gagal.');
+        localStorage.setItem(KEY_TOKEN, res.token);
+        localStorage.setItem(KEY_USER, res.user || username);
+        showApp();
+      } catch (e) {
+        errBox.textContent = e.message;
+        errBox.classList.remove('hidden');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Masuk ke Panel Pengurus';
+      }
+    }
+
+    function doLogout(silent) {
+      localStorage.removeItem(KEY_TOKEN);
+      localStorage.removeItem(KEY_USER);
+      document.getElementById('appScreen').classList.add('hidden');
+      document.getElementById('loginScreen').classList.remove('hidden');
+      if (!silent) document.getElementById('loginPass').value = '';
+    }
+
+    function showApp() {
+      document.getElementById('loginScreen').classList.add('hidden');
+      document.getElementById('appScreen').classList.remove('hidden');
+      document.getElementById('loggedUserLabel').textContent = localStorage.getItem(KEY_USER) || 'Pengurus';
+      document.getElementById('bulkPayDate').value = new Date().toISOString().slice(0, 10);
+      loadBundle();
+    }
+
+    function switchTab(name) {
+      ['pendaftar', 'pinjaman', 'cicilan', 'rekening', 'dansos'].forEach(t => {
+        document.getElementById('panel-' + t).classList.add('hidden');
+        const b = document.getElementById('tab-' + t);
+        b.classList.remove('border-teal-700', 'text-teal-700', 'font-semibold');
+        b.classList.add('border-transparent', 'text-slate-500');
+      });
+      document.getElementById('panel-' + name).classList.remove('hidden');
+      const act = document.getElementById('tab-' + name);
+      act.classList.add('border-teal-700', 'text-teal-700', 'font-semibold');
+      act.classList.remove('border-transparent', 'text-slate-500');
+    }
+
+    function toggleAll(group, checked) {
+      document.querySelectorAll('.chk-' + group).forEach(cb => { cb.checked = checked; });
+      updateSelectedCount(group);
+    }
+
+    function updateSelectedCount(group) {
+      const all = document.querySelectorAll('.chk-' + group);
+      const checked = document.querySelectorAll('.chk-' + group + ':checked');
+      const el = document.getElementById('count-' + group);
+      if (el) el.textContent = checked.length + ' dipilih';
+      const master = document.getElementById('chkAll-' + group);
+      if (master) master.checked = all.length > 0 && checked.length === all.length;
+    }
+
+    function getCheckedValues(group) {
+      return Array.from(document.querySelectorAll('.chk-' + group + ':checked')).map(cb => cb.value);
+    }
+
+    async function loadBundle() {
+      try {
+        const res = await api({ action: 'dash_bundle' });
+        if (!res.ok) throw new Error(res.error || 'Gagal memuat data.');
+        STATE = res;
+
+        const rows = res.rows || [];
+        const loans = res.loans || [];
+        const dansos = res.dansos || [];
+
+        const aktif = rows.filter(r => r.status === 'active');
+        const pendingReg = rows.filter(r => r.status === 'pending');
+        const totalSimpanan = aktif.reduce((s, r) => s + (Number(r.total_savings) || 0), 0);
+
+        const pinjamanBerjalan = loans.filter(l => l.status === 'approved');
+        const pinjamanPending = loans.filter(l => l.status === 'pending');
+        const totalPinjaman = pinjamanBerjalan.reduce((s, l) => s + (Number(l.amount_approved) || 0), 0);
+
+        const rekeningPerluVerif = aktif.filter(r => r.bank_account_no && r.bank_status !== 'approved');
+        const dansosPending = dansos.filter(d => d.status === 'pending');
+
+        document.getElementById('statAnggota').textContent = aktif.length;
+        document.getElementById('statPendaftar').textContent = pendingReg.length + ' pendaftar baru';
+        document.getElementById('statSimpanan').textContent = fmtRp(totalSimpanan);
+        document.getElementById('statPinjaman').textContent = fmtRp(totalPinjaman);
+        document.getElementById('statPinjamanPending').textContent = pinjamanPending.length + ' pengajuan baru';
+        document.getElementById('statRekening').textContent = rekeningPerluVerif.length;
+        document.getElementById('statDansos').textContent = dansosPending.length;
+
+        document.getElementById('badge-pendaftar').textContent = pendingReg.length;
+        document.getElementById('badge-pinjaman').textContent = pinjamanPending.length;
+        document.getElementById('badge-cicilan').textContent = pinjamanBerjalan.length;
+        document.getElementById('badge-rekening').textContent = rekeningPerluVerif.length;
+        document.getElementById('badge-dansos').textContent = dansosPending.length;
+
+        renderPendaftar(rows);
+        renderPinjaman(loans);
+        renderCicilan(pinjamanBerjalan, res.payments || [], res.installments || []);
+        renderRekening(aktif);
+        renderDansos(dansos);
+      } catch (e) {
+        alert(e.message);
+      }
+    }
+
+    // 1. RENDER PENDAFTAR
+    function renderPendaftar(rows) {
+      const tbody = document.getElementById('tbody-pendaftar');
+      const sorted = [...rows].sort((a, b) => (a.status === 'pending' ? -1 : 1));
+      if (!sorted.length) {
+        tbody.innerHTML = '<tr><td colspan="7" class="px-4 py-6 text-center text-slate-400">Belum ada data anggota.</td></tr>';
+        return;
+      }
+      tbody.innerHTML = sorted.map(r => {
+        const isPending = r.status === 'pending';
+        const badge = r.status === 'active'
           ? 'bg-emerald-100 text-emerald-700'
-          : p.Status === 'Ditolak'
+          : r.status === 'rejected'
           ? 'bg-rose-100 text-rose-700'
           : 'bg-amber-100 text-amber-700';
 
-        const aksiHtml = p.Status === 'Menunggu'
-          ? `<button onclick="prosesPinjaman('${p.ID_Pinjaman}', 'approvePinjaman')" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs px-2.5 py-1.5 rounded font-medium mr-1">Setujui</button>
-             <button onclick="prosesPinjaman('${p.ID_Pinjaman}', 'rejectPinjaman')" class="bg-rose-600 hover:bg-rose-700 text-white text-xs px-2.5 py-1.5 rounded font-medium">Tolak</button>`
-          : `<span class="text-xs text-slate-400">Selesai</span>`;
-
         return `
           <tr class="hover:bg-slate-50">
-            <td class="px-4 py-3 font-medium">${p.ID_Pinjaman}<br><span class="text-xs text-slate-400">${String(p.Tanggal_Pengajuan).slice(0,10)}</span></td>
-            <td class="px-4 py-3">${p.Nama}</td>
-            <td class="px-4 py-3 font-semibold">${formatRupiah(p.Nominal_Pinjaman)}<br><span class="text-xs font-normal text-slate-500">${p.Tenor_Bulan} bulan (0%)</span></td>
-            <td class="px-4 py-3 text-slate-600">${p.Keperluan || '-'}</td>
-            <td class="px-4 py-3"><span class="px-2.5 py-1 rounded-full text-xs font-semibold ${badge}">${p.Status}</span></td>
-            <td class="px-4 py-3 text-right">${aksiHtml}</td>
+            <td class="px-4 py-3">
+              ${isPending ? `<input type="checkbox" class="chk-pendaftar" value="${esc(r.reg_no)}" onchange="updateSelectedCount('pendaftar')" />` : ''}
+            </td>
+            <td class="px-4 py-3 font-medium">${esc(r.reg_no)}<br><span class="text-xs text-slate-400">${esc(String(r.created_at).slice(0, 10))}</span></td>
+            <td class="px-4 py-3 font-semibold">${esc(r.full_name)}<br><span class="text-xs font-mono font-normal text-slate-500">NIK: ${esc(r.nik)}</span></td>
+            <td class="px-4 py-3 text-xs">${esc(r.phone)}<br><span class="text-slate-500">${esc(r.email)}</span></td>
+            <td class="px-4 py-3 font-medium">${fmtRp(r.savings_principal)}</td>
+            <td class="px-4 py-3"><span class="px-2.5 py-1 rounded-full text-xs font-semibold ${badge}">${esc(r.member_code || r.status)}</span></td>
+            <td class="px-4 py-3 text-right whitespace-nowrap">
+              ${isPending ? `
+                <button onclick="singleMemberDecide('${esc(r.reg_no)}','approve')" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs px-2.5 py-1.5 rounded font-medium mr-1">Setujui</button>
+                <button onclick="singleMemberDecide('${esc(r.reg_no)}','reject')" class="bg-rose-600 hover:bg-rose-700 text-white text-xs px-2.5 py-1.5 rounded font-medium">Tolak</button>
+              ` : '<span class="text-xs text-slate-400">Terproses</span>'}
+            </td>
           </tr>
         `;
       }).join('');
+      updateSelectedCount('pendaftar');
     }
 
-    function renderRekening(list) {
-      const tbody = document.getElementById('tbodyRekening');
-      if (!list.length) {
-        tbody.innerHTML = `<tr><td colspan="6" class="px-4 py-6 text-center text-slate-400">Belum ada data anggota.</td></tr>`;
+    async function singleMemberDecide(reg_no, action) {
+      if (!confirm((action === 'approve' ? 'Setujui' : 'Tolak') + ' pendaftar ' + reg_no + '?')) return;
+      const res = await api({ action, reg_no });
+      if (!res.ok) return alert(res.error);
+      alert(action === 'approve'
+        ? `Disetujui! Kode: ${res.member_code} | Password: ${res.password}`
+        : 'Pendaftar ditolak.');
+      loadBundle();
+    }
+
+    async function bulkApproveMembers(isApprove) {
+      const reg_nos = getCheckedValues('pendaftar');
+      if (!reg_nos.length) return alert('Centang minimal satu pendaftar baru terlebih dahulu.');
+      if (!confirm(`${isApprove ? 'Setujui' : 'Tolak'} ${reg_nos.length} pendaftar terpilih sekaligus?`)) return;
+
+      const res = await api({
+        action: 'bulk_member_decide',
+        reg_nos,
+        status: isApprove ? 'active' : 'rejected'
+      });
+      if (!res.ok) return alert(res.error);
+      alert(`Berhasil memproses ${res.processed.length} pendaftar.` + (isApprove ? ' Akun & email otomatis dikirim.' : ''));
+      loadBundle();
+    }
+
+    // 2. RENDER PENGAJUAN PINJAMAN
+    function renderPinjaman(loans) {
+      const tbody = document.getElementById('tbody-pinjaman');
+      const sorted = [...loans].sort((a, b) => (a.status === 'pending' ? -1 : 1));
+      if (!sorted.length) {
+        tbody.innerHTML = '<tr><td colspan="7" class="px-4 py-6 text-center text-slate-400">Belum ada pengajuan pinjaman.</td></tr>';
         return;
       }
-      tbody.innerHTML = list.map(a => {
-        const verified = a.Status_Rekening === 'Terverifikasi';
+      tbody.innerHTML = sorted.map(l => {
+        const isPending = l.status === 'pending';
+        const badge = l.status === 'approved'
+          ? 'bg-emerald-100 text-emerald-700'
+          : l.status === 'paid_off'
+          ? 'bg-sky-100 text-sky-700'
+          : l.status === 'rejected'
+          ? 'bg-rose-100 text-rose-700'
+          : 'bg-amber-100 text-amber-700';
+
         return `
           <tr class="hover:bg-slate-50">
-            <td class="px-4 py-3 font-medium">${a.ID_Anggota}<br><span class="text-xs text-slate-400">${a.NIP || '-'}</span></td>
-            <td class="px-4 py-3">${a.Nama}</td>
-            <td class="px-4 py-3 font-mono text-xs">${a.Bank || '-'} • ${a.No_Rekening || '-'}</td>
-            <td class="px-4 py-3">${a.Atas_Nama || '-'}</td>
             <td class="px-4 py-3">
-              <span class="px-2.5 py-1 rounded-full text-xs font-semibold ${verified ? 'bg-emerald-100 text-emerald-700' : 'bg-amber-100 text-amber-700'}">
-                ${a.Status_Rekening || 'Menunggu Verifikasi'}
-              </span>
+              ${isPending ? `<input type="checkbox" class="chk-pinjaman" value="${esc(l.loan_code)}" onchange="updateSelectedCount('pinjaman')" />` : ''}
             </td>
-            <td class="px-4 py-3 text-right">
-              ${!verified
-                ? `<button onclick="verifikasiRek('${a.ID_Anggota}')" class="bg-teal-700 hover:bg-teal-800 text-white text-xs px-3 py-1.5 rounded font-medium">Verifikasi</button>`
-                : `<span class="text-xs text-emerald-600 font-medium">✓ Valid</span>`}
+            <td class="px-4 py-3 font-medium">${esc(l.loan_code)}<br><span class="text-xs text-slate-400">${esc(String(l.submitted_at).slice(0, 10))}</span></td>
+            <td class="px-4 py-3 font-semibold">${esc(l.name)}<br><span class="text-xs font-normal text-slate-500">${esc(l.member_code)}</span></td>
+            <td class="px-4 py-3 font-semibold text-teal-800">${fmtRp(l.amount_requested)}<br><span class="text-xs font-normal text-slate-500">${l.tenor_months} bulan (0%)</span></td>
+            <td class="px-4 py-3 text-slate-600">${esc(l.purpose)}</td>
+            <td class="px-4 py-3"><span class="px-2.5 py-1 rounded-full text-xs font-semibold ${badge}">${esc(l.status)}</span></td>
+            <td class="px-4 py-3 text-right whitespace-nowrap">
+              ${isPending ? `
+                <button onclick="singleLoanDecide('${esc(l.loan_code)}','loan_approve')" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs px-2.5 py-1.5 rounded font-medium mr-1">ACC</button>
+                <button onclick="singleLoanDecide('${esc(l.loan_code)}','loan_reject')" class="bg-rose-600 hover:bg-rose-700 text-white text-xs px-2.5 py-1.5 rounded font-medium">Tolak</button>
+              ` : '<span class="text-xs text-slate-400">Selesai</span>'}
             </td>
           </tr>
         `;
       }).join('');
+      updateSelectedCount('pinjaman');
     }
 
-    async function prosesPinjaman(idPinjaman, action) {
-      const catatan = prompt('Masukkan catatan admin (opsional):', '');
-      if (catatan === null) return;
-      const res = await callBackend({ action, idPinjaman, catatan });
-      alert(res.message);
-      loadDashboard();
+    async function singleLoanDecide(loan_code, action) {
+      if (!confirm((action === 'loan_approve' ? 'ACC' : 'Tolak') + ' pinjaman ' + loan_code + '?')) return;
+      const res = await api({ action, loan_code });
+      if (!res.ok) return alert(res.error);
+      alert('Status pinjaman berhasil diperbarui.');
+      loadBundle();
     }
 
-    async function verifikasiRek(idAnggota) {
-      if (!confirm('Tandai rekening anggota ini sebagai Terverifikasi?')) return;
-      const res = await callBackend({
-        action: 'verifikasiRekening',
-        idAnggota,
-        statusVerifikasi: 'Terverifikasi'
+    async function bulkDecideLoans(approve) {
+      const loan_codes = getCheckedValues('pinjaman');
+      if (!loan_codes.length) return alert('Centang minimal satu pengajuan pinjaman terlebih dahulu.');
+      if (!confirm(`${approve ? 'ACC' : 'Tolak'} ${loan_codes.length} pengajuan pinjaman terpilih sekaligus?`)) return;
+
+      const res = await api({ action: 'bulk_loan_decide', loan_codes, approve });
+      if (!res.ok) return alert(res.error);
+      alert(`Berhasil memproses ${res.count} pengajuan pinjaman.`);
+      loadBundle();
+    }
+
+    // 3. RENDER INPUT CICILAN MASSAL
+    function renderCicilan(runningLoans, payments, installments) {
+      const tbody = document.getElementById('tbody-cicilan');
+      if (!runningLoans.length) {
+        tbody.innerHTML = '<tr><td colspan="5" class="px-4 py-6 text-center text-slate-400">Tidak ada pinjaman berjalan saat ini.</td></tr>';
+        return;
+      }
+      tbody.innerHTML = runningLoans.map(l => {
+        const pokok = Number(l.amount_approved || l.amount_requested) || 0;
+        const n = Math.max(1, Number(l.tenor_months) || 1);
+        const prev = payments.filter(p => String(p.loan_code) === String(l.loan_code));
+        let paid = prev.reduce((s, p) => s + (Number(p.amount_paid) || 0), 0);
+        if (!prev.length) {
+          paid = installments.filter(i => String(i.loan_code) === String(l.loan_code))
+            .reduce((s, i) => s + (Number(i.paid_amount) || 0), 0);
+        }
+        const sisa = Math.max(0, pokok - paid);
+        const defaultCicilan = Math.min(sisa, Math.ceil(pokok / n));
+
+        return `
+          <tr class="hover:bg-slate-50">
+            <td class="px-4 py-3">
+              <input type="checkbox" class="chk-cicilan" value="${esc(l.loan_code)}" onchange="updateSelectedCount('cicilan')" />
+            </td>
+            <td class="px-4 py-3 font-medium">${esc(l.loan_code)}<br><span class="text-xs text-slate-400">Tenor ${n} bln</span></td>
+            <td class="px-4 py-3 font-semibold">${esc(l.name)}<br><span class="text-xs font-normal text-slate-500">${esc(l.member_code)}</span></td>
+            <td class="px-4 py-3">
+              <span class="text-xs text-slate-500">Pokok: ${fmtRp(pokok)}</span><br>
+              <span class="font-semibold text-amber-700">Sisa: ${fmtRp(sisa)}</span>
+            </td>
+            <td class="px-4 py-3">
+              <input type="number" id="payAmt-${esc(l.loan_code)}" value="${defaultCicilan}" max="${sisa}" min="1000"
+                class="w-40 px-3 py-1.5 border border-slate-300 rounded-lg text-sm font-semibold text-slate-800" />
+            </td>
+          </tr>
+        `;
+      }).join('');
+      updateSelectedCount('cicilan');
+    }
+
+    async function bulkSubmitInstallments() {
+      const selectedCodes = getCheckedValues('cicilan');
+      if (!selectedCodes.length) return alert('Centang minimal satu pinjaman untuk dicatat cicilannya.');
+
+      const paid_at = document.getElementById('bulkPayDate').value;
+      const note = document.getElementById('bulkPayNote').value.trim();
+      const payments = selectedCodes.map(lc => {
+        const inputEl = document.getElementById('payAmt-' + lc);
+        return {
+          loan_code: lc,
+          amount_paid: inputEl ? Number(inputEl.value) : 0,
+          note
+        };
       });
-      alert(res.message);
-      loadDashboard();
+
+      if (!confirm(`Catat pembayaran cicilan untuk ${payments.length} anggota terpilih pada tanggal ${paid_at}?`)) return;
+      const res = await api({ action: 'bulk_pay_flexible', payments, paid_at, note });
+      if (!res.ok) return alert(res.error);
+      alert(`Berhasil mencatat ${res.count} pembayaran cicilan & mengirim bukti ke email anggota.`);
+      loadBundle();
     }
 
-    async function generateSimpananWajib() {
-      const bulan = document.getElementById('inputPeriode').value;
-      const nominal = document.getElementById('inputNominalWajib').value;
-      if (!bulan) return alert('Pilih periode bulan terlebih dahulu.');
-      const res = await callBackend({
-        action: 'generateSimpananWajib',
-        bulan,
-        nominal
-      });
-      alert(res.message);
-      loadDashboard();
+    // 4. RENDER VERIFIKASI REKENING
+    function renderRekening(aktifMembers) {
+      const tbody = document.getElementById('tbody-rekening');
+      const withBank = aktifMembers.filter(r => r.bank_account_no);
+      const sorted = [...withBank].sort((a, b) => (a.bank_status !== 'approved' ? -1 : 1));
+      if (!sorted.length) {
+        tbody.innerHTML = '<tr><td colspan="7" class="px-4 py-6 text-center text-slate-400">Belum ada anggota yang menginput rekening bank.</td></tr>';
+        return;
+      }
+      tbody.innerHTML = sorted.map(r => {
+        const isApproved = r.bank_status === 'approved';
+        return `
+          <tr class="hover:bg-slate-50">
+            <td class="px-4 py-3">
+              <input type="checkbox" class="chk-rekening" value="${esc(r.member_code)}" onchange="updateSelectedCount('rekening')" />
+            </td>
+            <td class="px-4 py-3 font-medium">${esc(r.member_code)}</td>
+            <td class="px-4 py-3 font-semibold">${esc(r.full_name)}</td>
+            <td class="px-4 py-3 font-mono text-xs">${esc(r.bank_name)} • ${esc(r.bank_account_no)}</td>
+            <td class="px-4 py-3">${esc(r.bank_account_holder)}</td>
+            <td class="px-4 py-3">
+              <span class="px-2.5 py-1 rounded-full text-xs font-semibold ${isApproved ? 'bg-emerald-100 text-emerald-700' : 'bg-amber-100 text-amber-700'}">
+                ${isApproved ? 'Terverifikasi' : 'Perlu Validasi'}
+              </span>
+            </td>
+            <td class="px-4 py-3 text-right whitespace-nowrap">
+              <button onclick="singleBankDecide('${esc(r.member_code)}','approved')" class="bg-teal-700 hover:bg-teal-800 text-white text-xs px-2.5 py-1.5 rounded font-medium mr-1">Validasi</button>
+              <button onclick="singleBankDecide('${esc(r.member_code)}','rejected')" class="bg-rose-600 hover:bg-rose-700 text-white text-xs px-2.5 py-1.5 rounded font-medium">Tolak</button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+      updateSelectedCount('rekening');
     }
 
-    window.addEventListener('DOMContentLoaded', loadDashboard);
+    async function singleBankDecide(member_code, status) {
+      let bank_note = '';
+      if (status === 'rejected') {
+        bank_note = prompt('Alasan penolakan rekening:');
+        if (!bank_note) return;
+      }
+      const res = await api({ action: 'bank_decide', member_code, status, bank_note });
+      if (!res.ok) return alert(res.error);
+      alert('Status rekening diperbarui.');
+      loadBundle();
+    }
+
+    async function bulkDecideBanks(status) {
+      const member_codes = getCheckedValues('rekening');
+      if (!member_codes.length) return alert('Centang minimal satu rekening terlebih dahulu.');
+      let bank_note = '';
+      if (status === 'rejected') {
+        bank_note = prompt('Masukkan alasan penolakan untuk rekening terpilih:');
+        if (!bank_note) return;
+      } else if (!confirm(`Validasi ${member_codes.length} rekening terpilih sekaligus?`)) {
+        return;
+      }
+
+      const res = await api({ action: 'bulk_bank_decide', member_codes, status, bank_note });
+      if (!res.ok) return alert(res.error);
+      alert(`Berhasil memproses ${res.count} rekening anggota.`);
+      loadBundle();
+    }
+
+    // 5. RENDER DANA SOSIAL
+    function renderDansos(list) {
+      const tbody = document.getElementById('tbody-dansos');
+      const sorted = [...list].sort((a, b) => (a.status === 'pending' ? -1 : 1));
+      if (!sorted.length) {
+        tbody.innerHTML = '<tr><td colspan="7" class="px-4 py-6 text-center text-slate-400">Belum ada pengajuan dana sosial.</td></tr>';
+        return;
+      }
+      tbody.innerHTML = sorted.map(d => {
+        const isPending = d.status === 'pending';
+        const badge = d.status === 'approved'
+          ? 'bg-emerald-100 text-emerald-700'
+          : d.status === 'rejected'
+          ? 'bg-rose-100 text-rose-700'
+          : 'bg-amber-100 text-amber-700';
+
+        return `
+          <tr class="hover:bg-slate-50">
+            <td class="px-4 py-3">
+              ${isPending ? `<input type="checkbox" class="chk-dansos" value="${esc(d.dansos_code)}" onchange="updateSelectedCount('dansos')" />` : ''}
+            </td>
+            <td class="px-4 py-3 font-medium">${esc(d.dansos_code)}<br><span class="text-xs text-slate-400">${esc(String(d.created_at).slice(0, 10))}</span></td>
+            <td class="px-4 py-3 font-semibold">${esc(d.nama_anggota)}<br><span class="text-xs font-normal text-slate-500">${esc(d.member_code)}</span></td>
+            <td class="px-4 py-3">${esc(d.jenis_dana_sosial)}</td>
+            <td class="px-4 py-3 text-xs">
+              <span class="font-mono">${esc(d.nomor_rekening)}</span><br>
+              ${d.bukti_url ? `<a href="${esc(d.bukti_url)}" target="_blank" class="text-teal-700 underline">Lihat Bukti ↗</a>` : ''}
+            </td>
+            <td class="px-4 py-3"><span class="px-2.5 py-1 rounded-full text-xs font-semibold ${badge}">${esc(d.status)}</span></td>
+            <td class="px-4 py-3 text-right whitespace-nowrap">
+              ${isPending ? `
+                <button onclick="singleDansosDecide('${esc(d.dansos_code)}','ds_approve')" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs px-2.5 py-1.5 rounded font-medium mr-1">Setujui</button>
+                <button onclick="singleDansosDecide('${esc(d.dansos_code)}','ds_reject')" class="bg-rose-600 hover:bg-rose-700 text-white text-xs px-2.5 py-1.5 rounded font-medium">Tolak</button>
+              ` : '<span class="text-xs text-slate-400">Selesai</span>'}
+            </td>
+          </tr>
+        `;
+      }).join('');
+      updateSelectedCount('dansos');
+    }
+
+    async function singleDansosDecide(dansos_code, action) {
+      if (!confirm((action === 'ds_approve' ? 'Setujui' : 'Tolak') + ' klaim dana sosial ' + dansos_code + '?')) return;
+      const res = await api({ action, dansos_code });
+      if (!res.ok) return alert(res.error);
+      alert('Status klaim dana sosial diperbarui.');
+      loadBundle();
+    }
+
+    async function bulkDecideDansos(status) {
+      const dansos_codes = getCheckedValues('dansos');
+      if (!dansos_codes.length) return alert('Centang minimal satu klaim dana sosial terlebih dahulu.');
+      if (!confirm(`${status === 'approved' ? 'Setujui' : 'Tolak'} ${dansos_codes.length} klaim dana sosial terpilih sekaligus?`)) return;
+
+      const res = await api({ action: 'bulk_dansos_decide', dansos_codes, status });
+      if (!res.ok) return alert(res.error);
+      alert(`Berhasil memproses ${res.count} klaim dana sosial.`);
+      loadBundle();
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      document.getElementById('loginGasUrl').value = localStorage.getItem(KEY_URL) || '';
+      if (localStorage.getItem(KEY_TOKEN) && localStorage.getItem(KEY_URL)) {
+        showApp();
+      }
+    });
   </script>
 </body>
 </html>
