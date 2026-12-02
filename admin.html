@@ -43,7 +43,7 @@ header{background:linear-gradient(135deg,#081c3a 0%,#123466 100%);color:#fff;pos
 [hidden]{display:none!important}
 .card{background:var(--bg);border:1px solid var(--line);border-radius:16px;padding:20px;margin-bottom:16px;box-shadow:var(--sh)}
 label{display:block;font-weight:600;font-size:14px;margin-bottom:6px}
-input[type=text],input[type=password],input[type=email],input[type=date],input[type=file],input[type=search],select,textarea{width:100%;min-height:42px;padding:8px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font:inherit}
+input[type=text],input[type=password],input[type=email],input[type=date],input[type=number],input[type=file],input[type=search],select,textarea{width:100%;min-height:42px;padding:8px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font:inherit}
 .pw-wrap{position:relative;display:flex;align-items:center}
 .pw-wrap input{padding-right:44px}
 .pw-eye{position:absolute;right:6px;background:none;border:0;color:var(--mute);cursor:pointer;width:34px;height:34px;display:grid;place-items:center;border-radius:8px}
@@ -318,10 +318,12 @@ tr.is-sel td{background:rgba(37,87,167,.06)}
       <option value="amt_asc">Nominal Terkecil</option>
      </select>
      <button class="btn ok" id="bulkb" type="button" hidden>+ Tambah / Upload CSV Anggota</button>
+     <button class="btn ok" id="lbulkb" type="button" hidden>+ Import Pinjaman Berjalan (CSV)</button>
      <button class="btn alt" id="csvb" type="button" hidden>Unduh CSV</button>
      <button class="btn" id="rf" type="button">Muat ulang</button>
     </div>
     <div id="bulkbox" hidden></div>
+    <div id="lbulkbox" hidden></div>
     <div id="list" aria-live="polite"></div>
    </div>
   </div>
@@ -432,7 +434,7 @@ tr.is-sel td{background:rgba(37,87,167,.06)}
 var API=window.KKM_API||'';
 var $=function(i){return document.getElementById(i)};
 function ss(k,v){try{if(v===undefined)return sessionStorage.getItem(k)||'';if(v===null)sessionStorage.removeItem(k);else sessionStorage.setItem(k,v)}catch(e){return ''}}
-var S={token:ss('kkm_t'),rows:[],tab:'pending',view:'dash',loans:[],inst:[],payments:[],dansos:[],funds:[],fundLogs:[],news:[],reps:[],dashNotifs:[],open:{},bulkRows:[],bulkDone:[],loaded:{},sel:{}};
+var S={token:ss('kkm_t'),rows:[],tab:'pending',view:'dash',loans:[],inst:[],payments:[],dansos:[],funds:[],fundLogs:[],news:[],reps:[],dashNotifs:[],open:{},bulkRows:[],bulkDone:[],loanBulkRows:[],loanBulkDone:[],loaded:{},sel:{}};
 function saveSnap(){
  try{
   sessionStorage.setItem('kkm_adm_snap',JSON.stringify({
@@ -672,6 +674,7 @@ function applySort(arr,dateKey,nameKey,amtKey){
  });
 }
 
+/* ---- Import CSV / Tambah Massal Anggota ---- */
 $('bulkb').onclick=function(){
  var box=$('bulkbox');
  if(!box.hidden){box.hidden=true;return}
@@ -680,28 +683,32 @@ $('bulkb').onclick=function(){
  renderBulk();
  box.hidden=false;
 };
+function splitCSVLine(line,sep){
+ var out=[],cur='',q=false;
+ for(var i=0;i<line.length;i++){
+  var ch=line[i];
+  if(ch==='"'){q=!q}else if(ch===sep&&!q){out.push(cur.trim());cur=''}else{cur+=ch}
+ }
+ out.push(cur.trim());
+ return out;
+}
+function normDateStr(raw){
+ var jDate=String(raw||today()).trim();
+ if(/^\d{2}\/\d{2}\/\d{4}$/.test(jDate)){var p=jDate.split('/');jDate=p[2]+'-'+p[1]+'-'+p[0]}
+ if(/^\d{2}-\d{2}-\d{4}$/.test(jDate)){var p2=jDate.split('-');jDate=p2[2]+'-'+p2[1]+'-'+p2[0]}
+ return jDate;
+}
 function parseCSV(text){
  var lines=text.replace(/\r\n/g,'\n').replace(/\r/g,'\n').split('\n').filter(function(l){return l.trim()});
  if(!lines.length)return [];
  var sep=lines[0].indexOf(';')>-1?';':',';
- var splitLine=function(line){
-  var out=[],cur='',q=false;
-  for(var i=0;i<line.length;i++){
-   var ch=line[i];
-   if(ch==='"'){q=!q}else if(ch===sep&&!q){out.push(cur.trim());cur=''}else{cur+=ch}
-  }
-  out.push(cur.trim());
-  return out;
- };
- var first=splitLine(lines[0]).map(function(x){return x.toLowerCase()});
+ var first=splitCSVLine(lines[0],sep).map(function(x){return x.toLowerCase()});
  var hasHeader=first.some(function(h){return h.indexOf('nama')>-1||h.indexOf('nik')>-1});
  var start=hasHeader?1:0;
  var res=[];
  for(var i=start;i<lines.length;i++){
-  var c=splitLine(lines[i]);
+  var c=splitCSVLine(lines[i],sep);
   if(!c[0]&&!c[1])continue;
-  var jDate=(c[5]||today()).trim();
-  if(/^\d{2}\/\d{2}\/\d{4}$/.test(jDate)){var p=jDate.split('/');jDate=p[2]+'-'+p[1]+'-'+p[0]}
   var manSav=parseInt(String(c[6]||'').replace(/\D/g,''),10);
   var manWajib=parseInt(String(c[7]||'').replace(/\D/g,''),10);
   res.push({
@@ -710,7 +717,7 @@ function parseCSV(text){
    phone:c[2]||'',
    email:c[3]||'',
    address:c[4]||'',
-   joined_at:jDate,
+   joined_at:normDateStr(c[5]),
    savings_principal:(!isNaN(manSav)&&manSav>0)?manSav:TARIF_POKOK,
    mandatory_initial:(!isNaN(manWajib)&&manWajib>0)?manWajib:0
   });
@@ -818,6 +825,183 @@ $('bulkbox').addEventListener('click',function(e){
    $('bmsg').style.color=j.skipped&&j.skipped.length?'var(--bad)':'var(--ok)';
    $('bmsg').textContent=(j.skipped&&j.skipped.length)?'Catatan dilewati: '+j.skipped.join('; '):'Semua anggota berhasil didaftarkan & email kredensial terkirim.';
   }).catch(function(){b.disabled=false;$('bmsg').style.color='var(--bad)';$('bmsg').textContent='Koneksi gagal.'});
+ }
+});
+
+/* ---- Import CSV / Tambah Massal Pinjaman Berjalan (Sudah dalam Proses Cicilan) ---- */
+$('lbulkb').onclick=function(){
+ var box=$('lbulkbox');
+ if(!box.hidden){box.hidden=true;return}
+ if(!S.loanBulkRows.length)S.loanBulkRows=[{member_id:'',member_name:'',amount:0,tenor_months:12,paid_amount:0,loan_date:today(),purpose:'Pinjaman Koperasi',note:'Rekap saldo cicilan berjalan'}];
+ S.loanBulkDone=[];
+ renderLoanBulk();
+ box.hidden=false;
+ if(!S.loaded.members){
+  call({action:'list',token:S.token}).then(function(j){
+   if(j&&j.ok){S.rows=j.rows||[];S.loaded.members=true;renderLoanBulk()}
+  }).catch(function(){});
+ }
+};
+function findMemberInfo(idRaw){
+ var q=String(idRaw||'').trim().toUpperCase();
+ if(!q)return null;
+ var digits=q.replace(/\D/g,'');
+ return (S.rows||[]).filter(function(r){
+  return String(r.member_code||'').toUpperCase()===q||(digits&&String(r.nik||'').replace(/\D/g,'')===digits);
+ })[0]||null;
+}
+function parseLoanCSV(text){
+ var lines=text.replace(/\r\n/g,'\n').replace(/\r/g,'\n').split('\n').filter(function(l){return l.trim()});
+ if(!lines.length)return [];
+ var sep=lines[0].indexOf(';')>-1?';':',';
+ var first=splitCSVLine(lines[0],sep).map(function(x){return x.toLowerCase()});
+ var hasHeader=first.some(function(h){return h.indexOf('kode')>-1||h.indexOf('nik')>-1||h.indexOf('pinjaman')>-1||h.indexOf('nominal')>-1});
+ var start=hasHeader?1:0;
+ var res=[];
+ for(var i=start;i<lines.length;i++){
+  var c=splitCSVLine(lines[i],sep);
+  if(!c[0]&&!c[2])continue;
+  var idVal=(c[0]||'').trim();
+  var matched=findMemberInfo(idVal);
+  var amt=parseInt(String(c[2]||'').replace(/\D/g,''),10)||0;
+  var tenor=parseInt(String(c[3]||'').replace(/\D/g,''),10)||12;
+  var paid=parseInt(String(c[4]||'').replace(/\D/g,''),10)||0;
+  res.push({
+   member_id:idVal,
+   member_name:matched?matched.full_name:(c[1]||''),
+   amount:amt,
+   tenor_months:tenor>0?tenor:12,
+   paid_amount:paid,
+   loan_date:normDateStr(c[5]),
+   purpose:(c[6]||'Pinjaman Koperasi').trim(),
+   note:(c[7]||'Rekap saldo cicilan berjalan').trim()
+  });
+ }
+ return res;
+}
+function renderLoanBulk(){
+ var box=$('lbulkbox');
+ var rowsHtml=S.loanBulkRows.map(function(r,i){
+  var matched=findMemberInfo(r.member_id);
+  var dispName=matched?matched.full_name:(r.member_name||'');
+  var sisa=Math.max(0,(Number(r.amount)||0)-(Number(r.paid_amount)||0));
+  return '<tr>'+
+   '<td>'+(i+1)+'</td>'+
+   '<td><input class="bulk-inp" data-lbi="'+i+'" data-lbf="member_id" placeholder="KKM001 / NIK" value="'+esc(r.member_id)+'">'+
+    (matched?'<span class="sub-txt" style="color:var(--ok)">✓ '+esc(matched.full_name)+'</span>':(r.member_id?'<span class="sub-txt" style="color:var(--bad)">Kode/NIK belum ditemukan</span>':''))+
+   '</td>'+
+   '<td><input class="bulk-inp" data-lbi="'+i+'" data-lbf="member_name" placeholder="Otomatis dari kode" value="'+esc(dispName)+'"></td>'+
+   '<td><input class="bulk-inp" data-lbi="'+i+'" data-lbf="amount" inputmode="numeric" placeholder="5.000.000" value="'+Math.round(r.amount||0).toLocaleString('id-ID')+'"></td>'+
+   '<td><input class="bulk-inp" style="min-width:68px;width:72px" type="number" min="1" max="60" data-lbi="'+i+'" data-lbf="tenor_months" value="'+(r.tenor_months||12)+'"></td>'+
+   '<td><input class="bulk-inp" data-lbi="'+i+'" data-lbf="paid_amount" inputmode="numeric" placeholder="2.000.000" value="'+Math.round(r.paid_amount||0).toLocaleString('id-ID')+'">'+
+    '<span class="sub-txt">Sisa: <b>'+rp(sisa)+'</b></span>'+
+   '</td>'+
+   '<td><input class="bulk-inp" type="date" data-lbi="'+i+'" data-lbf="loan_date" max="'+today()+'" value="'+esc(r.loan_date||today())+'"></td>'+
+   '<td><input class="bulk-inp" data-lbi="'+i+'" data-lbf="purpose" placeholder="Tujuan pinjaman" value="'+esc(r.purpose||'')+'"></td>'+
+   '<td><input class="bulk-inp" data-lbi="'+i+'" data-lbf="note" placeholder="Catatan cicilan awal" value="'+esc(r.note||'')+'"></td>'+
+   '<td><button type="button" class="btn sm bad" data-lbact="rm" data-lbi="'+i+'">Hapus</button></td>'+
+  '</tr>';
+ }).join('');
+
+ var doneHtml='';
+ if(S.loanBulkDone.length){
+  doneHtml='<div style="margin-top:16px;padding:14px;border-radius:12px;background:rgba(21,128,61,.08);border:1px solid var(--ok)">'+
+   '<div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px">'+
+   '<strong style="color:var(--ok)">✓ '+S.loanBulkDone.length+' Pinjaman Berjalan Berhasil Diimpor!</strong>'+
+   '<button type="button" class="btn sm ok" data-lbact="dlres">Unduh Rekap Hasil Import (CSV)</button></div>'+
+   '<div class="scroll"><table class="mini-tbl"><thead><tr><th>Kode Pinjaman</th><th>Kode Anggota</th><th>Nama</th><th>Total Pinjaman</th><th>Sudah Dibayar</th><th>Sisa Hutang</th><th>Status</th></tr></thead><tbody>'+
+   S.loanBulkDone.map(function(x){
+    return '<tr><td><b>'+esc(x.loan_code)+'</b></td><td>'+esc(x.member_code)+'</td><td>'+esc(x.name)+'</td><td>'+rp(x.amount)+'</td><td>'+rp(x.paid_amount)+'</td><td><b>'+rp(x.remaining)+'</b></td><td><span class="badge active">'+(x.remaining<=0?'Lunas':'Berjalan')+'</span></td></tr>';
+   }).join('')+'</tbody></table></div></div>';
+ }
+
+ box.innerHTML='<div class="card" style="border-color:var(--ok)">'+
+  '<div class="top" style="margin-bottom:10px"><div><h3 style="margin:0">Import Pinjaman Berjalan / Sudah Dalam Proses Cicilan (CSV)</h3>'+
+  '<span class="sub-txt">Masukkan <b>Kode Anggota (KKMxxx) atau NIK</b>, total pinjaman awal, dan nominal <b>Sudah Dibayar</b>. Sistem otomatis menghitung sisa hutang & membuat jadwal angsuran berjalan (bunga 0%).</span></div>'+
+  '<button type="button" class="btn sm alt" data-lbact="close">Tutup</button></div>'+
+  '<div class="tools" style="margin-bottom:12px">'+
+   '<label class="btn sm alt" style="margin:0;cursor:pointer">📂 Pilih File CSV Pinjaman<input type="file" id="lbcsv" accept=".csv,text/csv" hidden></label>'+
+   '<button type="button" class="btn sm alt" data-lbact="tpl">Unduh Template CSV Pinjaman</button>'+
+   '<button type="button" class="btn sm alt" data-lbact="add">+ Tambah Baris</button>'+
+  '</div>'+
+  '<div class="scroll"><table><thead><tr><th style="width:34px">#</th><th>Kode Anggota / NIK *</th><th>Nama Anggota</th><th>Nominal Pinjaman (Rp) *</th><th>Tenor (Bln)</th><th>Sudah Dibayar (Rp)</th><th>Tgl Pinjam</th><th>Tujuan</th><th>Catatan Riwayat</th><th></th></tr></thead><tbody>'+rowsHtml+'</tbody></table></div>'+
+  '<div class="acts" style="margin-top:14px"><button type="button" class="btn ok" data-lbact="save">Simpan Semua Pinjaman Berjalan ('+S.loanBulkRows.length+')</button></div>'+
+  '<div class="msg" id="lbmsg" role="status"></div>'+doneHtml+
+ '</div>';
+}
+$('lbulkbox').addEventListener('change',function(e){
+ if(e.target.id==='lbcsv'&&e.target.files[0]){
+  var fr=new FileReader();
+  fr.onload=function(){
+   var parsed=parseLoanCSV(String(fr.result||''));
+   if(!parsed.length){toast('File CSV kosong atau format tidak terbaca.');return}
+   S.loanBulkRows=parsed;renderLoanBulk();toast(parsed.length+' baris pinjaman dimuat dari CSV.');
+  };
+  fr.readAsText(e.target.files[0]);
+ }
+});
+$('lbulkbox').addEventListener('input',function(e){
+ var idx=e.target.dataset.lbi,fld=e.target.dataset.lbf;
+ if(idx===undefined||!fld)return;
+ var row=S.loanBulkRows[idx];
+ if(!row)return;
+ if(fld==='amount'||fld==='paid_amount'){
+  var num=parseInt(e.target.value.replace(/\D/g,''),10)||0;
+  row[fld]=num;
+  e.target.value=num?num.toLocaleString('id-ID'):'0';
+  var tr=e.target.closest('tr');
+  if(tr){
+   var sisaEl=tr.querySelector('td:nth-child(6) .sub-txt b');
+   if(sisaEl)sisaEl.textContent=rp(Math.max(0,(Number(row.amount)||0)-(Number(row.paid_amount)||0)));
+  }
+ }else if(fld==='tenor_months'){
+  row[fld]=parseInt(e.target.value,10)||12;
+ }else{
+  row[fld]=e.target.value;
+  if(fld==='member_id'){
+   var m=findMemberInfo(e.target.value);
+   if(m)row.member_name=m.full_name;
+  }
+ }
+});
+$('lbulkbox').addEventListener('blur',function(e){
+ if(e.target.dataset&&e.target.dataset.lbf==='member_id')renderLoanBulk();
+},true);
+$('lbulkbox').addEventListener('click',function(e){
+ var b=e.target.closest('[data-lbact]');if(!b)return;
+ var act=b.dataset.lbact;
+ if(act==='close'){$('lbulkbox').hidden=true;return}
+ if(act==='add'){S.loanBulkRows.push({member_id:'',member_name:'',amount:0,tenor_months:12,paid_amount:0,loan_date:today(),purpose:'Pinjaman Koperasi',note:'Rekap saldo cicilan berjalan'});renderLoanBulk();return}
+ if(act==='rm'){S.loanBulkRows.splice(Number(b.dataset.lbi),1);if(!S.loanBulkRows.length)S.loanBulkRows.push({member_id:'',member_name:'',amount:0,tenor_months:12,paid_amount:0,loan_date:today(),purpose:'Pinjaman Koperasi',note:'Rekap saldo cicilan berjalan'});renderLoanBulk();return}
+ if(act==='tpl'){
+  var tpl='Kode_Anggota_atau_NIK,Nama_Anggota,Nominal_Pinjaman,Tenor_Bulan,Sudah_Dibayar,Tanggal_Pinjam,Tujuan,Catatan_Cicilan\n"KKM001","Budi Santoso","6000000","12","2000000","2026-08-10","Kebutuhan Keluarga","Sudah masuk 4x cicilan s.d. Nov 2026"\n';
+  downloadCSVFile('template-import-pinjaman-berjalan-kkm.csv',tpl.split('\n')[0].split(','),[splitCSVLine(tpl.split('\n')[1],',')]);
+  return;
+ }
+ if(act==='dlres'){
+  var head=['Kode_Pinjaman','Kode_Anggota','Nama_Anggota','Nominal_Pinjaman','Tenor_Bulan','Sudah_Dibayar','Sisa_Kewajiban'];
+  var mat=S.loanBulkDone.map(function(x){return [x.loan_code,x.member_code,x.name,x.amount,x.tenor_months,x.paid_amount,x.remaining]});
+  downloadCSVFile('hasil-import-pinjaman-kkm.csv',head,mat);
+  return;
+ }
+ if(act==='save'){
+  var valid=S.loanBulkRows.filter(function(r){return String(r.member_id||'').trim()&&(Number(r.amount)||0)>0});
+  if(!valid.length){$('lbmsg').style.color='var(--bad)';$('lbmsg').textContent='Isi minimal 1 baris dengan Kode Anggota/NIK dan Nominal Pinjaman > 0.';return}
+  b.disabled=true;$('lbmsg').style.color='var(--mute)';$('lbmsg').textContent='Mengimpor '+valid.length+' pinjaman berjalan…';
+  call({action:'bulk_loan_import',token:S.token,loans:valid}).then(function(j){
+   b.disabled=false;
+   if(j.expired){logout(j.error);return}
+   if(!j.ok){$('lbmsg').style.color='var(--bad)';$('lbmsg').textContent=j.error||'Gagal mengimpor pinjaman.';return}
+   S.loanBulkDone=j.created||[];
+   if(S.loanBulkDone.length){
+    S.loanBulkRows=[{member_id:'',member_name:'',amount:0,tenor_months:12,paid_amount:0,loan_date:today(),purpose:'Pinjaman Koperasi',note:'Rekap saldo cicilan berjalan'}];
+    S.tab='approved';
+    loadL(true);
+   }
+   renderLoanBulk();
+   $('lbmsg').style.color=j.skipped&&j.skipped.length?'var(--bad)':'var(--ok)';
+   $('lbmsg').textContent=(j.skipped&&j.skipped.length)?'Catatan dilewati: '+j.skipped.join('; '):'Semua pinjaman berjalan berhasil diimpor & aktif!';
+  }).catch(function(){b.disabled=false;$('lbmsg').style.color='var(--bad)';$('lbmsg').textContent='Koneksi gagal.'});
  }
 });
 
@@ -952,7 +1136,7 @@ $('bstf').addEventListener('submit',function(e){
  }).catch(function(){btn.disabled=false;m.textContent='Koneksi gagal.'});
 });
 
-/* Tombol Unduh CSV di Toolbar Anggota (Otomatis cek jika ada yg dicentang) */
+/* Tombol Unduh CSV di Toolbar Anggota */
 $('csvb').onclick=function(){
  var ids=selIds();
  if(ids.length){
@@ -1035,7 +1219,9 @@ function load(force){
  $('tabs').style.display=(['members','loans','dansos'].indexOf(S.view)>-1)?'':'none';
  $('stools').style.display=c?'':'none';
  $('csvb').hidden=$('bulkb').hidden=S.view!=='members';
+ $('lbulkb').hidden=S.view!=='loans';
  if(S.view!=='members')$('bulkbox').hidden=true;
+ if(S.view!=='loans')$('lbulkbox').hidden=true;
  ({members:loadM,loans:loadL,dansos:loadDS,funds:loadF,dash:loadD,news:loadN,reports:loadR,profile:loadP})[S.view](force);
 }
 var VIEW_TITLES={dash:'Dashboard',members:'Anggota & Simpanan',loans:'Pinjaman & Cicilan',dansos:'Dana Sosial',funds:'Pos Dana Koperasi',news:'Berita Koperasi',reports:'Laporan Usaha',profile:'Profil & Banner'};
