@@ -1512,7 +1512,7 @@ function renderL(){
    '<td><b>'+(idx+1)+'</b></td>'+
    '<td><b>'+c+'</b><span class="sub-txt">'+dt(l.submitted_at)+'</span></td>'+
    '<td><b>'+esc(l.name)+'</b><span class="sub-txt">Kode: '+esc(l.member_code)+'</span></td>'+
-   '<td><b>'+rp(l.amount_requested)+'</b><span class="sub-txt">Tenor: '+l.tenor_months+' bln · 0%</span></td>'+
+   '<td><b>'+rp(l.amount_requested)+'</b><span class="sub-txt">'+(Number(l.tenor_months)>0?'Tenor: '+l.tenor_months+' bln · 0%':'Skema: Fleksibel · 0%')+'</span></td>'+
    '<td><b style="color:'+(bal.left>0?'var(--bad)':'var(--ok)')+'">'+rp(bal.left)+'</b><span class="sub-txt">Terbayar: '+rp(bal.paid)+' / '+rp(bal.total)+'</span></td>'+
    '<td><span>'+esc(l.purpose)+'</span></td>'+
    '<td><span class="badge '+esc(badgeCls)+'">'+esc(badgeLbl)+'</span>'+qTag+(l.approved_by?'<span class="sub-txt">Oleh: '+esc(l.approved_by)+'</span>':'')+'</td>'+
@@ -1693,7 +1693,7 @@ function renderN(){
   (rows.length?rows.map(function(n){
    var isSel=!!S.sel[String(n.id)];
    var img=n.image_id?'<img class="thumb" src="https://drive.google.com/thumbnail?id='+esc(n.image_id)+'&sz=w300" alt="">':'';
-   return '<article class="item'+(isSel?' is-sel':'')+'"><div class="row"><input type="checkbox" class="row-chk" style="margin-top:4px" data-chk="'+esc(n.id)+'" aria-label="Pilih '+esc(n.title)+'"'+(isSel?' checked':'')+'>'+img+'<div style="flex:1"><div class="top"><div><h3>'+esc(n.title)+'</h3><small style="color:var(--mute)">'+esc(n.category)+' · '+dt(n.published_at)+'</small></div><div class="acts"><button class="btn sm alt" data-n="edit" data-r="'+n.id+'">Ubah</button><button class="btn sm bad" data-n="del" data-r="'+n.id+'">Hapus</button></div></div><p style="margin:8px 0 0;color:var(--mute);font-size:14px">'+esc(n.excerpt)+'</p></div></div></article>';
+   return '<article class="item'+(isSel?' is-sel':'')+'"><div class="row"><input type="checkbox" class="row-chk" style="margin-top:4px" data-chk="'+esc(n.id)+'" aria-label="Pilih '+esc(n.title)+'"'+(isSel?' checked':'')+'>'+img+'<div style="flex:1"><div class="top"><div><h3>'+esc(n.title)+'</h3><small style="color:var(--mute)">'+esc(n.category)+' · '+dt(n.published_at)+'</small></div><div class="acts"><button class="btn sm ok" data-n="broadcast" data-r="'+n.id+'">📢 Broadcast ke Semua Anggota</button><button class="btn sm alt" data-n="edit" data-r="'+n.id+'">Ubah</button><button class="btn sm bad" data-n="del" data-r="'+n.id+'">Hapus</button></div></div><p style="margin:8px 0 0;color:var(--mute);font-size:14px">'+esc(n.excerpt)+'</p></div></div></article>';
   }).join(''):'<p class="empty">Belum ada berita.</p>');
  updateBatchBar();
 }
@@ -1706,15 +1706,31 @@ function newsForm(n){
   '<div class="f"><label>Cuplikan (tampil di beranda)</label><textarea name="excerpt" rows="2" maxlength="400">'+esc(n.excerpt||'')+'</textarea></div>'+
   '<div class="f"><label>Isi lengkap</label><textarea name="content" rows="6">'+esc(n.content||'')+'</textarea></div>'+
   '<div class="f"><label>Foto (JPG/PNG/WebP, maks. 2 MB'+(n.image_id?' — kosongkan jika tidak diganti':'')+')</label><input name="image" type="file" accept="image/jpeg,image/png,image/webp"></div>'+
-  '<div class="acts"><button class="btn ok" type="submit">Simpan</button><button class="btn alt" type="button" data-n="cancel">Batal</button></div><div class="msg" id="nfm"></div></form>';
+  '<div class="acts"><button class="btn ok" type="submit" data-nmode="save">Simpan Saja</button><button class="btn ok" type="submit" data-nmode="broadcast" style="background:var(--navy2);border-color:var(--navy2)">📢 Simpan & Broadcast ke Semua Email & Akun Anggota</button><button class="btn alt" type="button" data-n="cancel">Batal</button></div><div class="msg" id="nfm"></div></form>';
  $('nff').onsubmit=function(e){
-  e.preventDefault();var f=e.target,b=f.querySelector('button[type=submit]'),m=$('nfm');
+  e.preventDefault();
+  var f=e.target,subBtn=e.submitter||f.querySelector('button[type=submit]'),m=$('nfm');
+  var isBroadcast=subBtn&&subBtn.dataset.nmode==='broadcast';
+  if(isBroadcast&&!confirm('Publikasikan pengumuman ini ke seluruh akun anggota dan kirim notifikasi email otomatis ke semua anggota aktif?'))return;
+  var allBtns=f.querySelectorAll('button[type=submit]');
   readFile(f.image.files[0],2048,function(err,file){
    if(err){m.textContent=err;return}
-   b.disabled=true;m.textContent='Menyimpan…';
-   call({action:'news_save',token:S.token,id:n.id||'',title:f.title.value,category:f.category.value,published_at:f.published_at.value,excerpt:f.excerpt.value,content:f.content.value,image:file})
-    .then(function(j){b.disabled=false;if(j.expired){logout(j.error);return}if(!j.ok){m.textContent=j.error||'Gagal.';return}toast('Berita disimpan.');loadN(true)})
-    .catch(function(){b.disabled=false;m.textContent='Koneksi gagal.'});
+   allBtns.forEach(function(btn){btn.disabled=true});
+   m.style.color='var(--mute)';
+   m.textContent=isBroadcast?'Menyimpan & mengirim broadcast ke semua email anggota…':'Menyimpan…';
+   call({action:isBroadcast?'news_broadcast':'news_save',token:S.token,id:n.id||'',title:f.title.value,category:f.category.value,published_at:f.published_at.value,excerpt:f.excerpt.value,content:f.content.value,image:file,send_email:isBroadcast})
+    .then(function(j){
+     allBtns.forEach(function(btn){btn.disabled=false});
+     if(j.expired){logout(j.error);return}
+     if(!j.ok){m.style.color='var(--bad)';m.textContent=j.error||'Gagal.';return}
+     if(isBroadcast){
+      toast('Pengumuman dipublikasikan & terkirim ke '+(j.sent_count||0)+' email anggota!');
+     }else{
+      toast('Berita disimpan.');
+     }
+     loadN(true);
+    })
+    .catch(function(){allBtns.forEach(function(btn){btn.disabled=false});m.style.color='var(--bad)';m.textContent='Koneksi gagal.'});
   });
  };
 }
@@ -2121,6 +2137,21 @@ document.addEventListener('click',function(e){
  if(n){
   var a=n.dataset.n,id=n.dataset.r;
   if(a==='new')newsForm();else if(a==='cancel')$('nf').innerHTML='';
+  else if(a==='broadcast'){
+   var item=S.news.filter(function(x){return String(x.id)===String(id)})[0];
+   if(!item)return;
+   if(!confirm('Kirim broadcast pengumuman "'+item.title+'" ke seluruh akun & email anggota aktif sekarang?'))return;
+   n.disabled=true;
+   toast('Mengirim broadcast ke semua anggota…');
+   call({action:'news_broadcast',token:S.token,id:item.id,title:item.title,category:item.category,published_at:item.published_at,excerpt:item.excerpt,content:item.content||item.excerpt,send_email:true})
+    .then(function(j){
+     n.disabled=false;
+     if(j.expired){logout(j.error);return}
+     if(!j.ok){toast(j.error||'Gagal mengirim broadcast.');return}
+     toast('Berhasil dikirim ke '+(j.sent_count||0)+' email anggota!');
+    })
+    .catch(function(){n.disabled=false;toast('Koneksi gagal.')});
+  }
   else if(a==='edit')newsForm(S.news.filter(function(x){return String(x.id)===String(id)})[0]);
   else if(a==='del'&&confirm('Hapus berita ini?')){n.disabled=true;call({action:'news_delete',token:S.token,id:id}).then(function(j){if(j.expired){logout(j.error);return}if(!j.ok){toast(j.error||'Gagal.');n.disabled=false;return}toast('Berita dihapus.');loadN(true)}).catch(function(){toast('Koneksi gagal.');n.disabled=false})}
  }
