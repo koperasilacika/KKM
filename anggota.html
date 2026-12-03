@@ -238,7 +238,7 @@ var $=function(i){return document.getElementById(i)};
 function ss(k,v){try{if(v===undefined)return sessionStorage.getItem(k)||'';if(v===null)sessionStorage.removeItem(k);else sessionStorage.setItem(k,v)}catch(e){return ''}}
 var S={
  token:ss('kkm_m'),code:ss('kkm_mc'),name:'',view:'home',
- home:{},loans:[],inst:[],payments:[],dansos:[],reps:[],notifs:[],
+ home:{},loans:[],inst:[],payments:[],dansos:[],reps:[],news:[],notifs:[],
  f:{
   notifCat:'unread',notifSort:'newest',
   loanQ:'',loanSt:'all',loanSort:'newest',
@@ -334,7 +334,7 @@ function buildNotifications(){
     id:'loan_acc_'+l.loan_code,
     cat:'loan',view:'loans',date:l.approved_at||l.submitted_at,
     title:'Pinjaman '+l.loan_code+' Disetujui (ACC)',
-    desc:'Pengajuan pinjaman '+rp(l.amount_approved||l.amount_requested)+' tenor '+l.tenor_months+' bulan telah disetujui.'
+    desc:'Pengajuan pinjaman '+rp(l.amount_approved||l.amount_requested)+(Number(l.tenor_months)>0?' tenor '+l.tenor_months+' bulan':' (cicilan fleksibel)')+' telah disetujui.'
    });
   }else if(l.status==='queued'){
    var qNo=l.queue_no||qMap[l.loan_code]||1;
@@ -383,6 +383,15 @@ function buildNotifications(){
   }
  });
 
+ (S.news||[]).forEach(function(nw){
+  list.push({
+   id:'news_'+nw.id,
+   cat:'news',view:'home',date:nw.published_at||today(),
+   title:'📢 Pengumuman: '+nw.title,
+   desc:nw.excerpt||nw.content||''
+  });
+ });
+
  S.notifs=list;
 }
 
@@ -402,7 +411,8 @@ function load(){
  Promise.all([
   call({action:'mhome',token:S.token}),
   call({action:'mloans',token:S.token}),
-  call({action:'reports',token:S.token})
+  call({action:'reports',token:S.token}),
+  fetch(API+'?action=public').then(function(r){return r.json()}).catch(function(){return{}})
  ]).then(function(res){
   if(res[0].expired||res[1].expired){logout(res[0].error||res[1].error);return}
   S.home=res[0].ok?res[0]:{};
@@ -413,6 +423,7 @@ function load(){
   S.payments=res[1].ok?(res[1].payments||[]):[];
   S.dansos=res[1].ok?(res[1].dansos||[]):[];
   S.reps=res[2].ok?(res[2].reports||[]):[];
+  S.news=(res[3]&&res[3].ok)?(res[3].news||[]):[];
   buildNotifications();
   refreshBadges();
   render();
@@ -487,7 +498,7 @@ function render(){
       '<option value="all"'+(S.f.notifCat==='all'?' selected':'')+'>Semua Riwayat ('+S.notifs.length+')</option>'+
       '<option value="loan"'+(S.f.notifCat==='loan'?' selected':'')+'>Pinjaman & Cicilan</option>'+
       '<option value="dansos"'+(S.f.notifCat==='dansos'?' selected':'')+'>Dana Sosial</option>'+
-      '<option value="bank"'+(S.f.notifCat==='bank'?' selected':'')+'>Rekening Bank</option>'+
+      '<option value="news"'+(S.f.notifCat==='news'?' selected':'')+'>Pengumuman Koperasi</option><option value="bank"'+(S.f.notifCat==='bank'?' selected':'')+'>Rekening Bank</option>'+
      '</select>'+
      '<select id="f-nsort">'+
       '<option value="newest"'+(S.f.notifSort==='newest'?' selected':'')+'>Urutkan: Terbaru</option>'+
@@ -548,7 +559,7 @@ function render(){
    var stCls=l.status==='approved'||l.status==='paid_off'?'active':l.status;
    var stTxt=l.status==='queued'&&qNo?'Antrian #'+qNo:(LL[l.status]||l.status);
    var qSub=(l.status==='pending'||l.status==='queued')&&qNo?'<span class="sub-txt">Urutan Antrian: #'+qNo+'</span>':'';
-   return '<tr><td>'+(i+1)+'</td><td><b>'+esc(l.loan_code)+'</b><span class="sub-txt">'+dt(l.submitted_at)+'</span></td><td><b>'+rp(l.amount_requested)+'</b> ('+l.tenor_months+' bln · 0%)</td><td><b style="color:'+(left>0?'var(--bad)':'var(--ok)')+'">'+rp(left)+'</b></td><td>'+esc(l.purpose)+'</td><td><span class="badge '+esc(stCls)+'">'+esc(stTxt)+'</span>'+qSub+'</td></tr>';
+   return '<tr><td>'+(i+1)+'</td><td><b>'+esc(l.loan_code)+'</b><span class="sub-txt">'+dt(l.submitted_at)+'</span></td><td><b>'+rp(l.amount_requested)+'</b> ('+(Number(l.tenor_months)>0?l.tenor_months+' bln · 0%':'Fleksibel · 0%')+')</td><td><b style="color:'+(left>0?'var(--bad)':'var(--ok)')+'">'+rp(left)+'</b></td><td>'+esc(l.purpose)+'</td><td><span class="badge '+esc(stCls)+'">'+esc(stTxt)+'</span>'+qSub+'</td></tr>';
   }).join(''):'<tr><td colspan="6">Tidak ada data pinjaman pada filter yang dipilih.</td></tr>';
 
   var pq=S.f.payQ.toLowerCase().trim();
@@ -570,10 +581,7 @@ function render(){
    '<div class="card">'+
     '<h3 style="margin:0 0 10px">Ajukan Pinjaman Baru (Jasa 0% / Tanpa Bunga)</h3>'+
     '<form id="loan-form" novalidate>'+
-     '<div class="grid2">'+
-      '<div class="f"><label for="ln-amt">Nominal Pinjaman (Rp) *</label><input id="ln-amt" type="text" inputmode="numeric" placeholder="Contoh: 3.000.000" required oninput="var v=this.value.replace(/\\D/g,\'\');this.value=v?parseInt(v,10).toLocaleString(\'id-ID\'):\'\'"></div>'+
-      '<div class="f"><label for="ln-ten">Jangka Waktu (Tenor) *</label><select id="ln-ten"><option value="3">3 Bulan</option><option value="6">6 Bulan</option><option value="10">10 Bulan</option><option value="12" selected>12 Bulan</option><option value="18">18 Bulan</option><option value="24">24 Bulan</option></select></div>'+
-     '</div>'+
+     '<div class="f"><label for="ln-amt">Nominal Pinjaman (Rp) *</label><input id="ln-amt" type="text" inputmode="numeric" placeholder="Contoh: 3.000.000" required oninput="var v=this.value.replace(/\\D/g,\'\');this.value=v?parseInt(v,10).toLocaleString(\'id-ID\'):\'\'"></div>'+
      '<div class="f"><label for="ln-pur">Tujuan Penggunaan Pinjaman *</label><input id="ln-pur" type="text" maxlength="255" placeholder="Contoh: Biaya pendidikan anak / Renovasi rumah" required></div>'+
      '<button type="submit" class="btn ok">Kirim Pengajuan Pinjaman</button>'+
      '<div class="msg" id="lnm" role="status"></div>'+
@@ -749,7 +757,7 @@ document.addEventListener('submit',function(e){
   if(!rawAmt||parseInt(rawAmt,10)<100000){m.textContent='Nominal pinjaman minimal Rp 100.000.';return}
   if(!pur){m.textContent='Tujuan penggunaan pinjaman wajib diisi.';return}
   btn.disabled=true;m.style.color='var(--mute)';m.textContent='Mengirim pengajuan pinjaman…';
-  call({action:'mapply',token:S.token,amount:rawAmt,tenor_months:$('ln-ten').value,purpose:pur}).then(function(j){
+  call({action:'mapply',token:S.token,amount:rawAmt,purpose:pur}).then(function(j){
    btn.disabled=false;
    if(j.expired){logout(j.error);return}
    if(!j.ok){m.style.color='var(--bad)';m.textContent=j.error||'Gagal mengajukan pinjaman.';return}
