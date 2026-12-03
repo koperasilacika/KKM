@@ -68,6 +68,7 @@ th,td{text-align:left;padding:11px 10px;border-bottom:1px solid var(--line);vert
 th{background:var(--surf);color:var(--mute);font-weight:700;font-size:11.5px;text-transform:uppercase;letter-spacing:.04em;white-space:nowrap}
 .badge{display:inline-block;font-size:11.5px;font-weight:700;padding:3px 10px;border-radius:999px;background:var(--surf);border:1px solid var(--line);white-space:nowrap}
 .badge.pending{border-color:var(--acc);color:var(--ink);background:rgba(251,195,29,.16)}
+.badge.queued{border-color:var(--navy2);color:var(--navy2);background:rgba(37,87,167,.12)}
 .badge.active,.badge.approved{color:var(--ok);border-color:var(--ok);background:rgba(21,128,61,.09)}
 .badge.rejected,.badge.inactive{color:var(--bad);border-color:var(--bad);background:rgba(185,28,28,.09)}
 .acts{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
@@ -336,6 +337,32 @@ tr.is-sel td{background:rgba(37,87,167,.06)}
  <div class="acts" id="batch-acts"></div>
 </div>
 
+<!-- Dialog Input Cicilan Masuk Massal (Nominal Sama) -->
+<dialog id="bpay-dlg" aria-labelledby="bpayt">
+ <form id="bpayf" novalidate>
+  <h2 id="bpayt">Input Cicilan Masuk Massal</h2>
+  <p id="bpay-sub" style="font-size:13.5px;color:var(--mute);margin:0 0 12px"></p>
+  <div id="bpay-list" style="max-height:130px;overflow-y:auto;background:var(--surf);border:1px solid var(--line);border-radius:10px;padding:8px 10px;font-size:12.5px;margin-bottom:12px"></div>
+  <div class="f">
+   <label for="bpay-amt">Nominal Cicilan Masuk per Anggota (Rp) *</label>
+   <input id="bpay-amt" type="text" inputmode="numeric" placeholder="Contoh: 500.000" required oninput="var v=this.value.replace(/\D/g,'');this.value=v?parseInt(v,10).toLocaleString('id-ID'):''">
+  </div>
+  <div class="f">
+   <label for="bpay-dt">Tanggal Bayar *</label>
+   <input id="bpay-dt" type="date" required>
+  </div>
+  <div class="f">
+   <label for="bpay-nt">Catatan / Metode Pembayaran</label>
+   <input id="bpay-nt" type="text" placeholder="Potong Gaji / Transfer Kolektif / Tunai">
+  </div>
+  <div class="acts">
+   <button class="btn ok" type="submit">Simpan Cicilan Semua Terpilih</button>
+   <button class="btn alt" type="button" id="bpayc">Batal</button>
+  </div>
+  <div class="msg" id="bpaym" role="status"></div>
+ </form>
+</dialog>
+
 <!-- Dialog Ubah Status Massal Anggota -->
 <dialog id="bst-dlg" aria-labelledby="bstt">
  <form id="bstf" novalidate>
@@ -463,6 +490,22 @@ function restoreSnap(){
 var TABS=[['pending','Menunggu'],['active','Aktif'],['inactive','Nonaktif'],['rejected','Ditolak'],['all','Semua']];
 var TARIF_POKOK=150000;
 
+/* ---- Fungsi Helper Urutan Antrian Pinjaman Otomatis ---- */
+function getLoanQueueMap(){
+ var waiting=(S.loans||[]).filter(function(l){
+  return l.status==='queued'||l.status==='pending';
+ }).slice().sort(function(a,b){
+  var cmp=String(a.submitted_at||'').localeCompare(String(b.submitted_at||''));
+  if(cmp!==0)return cmp;
+  return String(a.loan_code||'').localeCompare(String(b.loan_code||''));
+ });
+ var map={};
+ waiting.forEach(function(l,i){
+  map[l.loan_code]=i+1;
+ });
+ return map;
+}
+
 /* ---- Fungsi Helper Unduh CSV & Checkbox ---- */
 function downloadCSVFile(filename,head,matrix){
  var lines=[head.join(',')].concat(matrix.map(function(row){
@@ -486,16 +529,17 @@ function exportSelectedCSV(){
  var ids=selIds();
  if(!ids.length){toast('Centang minimal 1 data terlebih dahulu.');return}
  if(S.view==='members'){
-  var rows=filteredMembers().filter(function(r){return S.sel[r.reg_no]});
-  if(!rows.length)rows=S.rows.filter(function(r){return S.sel[r.reg_no]});
+  var rows=S.rows.filter(function(r){return S.sel[r.reg_no]});
   exportMembersCSV(rows,'terpilih-'+rows.length);
   toast(rows.length+' data anggota terpilih diunduh ke CSV.');
  }else if(S.view==='loans'){
+  var qMap=getLoanQueueMap();
   var rowsL=S.loans.filter(function(l){return S.sel[l.loan_code]});
-  var headL=['Kode_Pinjaman','Tanggal_Pengajuan','Kode_Anggota','Nama_Anggota','Nominal_Pengajuan','Nominal_Disetujui','Tenor_Bulan','Total_Kewajiban','Terbayar','Sisa_Hutang','Tujuan','Status','Disetujui_Oleh'];
+  var headL=['Kode_Pinjaman','Tanggal_Pengajuan','Kode_Anggota','Nama_Anggota','Nominal_Pengajuan','Nominal_Disetujui','Tenor_Bulan','Total_Kewajiban','Terbayar','Sisa_Hutang','Tujuan','Status','Nomor_Antrian','Disetujui_Oleh'];
   var matL=rowsL.map(function(l){
    var bal=getLoanBalance(l);
-   return [l.loan_code,dt(l.submitted_at),l.member_code,l.name,l.amount_requested,l.amount_approved||0,l.tenor_months,bal.total,bal.paid,bal.left,l.purpose,l.status,l.approved_by||''];
+   var qNo=(l.status==='queued'||l.status==='pending')?(l.queue_no||qMap[l.loan_code]||''):'';
+   return [l.loan_code,dt(l.submitted_at),l.member_code,l.name,l.amount_requested,l.amount_approved||0,l.tenor_months,bal.total,bal.paid,bal.left,l.purpose,l.status,qNo,l.approved_by||''];
   });
   downloadCSVFile('data-pinjaman-kkm-terpilih-'+rowsL.length+'.csv',headL,matL);
   toast(rowsL.length+' data pinjaman terpilih diunduh ke CSV.');
@@ -565,10 +609,18 @@ function updateBatchBar(){
   }
  }else if(S.view==='loans'){
   var pickedL=S.loans.filter(function(l){return S.sel[l.loan_code]});
-  var pendL=pickedL.filter(function(l){return l.status==='pending'}).length;
-  if(pendL>0){
-   btns+='<button type="button" class="btn sm ok" data-bdo="loan_approve">✓ Setujui ACC ('+pendL+')</button>';
-   btns+='<button type="button" class="btn sm bad" data-bdo="loan_reject">✕ Tolak ('+pendL+')</button>';
+  var waitL=pickedL.filter(function(l){return l.status==='pending'||l.status==='queued'}).length;
+  var pendOnlyL=pickedL.filter(function(l){return l.status==='pending'}).length;
+  var activeL=pickedL.filter(function(l){return l.status==='approved'}).length;
+  if(activeL>0){
+   btns+='<button type="button" class="btn sm ok" data-bdo="loan_bulk_pay">💳 Input Cicilan Masuk ('+activeL+')</button>';
+  }
+  if(waitL>0){
+   btns+='<button type="button" class="btn sm ok" data-bdo="loan_approve">✓ Disetujui ('+waitL+')</button>';
+   if(pendOnlyL>0){
+    btns+='<button type="button" class="btn sm alt" data-bdo="loan_queue">⏳ Masuk Antrian ('+pendOnlyL+')</button>';
+   }
+   btns+='<button type="button" class="btn sm bad" data-bdo="loan_reject">✕ Ditolak ('+waitL+')</button>';
   }
  }else if(S.view==='dansos'){
   var pickedD=S.dansos.filter(function(d){return S.sel[d.dansos_code]});
@@ -595,7 +647,7 @@ function setBadge(id,n){
 }
 function refreshAllBadges(){
  var mPend=(S.rows||[]).filter(function(r){return r.status==='pending'}).length;
- var lPend=(S.loans||[]).filter(function(l){return l.status==='pending'}).length;
+ var lPend=(S.loans||[]).filter(function(l){return l.status==='pending'||l.status==='queued'}).length;
  var dActive=(S.dansos||[]).filter(function(d){
   var st=String(d.status||'pending').trim();
   var rec=String(d.member_receipt_status||'').trim();
@@ -1136,6 +1188,82 @@ $('bstf').addEventListener('submit',function(e){
  }).catch(function(){btn.disabled=false;m.textContent='Koneksi gagal.'});
 });
 
+/* Dialog Input Cicilan Masuk Massal (Nominal Sama) */
+$('bpayc').onclick=function(){$('bpay-dlg').close()};
+$('bpayf').addEventListener('submit',function(e){
+ e.preventDefault();
+ var rawAmt=($('bpay-amt').value||'').replace(/\D/g,'');
+ var amtNum=parseInt(rawAmt,10)||0;
+ var paidDate=$('bpay-dt').value||today();
+ var noteVal=$('bpay-nt').value.trim();
+ var m=$('bpaym');
+ if(amtNum<=0){m.textContent='Isi nominal cicilan masuk yang valid (> 0).';return}
+ var targets=S.loans.filter(function(l){return S.sel[l.loan_code]&&l.status==='approved'});
+ if(!targets.length){m.textContent='Tidak ada pinjaman aktif/berjalan yang terpilih.';return}
+
+ var btn=e.target.querySelector('button[type=submit]');
+ btn.disabled=true;
+ m.style.color='var(--mute)';
+ m.textContent='Mencatat cicilan '+rp(amtNum)+' untuk '+targets.length+' pinjaman…';
+
+ call({
+  action:'bulk_pay_flexible',
+  token:S.token,
+  loan_codes:targets.map(function(x){return x.loan_code}),
+  amount_paid:String(amtNum),
+  paid_at:paidDate,
+  note:noteVal
+ }).then(function(j){
+  if(j&&j.expired){btn.disabled=false;$('bpay-dlg').close();logout(j.error);return}
+  if(j&&j.ok){
+   btn.disabled=false;
+   $('bpay-dlg').close();
+   clearSel();
+   toast('Cicilan '+rp(amtNum)+' berhasil dicatat untuk '+(j.processed||targets.length)+' anggota.');
+   loadL(true);
+   return;
+  }
+  /* Fallback otomatis sekuensial jika endpoint bulk_pay_flexible belum tersedia di Code.gs */
+  var idx=0,okCnt=0,failList=[];
+  function nextPay(){
+   if(idx>=targets.length){
+    btn.disabled=false;
+    $('bpay-dlg').close();
+    clearSel();
+    if(failList.length){
+     toast('Tercatat '+okCnt+' dari '+targets.length+' pinjaman. Gagal: '+failList.join(', '));
+    }else{
+     toast('Cicilan '+rp(amtNum)+' berhasil dicatat untuk '+okCnt+' pinjaman.');
+    }
+    loadL(true);
+    return;
+   }
+   var cur=targets[idx++];
+   m.textContent='Memproses '+idx+'/'+targets.length+': '+cur.name+' ('+cur.loan_code+')…';
+   call({
+    action:'pay_flexible',
+    token:S.token,
+    loan_code:cur.loan_code,
+    amount_paid:String(amtNum),
+    paid_at:paidDate,
+    note:noteVal
+   }).then(function(r){
+    if(r&&r.expired){btn.disabled=false;$('bpay-dlg').close();logout(r.error);return}
+    if(r&&r.ok)okCnt++;else failList.push(cur.loan_code);
+    nextPay();
+   }).catch(function(){
+    failList.push(cur.loan_code);
+    nextPay();
+   });
+  }
+  nextPay();
+ }).catch(function(){
+  btn.disabled=false;
+  m.style.color='var(--bad)';
+  m.textContent='Koneksi gagal.';
+ });
+});
+
 /* Tombol Unduh CSV di Toolbar Anggota */
 $('csvb').onclick=function(){
  var ids=selIds();
@@ -1147,9 +1275,10 @@ $('csvb').onclick=function(){
  if(!rows.length){toast('Tidak ada data untuk diunduh.');return}
  exportMembersCSV(rows,S.tab);
 };
-$('tabs').onclick=function(e){var t=e.target.closest('[data-t]');if(t){S.tab=t.dataset.t;clearSel();render()}};
-$('q').addEventListener('input',function(){clearSel();render()});
-$('sort-by').addEventListener('change',function(){clearSel();render()});
+/* Multi-ceklis tetap dipertahankan saat pindah tab, ketik search satu-satu, atau ubah urutan */
+$('tabs').onclick=function(e){var t=e.target.closest('[data-t]');if(t){S.tab=t.dataset.t;render()}};
+$('q').addEventListener('input',function(){render()});
+$('sort-by').addEventListener('change',function(){render()});
 $('rf').onclick=function(){clearSel();toast('Menyegarkan data terbaru…');load(true)};
 
 $('list').onclick=function(e){
@@ -1306,8 +1435,8 @@ function renderDS(){
 }
 
 /* ---- Pinjaman ---- */
-var LT=[['pending','Menunggu'],['approved','Berjalan'],['paid_off','Lunas'],['rejected','Ditolak'],['all','Semua']];
-var LL={pending:'Menunggu',approved:'Berjalan',rejected:'Ditolak',paid_off:'Lunas'};
+var LT=[['pending','Menunggu'],['queued','Antrian'],['approved','Berjalan'],['paid_off','Lunas'],['rejected','Ditolak'],['all','Semua']];
+var LL={pending:'Menunggu',queued:'Masuk Antrian',approved:'Berjalan',rejected:'Ditolak',paid_off:'Lunas'};
 function loadL(force){
  if(!force&&S.loaded.loans){renderL();return}
  if(S.loans.length)renderL();
@@ -1341,6 +1470,7 @@ function getLoanBalance(l){
 }
 
 function renderL(){
+ var qMap=getLoanQueueMap();
  var n=function(k){return k==='all'?S.loans.length:S.loans.filter(function(l){return l.status===k}).length};
  $('tabs').innerHTML=LT.map(function(t){return '<button class="tab" type="button" data-t="'+t[0]+'" aria-pressed="'+(S.tab===t[0])+'">'+t[1]+'<span>'+n(t[0])+'</span></button>'}).join('');
  var q=$('q').value.toLowerCase().trim();
@@ -1351,9 +1481,31 @@ function renderL(){
  var body=rows.map(function(l,idx){
   var bal=getLoanBalance(l),o=S.open[l.loan_code],c=esc(l.loan_code);
   var isSel=!!S.sel[l.loan_code];
-  var acts=l.status==='pending'
-   ?'<div class="acts"><button class="btn sm ok" data-l="lok" data-r="'+c+'">Setujui (ACC)</button><button class="btn sm bad" data-l="lno" data-r="'+c+'">Tolak</button></div>'
-   :(l.status==='approved'||l.status==='paid_off'?'<div class="acts"><button class="btn sm '+(o?'alt':'ok')+'" data-l="open" data-r="'+c+'">'+(o?'Tutup Panel':'Kelola Cicilan ('+bal.pays.length+')')+'</button></div>':'<span class="sub-txt">—</span>');
+  var qNum=l.queue_no||qMap[l.loan_code]||0;
+  var qTag=(l.status==='queued'||l.status==='pending')&&qNum
+   ?'<span class="sub-txt" style="font-weight:700;color:var(--navy2)">No. Antrian: #'+qNum+'</span>'
+   :'';
+
+  var acts='';
+  if(l.status==='pending'){
+   acts='<div class="acts">'+
+    '<button class="btn sm ok" data-l="lok" data-r="'+c+'">Disetujui</button>'+
+    '<button class="btn sm alt" data-l="lqueue" data-r="'+c+'">Masuk Antrian</button>'+
+    '<button class="btn sm bad" data-l="lno" data-r="'+c+'">Ditolak</button>'+
+   '</div>';
+  }else if(l.status==='queued'){
+   acts='<div class="acts">'+
+    '<button class="btn sm ok" data-l="lok" data-r="'+c+'">Disetujui</button>'+
+    '<button class="btn sm bad" data-l="lno" data-r="'+c+'">Ditolak</button>'+
+   '</div>';
+  }else if(l.status==='approved'||l.status==='paid_off'){
+   acts='<div class="acts"><button class="btn sm '+(o?'alt':'ok')+'" data-l="open" data-r="'+c+'">'+(o?'Tutup Panel':'Kelola Cicilan ('+bal.pays.length+')')+'</button></div>';
+  }else{
+   acts='<span class="sub-txt">—</span>';
+  }
+
+  var badgeCls=l.status==='approved'||l.status==='paid_off'?'active':l.status;
+  var badgeLbl=l.status==='queued'&&qNum?'Antrian #'+qNum:(LL[l.status]||l.status);
 
   var mainRow='<tr class="'+(isSel?'is-sel':'')+'">'+
    '<td class="chk-cell"><input type="checkbox" class="row-chk" data-chk="'+c+'" aria-label="Pilih '+esc(l.name)+'"'+(isSel?' checked':'')+'></td>'+
@@ -1363,7 +1515,7 @@ function renderL(){
    '<td><b>'+rp(l.amount_requested)+'</b><span class="sub-txt">Tenor: '+l.tenor_months+' bln · 0%</span></td>'+
    '<td><b style="color:'+(bal.left>0?'var(--bad)':'var(--ok)')+'">'+rp(bal.left)+'</b><span class="sub-txt">Terbayar: '+rp(bal.paid)+' / '+rp(bal.total)+'</span></td>'+
    '<td><span>'+esc(l.purpose)+'</span></td>'+
-   '<td><span class="badge '+esc(l.status==='approved'||l.status==='paid_off'?'active':l.status)+'">'+esc(LL[l.status]||l.status)+'</span>'+(l.approved_by?'<span class="sub-txt">Oleh: '+esc(l.approved_by)+'</span>':'')+'</td>'+
+   '<td><span class="badge '+esc(badgeCls)+'">'+esc(badgeLbl)+'</span>'+qTag+(l.approved_by?'<span class="sub-txt">Oleh: '+esc(l.approved_by)+'</span>':'')+'</td>'+
    '<td>'+acts+'</td>'+
   '</tr>';
 
@@ -1397,7 +1549,7 @@ function renderL(){
 
  $('list').innerHTML='<div class="tbl-card"><div class="scroll"><table><thead><tr>'+
   '<th class="chk-cell"><input type="checkbox" class="row-chk" id="chk-all" aria-label="Pilih semua"></th>'+
-  '<th style="width:40px">No</th><th>Kode & Tgl</th><th>Anggota</th><th>Pinjaman</th><th>Sisa Kewajiban</th><th>Tujuan</th><th>Status</th><th>Aksi</th>'+
+  '<th style="width:40px">No</th><th>Kode & Tgl</th><th>Anggota</th><th>Pinjaman</th><th>Sisa Kewajiban</th><th>Tujuan</th><th>Status & Antrian</th><th>Aksi</th>'+
  '</tr></thead><tbody>'+body+'</tbody></table></div></div>';
  updateBatchBar();
 }
@@ -1456,6 +1608,7 @@ function renderF(){
 
 /* ---- Dashboard ---- */
 function buildDashNotifs(){
+ var qMap=getLoanQueueMap();
  var notifs=[];
  (S.rows||[]).filter(function(r){return r.status==='pending'}).forEach(function(r){
   notifs.push({id:'mem_'+r.reg_no,view:'members',text:'👤 Pendaftar anggota baru: <b>'+esc(r.full_name)+'</b> ('+esc(r.reg_no)+') menunggu verifikasi.'});
@@ -1463,8 +1616,10 @@ function buildDashNotifs(){
  (S.rows||[]).filter(function(r){return r.bank_account_no&&r.bank_updated_at}).forEach(function(r){
   notifs.push({id:'bank_'+r.member_code+'_'+r.bank_updated_at,view:'members',text:'🏦 Data rekening anggota diperbarui oleh <b>'+esc(r.full_name)+'</b> ('+esc(r.member_code)+'): <b>'+esc(r.bank_name)+' '+esc(r.bank_account_no)+'</b>.'});
  });
- (S.loans||[]).filter(function(l){return l.status==='pending'}).forEach(function(l){
-  notifs.push({id:'loan_'+l.loan_code,view:'loans',text:'💳 Pengajuan pinjaman baru: <b>'+esc(l.name)+'</b> sebesar <b>'+rp(l.amount_requested)+'</b> ('+esc(l.loan_code)+').'});
+ (S.loans||[]).filter(function(l){return l.status==='pending'||l.status==='queued'}).forEach(function(l){
+  var qNo=l.queue_no||qMap[l.loan_code]||'';
+  var qTxt=qNo?' (Antrian #'+qNo+')':'';
+  notifs.push({id:'loan_'+l.loan_code,view:'loans',text:'💳 Pengajuan pinjaman: <b>'+esc(l.name)+'</b> sebesar <b>'+rp(l.amount_requested)+'</b> ('+esc(l.loan_code)+')'+qTxt+'.'});
  });
  (S.dansos||[]).forEach(function(d){
   var st=String(d.status||'pending').trim();
@@ -1480,12 +1635,13 @@ function buildDashNotifs(){
 }
 function renderDashView(j){
  var bankFilledCount=(S.rows||[]).filter(function(r){return r.status==='active'&&String(r.bank_account_no||'').trim()!==''}).length;
+ var loanWaitCount=(S.loans||[]).filter(function(l){return l.status==='pending'||l.status==='queued'}).length||j.loan_pending;
  var K=[
   ['Anggota aktif',j.active],
   ['Pendaftar menunggu',j.pending],
   ['Rekening terisi',bankFilledCount+' / '+j.active],
   ['Pinjaman berjalan',rp(j.loan_running)],
-  ['Pengajuan pinjaman',j.loan_pending],
+  ['Pengajuan / Antrian pinjaman',loanWaitCount],
   ['Omzet '+(j.omzet_period||'terakhir'),rp(j.omzet)]
  ];
  var L=(j.logs||[]).map(function(x){return '<div style="padding:10px 0;border-bottom:1px solid var(--line);font-size:14px"><b>'+esc(x.user)+'</b> — '+x.desc+' <small style="color:var(--mute)">('+dt(x.at)+')</small></div>'}).join('')||'<p class="empty">Belum ada aktivitas.</p>';
@@ -1718,7 +1874,7 @@ function readFile(f,maxKB,cb){
  var r=new FileReader();r.onload=function(){cb(null,{name:f.name,mime:f.type,data:String(r.result).split(',')[1]})};r.onerror=function(){cb('Gagal membaca berkas.')};r.readAsDataURL(f);
 }
 document.addEventListener('change',function(e){
- /* Checkbox Pilih Semua */
+ /* Checkbox Pilih Semua (hanya memengaruhi baris yang tampil, tidak menghapus pilihan dari pencarian sebelumnya) */
  if(e.target.id==='chk-all'){
   var checked=e.target.checked;
   document.querySelectorAll('.row-chk[data-chk]').forEach(function(el){
@@ -1759,7 +1915,7 @@ document.addEventListener('change',function(e){
 });
 
 document.addEventListener('click',function(e){
- /* Eksekusi Aksi Bersama (Batch Action & Unduh CSV Terpilih) */
+ /* Eksekusi Aksi Bersama (Batch Action, Input Cicilan Massal & Unduh CSV Terpilih) */
  var bdo=e.target.closest('[data-bdo]');
  if(bdo){
   var act=bdo.dataset.bdo;
@@ -1771,6 +1927,21 @@ document.addEventListener('click',function(e){
    clearSel();
    document.querySelectorAll('.row-chk').forEach(function(el){el.checked=false});
    document.querySelectorAll('.is-sel').forEach(function(el){el.classList.remove('is-sel')});
+   return;
+  }
+  if(act==='loan_bulk_pay'){
+   var activeLoans=S.loans.filter(function(l){return S.sel[l.loan_code]&&l.status==='approved'});
+   if(!activeLoans.length){toast('Pilih minimal 1 pinjaman berstatus Berjalan.');return}
+   $('bpay-sub').textContent=activeLoans.length+' anggota terpilih akan dicatat cicilan masuk dengan nominal yang sama:';
+   $('bpay-list').innerHTML=activeLoans.map(function(l,i){
+    var bal=getLoanBalance(l);
+    return '<div style="padding:3px 0;border-bottom:1px solid var(--line)">'+(i+1)+'. <b>'+esc(l.name)+'</b> ('+esc(l.loan_code)+') — Sisa: <b>'+rp(bal.left)+'</b></div>';
+   }).join('');
+   $('bpay-amt').value='';
+   $('bpay-dt').value=today();
+   $('bpay-nt').value='';
+   $('bpaym').textContent='';
+   $('bpay-dlg').showModal();
    return;
   }
   if(act==='mem_status'){
@@ -1789,6 +1960,9 @@ document.addEventListener('click',function(e){
    targetIds=S.rows.filter(function(r){return S.sel[r.reg_no]&&r.status==='pending'}).map(function(r){return r.reg_no});
   }else if(act==='loan_approve'||act==='loan_reject'){
    batchType=act;
+   targetIds=S.loans.filter(function(l){return S.sel[l.loan_code]&&(l.status==='pending'||l.status==='queued')}).map(function(l){return l.loan_code});
+  }else if(act==='loan_queue'){
+   batchType='loan_queue';
    targetIds=S.loans.filter(function(l){return S.sel[l.loan_code]&&l.status==='pending'}).map(function(l){return l.loan_code});
   }else if(act==='ds_approve'||act==='ds_reject'){
    batchType=act;
@@ -1806,6 +1980,7 @@ document.addEventListener('click',function(e){
    mem_approve:'Setujui '+targetIds.length+' pendaftar anggota terpilih secara bersamaan?\nPassword awal akan otomatis di-redeem dan dikirim ke email masing-masing.',
    mem_reject:'Tolak '+targetIds.length+' pendaftar anggota terpilih secara bersamaan?',
    loan_approve:'Setujui (ACC) '+targetIds.length+' pengajuan pinjaman terpilih secara bersamaan?',
+   loan_queue:'Masukkan '+targetIds.length+' pengajuan pinjaman terpilih ke daftar Antrian?\nNomor antrian akan otomatis ditetapkan berdasarkan urutan waktu pengajuan.',
    loan_reject:'Tolak '+targetIds.length+' pengajuan pinjaman terpilih secara bersamaan?',
    ds_approve:'Setujui pencairan '+targetIds.length+' pengajuan Dana Sosial terpilih secara bersamaan?',
    ds_reject:'Tolak '+targetIds.length+' pengajuan Dana Sosial terpilih secara bersamaan?',
@@ -1817,12 +1992,36 @@ document.addEventListener('click',function(e){
   bdo.disabled=true;
   toast('Memproses '+targetIds.length+' data secara bersamaan…');
   call({action:'bulk_action',token:S.token,batch_type:batchType,ids:targetIds}).then(function(j){
+   if(j&&j.expired){bdo.disabled=false;logout(j.error);return}
+   if(j&&j.ok){
+    bdo.disabled=false;
+    clearSel();
+    toast('Berhasil memproses '+j.processed+' data'+(j.email_sent?' ('+j.email_sent+' email terkirim)':'')+'.');
+    load(true);
+    return;
+   }
+   /* Fallback jika batch_type loan_queue belum terdaftar di bulk_action Code.gs */
+   if(batchType==='loan_queue'){
+    var qi=0,qOk=0;
+    function nextQ(){
+     if(qi>=targetIds.length){
+      bdo.disabled=false;
+      clearSel();
+      toast('Berhasil memasukkan '+qOk+' pengajuan ke daftar Antrian.');
+      loadL(true);
+      return;
+     }
+     var lc=targetIds[qi++];
+     call({action:'loan_queue',token:S.token,loan_code:lc}).then(function(rj){
+      if(rj&&rj.ok)qOk++;
+      nextQ();
+     }).catch(function(){nextQ()});
+    }
+    nextQ();
+    return;
+   }
    bdo.disabled=false;
-   if(j.expired){logout(j.error);return}
-   if(!j.ok){toast(j.error||'Gagal memproses aksi bersama.');return}
-   clearSel();
-   toast('Berhasil memproses '+j.processed+' data'+(j.email_sent?' ('+j.email_sent+' email terkirim)':'')+'.');
-   load(true);
+   toast((j&&j.error)||'Gagal memproses aksi bersama.');
   }).catch(function(){bdo.disabled=false;toast('Koneksi gagal.')});
   return;
  }
@@ -1888,6 +2087,19 @@ document.addEventListener('click',function(e){
     $('cred-sub').innerHTML=j.email_sent?'<span style="color:var(--ok);font-weight:700">✓ Password baru otomatis dikirim ke email anggota.</span>':'Password baru siap diberikan ke anggota:';
     $('cred').showModal();
    }).catch(function(){b.disabled=false;toast('Koneksi gagal.')});return;
+  }
+  if(a==='lqueue'){
+   var qMap=getLoanQueueMap();
+   var nextQNo=qMap[r]||'otomatis';
+   if(!confirm('Masukkan pengajuan pinjaman '+r+' ke daftar Antrian (Urutan #'+nextQNo+')?'))return;
+   b.disabled=true;
+   call({action:'loan_queue',token:S.token,loan_code:r}).then(function(j){
+    if(j.expired){logout(j.error);return}
+    if(!j.ok){toast(j.error||'Gagal memindahkan ke antrian.');b.disabled=false;return}
+    toast('Pengajuan '+r+' masuk antrian (No. #'+(j.queue_no||nextQNo)+')'+(j.email_sent?' · Email terkirim!':'.'));
+    loadL(true);
+   }).catch(function(){toast('Koneksi gagal.');b.disabled=false});
+   return;
   }
   if(!confirm((a==='lok'?'Setujui (ACC)':'Tolak')+' pengajuan pinjaman '+r+'?'+(a==='lok'?' Notifikasi akan otomatis dikirim ke email anggota.':'')))return;
   b.disabled=true;
