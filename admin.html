@@ -337,6 +337,32 @@ tr.is-sel td{background:rgba(37,87,167,.06)}
  <div class="acts" id="batch-acts"></div>
 </div>
 
+<!-- Dialog Edit Riwayat Cicilan -->
+<dialog id="epay-dlg" aria-labelledby="epayt">
+ <form id="epayf" novalidate>
+  <h2 id="epayt">Edit Riwayat Cicilan</h2>
+  <p id="epay-sub" style="font-size:13.5px;color:var(--mute);margin:0 0 12px"></p>
+  <input type="hidden" id="epay-id">
+  <div class="f">
+   <label for="epay-amt">Nominal Dibayar (Rp) *</label>
+   <input id="epay-amt" type="text" inputmode="numeric" required oninput="var v=this.value.replace(/\D/g,'');this.value=v?parseInt(v,10).toLocaleString('id-ID'):''">
+  </div>
+  <div class="f">
+   <label for="epay-dt">Tanggal Bayar *</label>
+   <input id="epay-dt" type="date" required>
+  </div>
+  <div class="f">
+   <label for="epay-nt">Catatan / Metode Pembayaran</label>
+   <input id="epay-nt" type="text" placeholder="Transfer / Potong Gaji / Tunai">
+  </div>
+  <div class="acts">
+   <button class="btn ok" type="submit">Simpan Perubahan</button>
+   <button class="btn alt" type="button" id="epayc">Batal</button>
+  </div>
+  <div class="msg" id="epaym" role="status"></div>
+ </form>
+</dialog>
+
 <!-- Dialog Input Cicilan Masuk Massal (Nominal Sama) -->
 <dialog id="bpay-dlg" aria-labelledby="bpayt">
  <form id="bpayf" novalidate>
@@ -1126,6 +1152,42 @@ function renderM(){
  updateBatchBar();
 }
 
+/* Dialog Edit Riwayat Cicilan */
+$('epayc').onclick=function(){$('epay-dlg').close()};
+$('epayf').addEventListener('submit',function(e){
+ e.preventDefault();
+ var payId=$('epay-id').value;
+ var rawAmt=($('epay-amt').value||'').replace(/\D/g,'');
+ var amtNum=parseInt(rawAmt,10)||0;
+ var paidDate=$('epay-dt').value||today();
+ var noteVal=$('epay-nt').value.trim();
+ var m=$('epaym');
+ if(amtNum<=0){m.style.color='var(--bad)';m.textContent='Nominal cicilan harus lebih dari Rp 0.';return}
+ var btn=e.target.querySelector('button[type=submit]');
+ btn.disabled=true;
+ m.style.color='var(--mute)';
+ m.textContent='Menyimpan perubahan & menghitung ulang sisa hutang…';
+ call({
+  action:'pay_edit',
+  token:S.token,
+  payment_id:payId,
+  amount_paid:String(amtNum),
+  paid_at:paidDate,
+  note:noteVal
+ }).then(function(j){
+  btn.disabled=false;
+  if(j.expired){$('epay-dlg').close();logout(j.error);return}
+  if(!j.ok){m.style.color='var(--bad)';m.textContent=j.error||'Gagal mengubah riwayat cicilan.';return}
+  $('epay-dlg').close();
+  toast('Riwayat cicilan diperbarui. Sisa hutang terbaru: '+rp(j.remaining));
+  loadL(true);
+ }).catch(function(){
+  btn.disabled=false;
+  m.style.color='var(--bad)';
+  m.textContent='Koneksi gagal.';
+ });
+});
+
 /* Dialog Saldo Awal Simpanan Wajib */
 $('swc').onclick=function(){$('sw-dlg').close()};
 $('swf').addEventListener('submit',function(e){
@@ -1530,9 +1592,13 @@ function renderL(){
      '</div>'
     :'';
    var histHtml=bal.pays.length
-    ?'<div class="scroll"><table class="mini-tbl"><thead><tr><th>Tanggal</th><th>Nominal Dibayar</th><th>Catatan / Metode</th><th>Sisa Hutang Setelah Bayar</th><th>Dicatat Oleh</th></tr></thead><tbody>'+
+    ?'<div class="scroll"><table class="mini-tbl"><thead><tr><th>Tanggal</th><th>Nominal Dibayar</th><th>Catatan / Metode</th><th>Sisa Hutang Setelah Bayar</th><th>Dicatat Oleh</th><th>Aksi</th></tr></thead><tbody>'+
      bal.pays.map(function(p){
-      return '<tr><td>'+dt(p.paid_at)+'</td><td><b style="color:var(--ok)">'+rp(p.amount_paid)+'</b></td><td>'+esc(p.note||'-')+'</td><td><b>'+rp(p.remaining_after!=null?p.remaining_after:bal.left)+'</b></td><td>'+esc(p.verified_by||'-')+'</td></tr>';
+      var pid=esc(p.payment_id||'');
+      var actPay=pid
+       ?'<div class="acts"><button type="button" class="btn sm alt" data-pedit="'+pid+'">✏️ Edit</button><button type="button" class="btn sm bad" data-pdel="'+pid+'">🗑️ Hapus</button></div>'
+       :'<span class="sub-txt">—</span>';
+      return '<tr><td>'+dt(p.paid_at)+'</td><td><b style="color:var(--ok)">'+rp(p.amount_paid)+'</b></td><td>'+esc(p.note||'-')+'</td><td><b>'+rp(p.remaining_after!=null?p.remaining_after:bal.left)+'</b></td><td>'+esc(p.verified_by||'-')+'</td><td>'+actPay+'</td></tr>';
      }).join('')+'</tbody></table></div>'
     :'<p style="font-size:13px;color:var(--mute);margin:4px 0">Belum ada pembayaran cicilan masuk untuk pinjaman ini.</p>';
 
@@ -1724,7 +1790,7 @@ function newsForm(n){
      if(j.expired){logout(j.error);return}
      if(!j.ok){m.style.color='var(--bad)';m.textContent=j.error||'Gagal.';return}
      if(isBroadcast){
-      toast('Pengumuman dipublikasikan & terkirim ke '+(j.sent_count||0)+' email anggota!');
+      toast('Pengumuman dipublikasikan & terkirim ke '+(j.notified_count||j.sent_count||0)+' email anggota!');
      }else{
       toast('Berita disimpan.');
      }
@@ -1931,6 +1997,38 @@ document.addEventListener('change',function(e){
 });
 
 document.addEventListener('click',function(e){
+ /* Edit & Hapus Riwayat Pembayaran Cicilan */
+ var pedit=e.target.closest('[data-pedit]');
+ if(pedit){
+  var pid=pedit.dataset.pedit;
+  var payObj=(S.payments||[]).filter(function(x){return String(x.payment_id)===pid})[0];
+  if(!payObj)return;
+  var loanObj=(S.loans||[]).filter(function(x){return String(x.loan_code)===String(payObj.loan_code)})[0];
+  $('epay-id').value=pid;
+  $('epay-sub').textContent=(loanObj?loanObj.name+' · ':'')+'Kode Pinjaman: '+payObj.loan_code+' ('+pid+')';
+  $('epay-amt').value=(Number(payObj.amount_paid)||0).toLocaleString('id-ID');
+  $('epay-dt').value=String(payObj.paid_at||today()).slice(0,10);
+  $('epay-nt').value=payObj.note||'';
+  $('epaym').textContent='';
+  $('epay-dlg').showModal();
+  return;
+ }
+ var pdel=e.target.closest('[data-pdel]');
+ if(pdel){
+  var pidDel=pdel.dataset.pdel;
+  var payDel=(S.payments||[]).filter(function(x){return String(x.payment_id)===pidDel})[0];
+  if(!payDel)return;
+  if(!confirm('Hapus riwayat cicilan sebesar '+rp(payDel.amount_paid)+' pada tanggal '+dt(payDel.paid_at)+'?\n\nSisa hutang pinjaman '+payDel.loan_code+' akan otomatis dihitung ulang.'))return;
+  pdel.disabled=true;
+  call({action:'pay_delete',token:S.token,payment_id:pidDel}).then(function(j){
+   if(j.expired){logout(j.error);return}
+   if(!j.ok){toast(j.error||'Gagal menghapus riwayat cicilan.');pdel.disabled=false;return}
+   toast('Riwayat cicilan dihapus. Sisa hutang terbaru: '+rp(j.remaining));
+   loadL(true);
+  }).catch(function(){toast('Koneksi gagal.');pdel.disabled=false});
+  return;
+ }
+
  /* Eksekusi Aksi Bersama (Batch Action, Input Cicilan Massal & Unduh CSV Terpilih) */
  var bdo=e.target.closest('[data-bdo]');
  if(bdo){
@@ -2148,7 +2246,7 @@ document.addEventListener('click',function(e){
      n.disabled=false;
      if(j.expired){logout(j.error);return}
      if(!j.ok){toast(j.error||'Gagal mengirim broadcast.');return}
-     toast('Berhasil dikirim ke '+(j.sent_count||0)+' email anggota!');
+     toast('Berhasil dikirim ke '+(j.notified_count||j.sent_count||0)+' email anggota!');
     })
     .catch(function(){n.disabled=false;toast('Koneksi gagal.')});
   }
