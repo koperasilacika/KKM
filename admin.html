@@ -320,6 +320,8 @@ tr.is-sel td{background:rgba(37,87,167,.06)}
      </select>
      <button class="btn ok" id="bulkb" type="button" hidden>+ Tambah / Upload CSV Anggota</button>
      <button class="btn ok" id="lbulkb" type="button" hidden>+ Import Pinjaman Berjalan (CSV)</button>
+     <button class="btn ok" id="lbulkb" type="button" hidden>+ Import Pinjaman Berjalan (CSV)</button>
+     <button class="btn alt" id="lexcelb" type="button" hidden>📊 Rekap Cicilan Excel</button>
      <button class="btn alt" id="csvb" type="button" hidden>Unduh CSV</button>
      <button class="btn" id="rf" type="button">Muat ulang</button>
     </div>
@@ -338,6 +340,35 @@ tr.is-sel td{background:rgba(37,87,167,.06)}
 </div>
 
 <!-- Dialog Edit Riwayat Cicilan -->
+ <!-- Dialog Ekspor Rekap Cicilan Bulanan ke Excel (.xlsx) -->
+<dialog id="lexcel-dlg" aria-labelledby="lexcelt">
+ <form id="lexcelf" novalidate>
+  <h2 id="lexcelt">Ekspor Rekap Cicilan Masuk (Excel)</h2>
+  <p style="font-size:13.5px;color:var(--mute);margin:0 0 12px">Unduh laporan rekap cicilan masuk per anggota beserta sisa hutang setelah periode rekap dalam format Excel (<b>.xlsx</b>).</p>
+  <div class="f">
+   <label for="lexcel-mode">Cakupan Laporan</label>
+   <select id="lexcel-mode">
+    <option value="month">Per Bulan Tertentu (Rekap Bulanan)</option>
+    <option value="all">Semua Riwayat Cicilan (Keseluruhan)</option>
+   </select>
+  </div>
+  <div class="f" id="lexcel-mwrap">
+   <label for="lexcel-ym">Pilih Bulan &amp; Tahun Rekap</label>
+   <input id="lexcel-ym" type="month">
+  </div>
+  <div class="f">
+   <label style="display:flex;align-items:center;gap:8px;font-weight:500;cursor:pointer">
+    <input type="checkbox" id="lexcel-inc-zero" style="width:17px;height:17px;min-height:auto" checked>
+    <span>Sertakan juga anggota pinjaman berjalan yang belum bayar di bulan ini</span>
+   </label>
+  </div>
+  <div class="acts">
+   <button class="btn ok" type="submit">📥 Unduh File Excel (.xlsx)</button>
+   <button class="btn alt" type="button" id="lexcelc">Batal</button>
+  </div>
+  <div class="msg" id="lexcelm" role="status"></div>
+ </form>
+</dialog>
 <dialog id="epay-dlg" aria-labelledby="epayt">
  <form id="epayf" novalidate>
   <h2 id="epayt">Edit Riwayat Cicilan</h2>
@@ -1411,6 +1442,7 @@ function load(force){
  $('stools').style.display=c?'':'none';
  $('csvb').hidden=$('bulkb').hidden=S.view!=='members';
  $('lbulkb').hidden=S.view!=='loans';
+ $('lexcelb').hidden=S.view!=='loans'; 
  if(S.view!=='members')$('bulkbox').hidden=true;
  if(S.view!=='loans')$('lbulkbox').hidden=true;
  ({members:loadM,loans:loadL,dansos:loadDS,funds:loadF,dash:loadD,news:loadN,reports:loadR,profile:loadP})[S.view](force);
@@ -2281,6 +2313,211 @@ $('pwf').addEventListener('submit',function(e){
   else m.textContent=j.error||'Gagal.';
  }).catch(function(){b.disabled=false;m.textContent='Koneksi gagal.'});
 });
+/* ---- Ekspor Rekap Cicilan Bulanan ke Excel (.xlsx) ---- */
+function loadXLSXLib(cb){
+ if(window.XLSX){cb();return}
+ var s=document.createElement('script');
+ s.src='https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js';
+ s.onload=function(){cb()};
+ s.onerror=function(){toast('Gagal memuat modul Excel. Periksa koneksi internet.')};
+ document.head.appendChild(s);
+}
+if($('lexcelb')){
+ $('lexcelb').onclick=function(){
+  if(!S.loans||!S.loans.length){toast('Data pinjaman belum tersedia.');return}
+  $('lexcel-mode').value='month';
+  $('lexcel-mwrap').hidden=false;
+  $('lexcel-ym').value=today().slice(0,7);
+  $('lexcelm').textContent='';
+  $('lexcel-dlg').showModal();
+ };
+ $('lexcel-mode').onchange=function(){
+  $('lexcel-mwrap').hidden=this.value!=='month';
+ };
+ $('lexcelc').onclick=function(){$('lexcel-dlg').close()};
+ $('lexcelf').addEventListener('submit',function(e){
+  e.preventDefault();
+  var mode=$('lexcel-mode').value;
+  var ym=$('lexcel-ym').value||today().slice(0,7);
+  var incZero=$('lexcel-inc-zero').checked;
+  var m=$('lexcelm');
+  if(mode==='month'&&!ym){m.textContent='Pilih bulan dan tahun rekap.';return}
+
+  var btn=e.target.querySelector('button[type=submit]');
+  btn.disabled=true;
+  m.style.color='var(--mute)';
+  m.textContent='Menyiapkan file Excel (.xlsx)…';
+
+  loadXLSXLib(function(){
+   try{
+    var monthNames=['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
+    var periodTitle='Semua Periode';
+    var cutoffDate='9999-12-31';
+    if(mode==='month'){
+     var pts=ym.split('-');
+     var yr=pts[0],mo=parseInt(pts[1],10);
+     periodTitle=(monthNames[mo-1]||pts[1])+' '+yr;
+     cutoffDate=ym+'-31';
+    }
+
+    var summaryRows=[];
+    var detailRows=[];
+    var totPinjaman=0,totMasukBulanIni=0,totTerbayarSd=0,totSisaHutang=0;
+
+    (S.loans||[]).forEach(function(l){
+     if(l.status==='rejected'||l.status==='pending'||l.status==='queued')return;
+     var p=Number(l.amount_approved||l.amount_requested)||0;
+     var tot=Number(l.total_payable)||0;
+     if(!tot){
+      var n=Number(l.tenor_months)||0,r=l.interest_rate_pct!=null?Number(l.interest_rate_pct):0;
+      tot=p+Math.round(p*(r/100)*n);
+     }
+
+     var allPays=(S.payments||[]).filter(function(x){return x.loan_code===l.loan_code});
+     var paysInPeriod=allPays.filter(function(x){
+      var dStr=String(x.paid_at||'').slice(0,10);
+      return mode==='all'?true:dStr.indexOf(ym)===0;
+     });
+     var paysUpToCutoff=allPays.filter(function(x){
+      var dStr=String(x.paid_at||'').slice(0,10);
+      return mode==='all'?true:(dStr&&dStr<=cutoffDate);
+     });
+
+     var sumPeriod=paysInPeriod.reduce(function(a,x){return a+(Number(x.amount_paid)||0)},0);
+     var sumUpTo=paysUpToCutoff.reduce(function(a,x){return a+(Number(x.amount_paid)||0)},0);
+
+     if(!allPays.length&&S.inst&&S.inst.length){
+      var I=S.inst.filter(function(i){return i.loan_code===l.loan_code});
+      var instPaid=I.reduce(function(a,i){return a+(Number(i.paid_amount)||0)},0);
+      if(mode==='all'){sumPeriod=instPaid;sumUpTo=instPaid}
+     }
+
+     var sisaSetelahRekap=Math.max(0,tot-sumUpTo);
+     if(mode==='month'&&!incZero&&sumPeriod<=0)return;
+     if(mode==='month'&&sumPeriod<=0&&sisaSetelahRekap<=0)return;
+
+     var notes=paysInPeriod.map(function(x){
+      return dt(x.paid_at)+(x.note?' ('+x.note+')':'');
+     }).join('; ');
+
+     totPinjaman+=tot;
+     totMasukBulanIni+=sumPeriod;
+     totTerbayarSd+=sumUpTo;
+     totSisaHutang+=sisaSetelahRekap;
+
+     summaryRows.push({
+      'No':summaryRows.length+1,
+      'Kode Anggota':l.member_code||'-',
+      'Nama Anggota':l.name||'-',
+      'Kode Pinjaman':l.loan_code||'-',
+      'Total Pinjaman (Rp)':tot,
+      'Cicilan Masuk Periode Ini (Rp)':sumPeriod,
+      'Jml Transaksi':paysInPeriod.length,
+      'Total Terbayar s.d. Rekap (Rp)':sumUpTo,
+      'Sisa Hutang Setelah Rekap (Rp)':sisaSetelahRekap,
+      'Status Setelah Rekap':sisaSetelahRekap<=0?'LUNAS':'BERJALAN',
+      'Keterangan / Tgl Bayar':notes||'-'
+     });
+
+     paysInPeriod.forEach(function(px){
+      detailRows.push({
+       'No':detailRows.length+1,
+       'Tanggal Bayar':String(px.paid_at||'').slice(0,10),
+       'Kode Pinjaman':l.loan_code||'-',
+       'Kode Anggota':l.member_code||'-',
+       'Nama Anggota':l.name||'-',
+       'Nominal Dibayar (Rp)':Number(px.amount_paid)||0,
+       'Metode / Catatan':px.note||'-',
+       'Dicatat Oleh':px.verified_by||'-'
+      });
+     });
+    });
+
+    if(!summaryRows.length){
+     btn.disabled=false;
+     m.style.color='var(--bad)';
+     m.textContent='Tidak ada data pinjaman / cicilan yang sesuai pada periode '+periodTitle+'.';
+     return;
+    }
+
+    var wb=XLSX.utils.book_new();
+    var aoaSummary=[
+     ['REKAP CICILAN MASUK & SISA HUTANG ANGGOTA'],
+     ['KOPERASI KONSUMEN MANDIRI LAPAS KELAS IIA CIKARANG'],
+     ['Periode Rekap: '+periodTitle+'   |   Dicetak: '+dt(today())],
+     [],
+     ['No','Kode Anggota','Nama Anggota','Kode Pinjaman','Total Pinjaman (Rp)','Cicilan Masuk Periode Ini (Rp)','Jml Transaksi','Total Terbayar s.d. Rekap (Rp)','Sisa Hutang Setelah Rekap (Rp)','Status Setelah Rekap','Keterangan / Tgl Bayar']
+    ];
+    summaryRows.forEach(function(r){
+     aoaSummary.push([
+      r['No'],r['Kode Anggota'],r['Nama Anggota'],r['Kode Pinjaman'],
+      r['Total Pinjaman (Rp)'],r['Cicilan Masuk Periode Ini (Rp)'],r['Jml Transaksi'],
+      r['Total Terbayar s.d. Rekap (Rp)'],r['Sisa Hutang Setelah Rekap (Rp)'],
+      r['Status Setelah Rekap'],r['Keterangan / Tgl Bayar']
+     ]);
+    });
+    aoaSummary.push([
+     '','TOTAL KESELURUHAN','','',
+     totPinjaman,totMasukBulanIni,detailRows.length,
+     totTerbayarSd,totSisaHutang,'',''
+    ]);
+
+    var ws1=XLSX.utils.aoa_to_sheet(aoaSummary);
+    ws1['!merges']=[
+     {s:{r:0,c:0},e:{r:0,c:10}},
+     {s:{r:1,c:0},e:{r:1,c:10}},
+     {s:{r:2,c:0},e:{r:2,c:10}}
+    ];
+    ws1['!cols']=[
+     {wch:5},{wch:14},{wch:26},{wch:15},{wch:20},{wch:24},{wch:13},{wch:24},{wch:25},{wch:18},{wch:32}
+    ];
+    var lastRow1=aoaSummary.length;
+    for(var rIdx=5;rIdx<lastRow1;rIdx++){
+     [4,5,7,8].forEach(function(cIdx){
+      var cellRef=XLSX.utils.encode_cell({r:rIdx,c:cIdx});
+      if(ws1[cellRef])ws1[cellRef].z='#,##0';
+     });
+    }
+    XLSX.utils.book_append_sheet(wb,ws1,'Rekap Cicilan & Sisa');
+
+    var aoaDetail=[
+     ['RINCIAN TRANSAKSI PEMBAYARAN CICILAN'],
+     ['Periode: '+periodTitle],
+     [],
+     ['No','Tanggal Bayar','Kode Pinjaman','Kode Anggota','Nama Anggota','Nominal Dibayar (Rp)','Metode / Catatan','Dicatat Oleh']
+    ];
+    detailRows.forEach(function(d){
+     aoaDetail.push([
+      d['No'],d['Tanggal Bayar'],d['Kode Pinjaman'],d['Kode Anggota'],
+      d['Nama Anggota'],d['Nominal Dibayar (Rp)'],d['Metode / Catatan'],d['Dicatat Oleh']
+     ]);
+    });
+    aoaDetail.push(['','TOTAL TRANSAKSI MASUK','','','',totMasukBulanIni,'','']);
+    var ws2=XLSX.utils.aoa_to_sheet(aoaDetail);
+    ws2['!merges']=[
+     {s:{r:0,c:0},e:{r:0,c:7}},
+     {s:{r:1,c:0},e:{r:1,c:7}}
+    ];
+    ws2['!cols']=[{wch:5},{wch:15},{wch:15},{wch:14},{wch:26},{wch:20},{wch:28},{wch:18}];
+    for(var dIdx=4;dIdx<aoaDetail.length;dIdx++){
+     var dCell=XLSX.utils.encode_cell({r:dIdx,c:5});
+     if(ws2[dCell])ws2[dCell].z='#,##0';
+    }
+    XLSX.utils.book_append_sheet(wb,ws2,'Rincian Transaksi');
+
+    var fname='Rekap-Cicilan-KKM-'+(mode==='month'?ym:'Semua-Periode')+'.xlsx';
+    XLSX.writeFile(wb,fname);
+    btn.disabled=false;
+    $('lexcel-dlg').close();
+    toast('File Excel '+fname+' berhasil diunduh!');
+   }catch(err){
+    btn.disabled=false;
+    m.style.color='var(--bad)';
+    m.textContent='Gagal membuat file Excel: '+(err.message||err);
+   }
+  });
+ });
+}
 if(S.token){restoreSnap();show(false);load(false)}else show(true);
 </script>
 </body>
