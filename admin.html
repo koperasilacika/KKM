@@ -517,7 +517,7 @@ tr.is-sel td{background:rgba(37,87,167,.06)}
 var API=window.KKM_API||'';
 var $=function(i){return document.getElementById(i)};
 function ss(k,v){try{if(v===undefined)return sessionStorage.getItem(k)||'';if(v===null)sessionStorage.removeItem(k);else sessionStorage.setItem(k,v)}catch(e){return ''}}
-var S={token:ss('kkm_t'),rows:[],tab:'pending',view:'dash',loans:[],inst:[],payments:[],dansos:[],funds:[],fundLogs:[],news:[],reps:[],dashNotifs:[],notifFilter:'unread',notifSort:'newest',open:{},bulkRows:[],bulkDone:[],loanBulkRows:[],loanBulkDone:[],loaded:{},sel:{}};
+var S={token:ss('kkm_t'),rows:[],tab:'pending',view:'dash',loans:[],inst:[],payments:[],topups:[],dansos:[],funds:[],fundLogs:[],news:[],reps:[],dashNotifs:[],notifFilter:'unread',notifSort:'newest',open:{},bulkRows:[],bulkDone:[],loanBulkRows:[],loanBulkDone:[],loaded:{},sel:{}};
 function saveSnap(){
  try{
   sessionStorage.setItem('kkm_adm_snap',JSON.stringify({
@@ -703,7 +703,8 @@ function setBadge(id,n){
 }
 function refreshAllBadges(){
  var mPend=(S.rows||[]).filter(function(r){return r.status==='pending'}).length;
- var lPend=(S.loans||[]).filter(function(l){return l.status==='pending'||l.status==='queued'}).length;
+ var tuPend=(S.topups||[]).filter(function(t){return t.status==='pending'}).length;
+ var lPend=(S.loans||[]).filter(function(l){return l.status==='pending'||l.status==='queued'}).length+tuPend;
  var dActive=(S.dansos||[]).filter(function(d){
   var st=String(d.status||'pending').trim();
   var rec=String(d.member_receipt_status||'').trim();
@@ -1571,6 +1572,7 @@ function loadL(force){
   S.loans=j.loans||[];
   S.inst=j.installments||[];
   S.payments=j.payments||[];
+  S.topups=j.topups||[];
   S.loaded.loans=true;
   saveSnap();refreshAllBadges();
   if(S.view==='loans')renderL();
@@ -1595,6 +1597,23 @@ function getLoanBalance(l){
 
 function renderL(){
  var qMap=getLoanQueueMap();
+ var pendTopups=(S.topups||[]).filter(function(t){return t.status==='pending'});
+ var topupAlertHtml=pendTopups.length
+  ?'<div class="card" style="border-left:4px solid var(--acc);margin-bottom:14px">'+
+    '<strong>⚡ Pengajuan Top-Up Pinjaman Berjalan Menunggu ACC ('+pendTopups.length+')</strong>'+
+    pendTopups.map(function(t){
+     return '<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;padding:10px 12px;background:var(--surf);border:1px solid var(--line);border-radius:10px;margin-top:8px">'+
+      '<div><b>'+esc(t.name)+'</b> ('+esc(t.member_code)+') · Pinjaman Induk: <b>'+esc(t.loan_code)+'</b>'+
+       '<span class="sub-txt">Tambahan Top-Up: <b style="color:var(--navy2)">+'+rp(t.amount_requested)+'</b> (Plafon saat ini: '+rp(t.prev_amount)+') · Tujuan: '+esc(t.purpose)+' · '+dt(t.submitted_at)+'</span>'+
+      '</div>'+
+      '<div class="acts">'+
+       '<button type="button" class="btn sm ok" data-tudec="approve" data-tid="'+esc(t.topup_id)+'">✓ Setujui Top-Up</button>'+
+       '<button type="button" class="btn sm bad" data-tudec="reject" data-tid="'+esc(t.topup_id)+'">✕ Tolak</button>'+
+      '</div>'+
+     '</div>';
+    }).join('')+
+   '</div>'
+  :'';
  var n=function(k){return k==='all'?S.loans.length:S.loans.filter(function(l){return l.status===k}).length};
  $('tabs').innerHTML=LT.map(function(t){return '<button class="tab" type="button" data-t="'+t[0]+'" aria-pressed="'+(S.tab===t[0])+'">'+t[1]+'<span>'+n(t[0])+'</span></button>'}).join('');
  var q=$('q').value.toLowerCase().trim();
@@ -1636,7 +1655,7 @@ function renderL(){
    '<td><b>'+(idx+1)+'</b></td>'+
    '<td><b>'+c+'</b><span class="sub-txt">'+dt(l.submitted_at)+'</span></td>'+
    '<td><b>'+esc(l.name)+'</b><span class="sub-txt">Kode: '+esc(l.member_code)+'</span></td>'+
-   '<td><b>'+rp(l.amount_requested)+'</b><span class="sub-txt">'+(Number(l.tenor_months)>0?'Tenor: '+l.tenor_months+' bln · 0%':'Skema: Fleksibel · 0%')+'</span></td>'+
+   '<td><b>'+rp(l.amount_approved||l.amount_requested)+'</b><span class="sub-txt">'+(Number(l.tenor_months)>0?'Tenor: '+l.tenor_months+' bln · 0%':'Skema: Fleksibel · 0%')+'</span></td>'+
    '<td><b style="color:'+(bal.left>0?'var(--bad)':'var(--ok)')+'">'+rp(bal.left)+'</b><span class="sub-txt">Terbayar: '+rp(bal.paid)+' / '+rp(bal.total)+'</span></td>'+
    '<td><span>'+esc(l.purpose)+'</span></td>'+
    '<td><span class="badge '+esc(badgeCls)+'">'+esc(badgeLbl)+'</span>'+qTag+(l.approved_by?'<span class="sub-txt">Oleh: '+esc(l.approved_by)+'</span>':'')+'</td>'+
@@ -1645,7 +1664,7 @@ function renderL(){
 
   var detailRow='';
   if(o&&(l.status==='approved'||l.status==='paid_off')){
-   var formHtml=l.status==='approved'
+    var formHtml=l.status==='approved'
     ?'<div class="pay-form-grid">'+
       '<div><label style="font-size:12px">Nominal Cicilan Masuk (Rp) *</label><input type="text" inputmode="numeric" id="pamt-'+c+'" placeholder="Contoh: 500.000" oninput="var v=this.value.replace(/\\D/g,\'\');this.value=v?parseInt(v,10).toLocaleString(\'id-ID\'):\'\'"></div>'+
       '<div><label style="font-size:12px">Tanggal Bayar *</label><input type="date" id="pdt-'+c+'" value="'+today()+'"></div>'+
@@ -1664,20 +1683,39 @@ function renderL(){
      }).join('')+'</tbody></table></div>'
     :'<p style="font-size:13px;color:var(--mute);margin:4px 0">Belum ada pembayaran cicilan masuk untuk pinjaman ini.</p>';
 
+   var loanTopups=(S.topups||[]).filter(function(t){return t.loan_code===l.loan_code});
+   var topupBoxHtml=
+    '<div style="margin-top:14px;padding-top:12px;border-top:1px dashed var(--line)">'+
+     '<strong style="font-size:13.5px">➕ Top-Up / Tambah Plafon Pinjaman Berjalan &amp; Riwayat Top-Up</strong>'+
+     '<div class="pay-form-grid" style="margin-top:8px">'+
+      '<div><label style="font-size:12px">Nominal Tambahan Top-Up (Rp) *</label><input type="text" inputmode="numeric" id="tuamt-'+c+'" placeholder="Contoh: 5.000.000" oninput="var v=this.value.replace(/\\D/g,\'\');this.value=v?parseInt(v,10).toLocaleString(\'id-ID\'):\'\'"></div>'+
+      '<div><label style="font-size:12px">Alasan / Tujuan Top-Up *</label><input type="text" id="tupur-'+c+'" placeholder="Contoh: Top-Up kebutuhan keluarga"></div>'+
+      '<div><button type="button" class="btn alt" style="width:100%" data-l="topup_add" data-r="'+c+'">➕ Proses Top-Up Sekarang</button></div>'+
+     '</div>'+
+     (loanTopups.length
+      ?'<div class="scroll"><table class="mini-tbl"><thead><tr><th>Kode Top-Up</th><th>Tanggal</th><th>Tambahan</th><th>Perubahan Plafon</th><th>Tujuan</th><th>Status</th><th>Oleh</th></tr></thead><tbody>'+
+       loanTopups.map(function(t){
+        var stL=t.status==='approved'?'Disetujui':t.status==='rejected'?'Ditolak':'Menunggu';
+        var stC=t.status==='approved'?'active':t.status;
+        return '<tr><td><b>'+esc(t.topup_id)+'</b></td><td>'+dt(t.submitted_at)+'</td><td><b style="color:var(--navy2)">+'+rp(t.amount_requested)+'</b></td><td>'+(t.status==='approved'?rp(t.prev_amount)+' → <b>'+rp(t.new_amount)+'</b>':'-')+'</td><td>'+esc(t.purpose)+'</td><td><span class="badge '+stC+'">'+stL+'</span></td><td>'+esc(t.approved_by||'-')+'</td></tr>';
+       }).join('')+'</tbody></table></div>'
+      :'<small style="color:var(--mute)">Belum ada riwayat top-up pada pinjaman ini.</small>')+
+    '</div>';
+
    detailRow='<tr class="sub-row"><td colspan="9">'+
     '<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px">'+
      '<strong>Input Cicilan Fleksibel & Riwayat Pembayaran — '+esc(l.name)+' ('+c+')</strong>'+
      '<span class="badge">Sisa Kewajiban: '+rp(bal.left)+'</span>'+
     '</div>'+
-    formHtml+histHtml+
+    formHtml+histHtml+topupBoxHtml+
    '</td></tr>';
   }
   return mainRow+detailRow;
  }).join('');
 
- $('list').innerHTML='<div class="tbl-card"><div class="scroll"><table><thead><tr>'+
+ $('list').innerHTML=topupAlertHtml+'<div class="tbl-card"><div class="scroll"><table><thead><tr>'+
   '<th class="chk-cell"><input type="checkbox" class="row-chk" id="chk-all" aria-label="Pilih semua"></th>'+
-  '<th style="width:40px">No</th><th>Kode & Tgl</th><th>Anggota</th><th>Pinjaman</th><th>Sisa Kewajiban</th><th>Tujuan</th><th>Status & Antrian</th><th>Aksi</th>'+
+  '<th style="width:40px">No</th><th>Kode & Tgl</th><th>Anggota</th><th>Nominal Pinjaman</th><th>Sisa Hutang</th><th>Tujuan</th><th>Status & Antrian</th><th>Aksi</th>'+
  '</tr></thead><tbody>'+body+'</tbody></table></div></div>';
  updateBatchBar();
 }
@@ -1808,7 +1846,7 @@ function loadD(force){
     call({action:'dansos_list',token:S.token})
    ]).then(function(res){
     if(res[0]&&res[0].ok){S.rows=res[0].rows||[];S.loaded.members=true}
-    if(res[1]&&res[1].ok){S.loans=res[1].loans||[];S.inst=res[1].installments||[];S.payments=res[1].payments||[];S.loaded.loans=true}
+    if(res[1]&&res[1].ok){S.loans=res[1].loans||[];S.inst=res[1].installments||[];S.payments=res[1].payments||[];S.topups=res[1].topups||[];S.loaded.loans=true}
     if(res[2]&&res[2].ok){S.dansos=res[2].rows||[];S.loaded.dansos=true}
     saveSnap();refreshAllBadges();
     if(S.view==='dash')renderDashView(j);
@@ -2250,11 +2288,39 @@ document.addEventListener('click',function(e){
   }).catch(function(){e.target.disabled=false;toast('Koneksi gagal.')});
   return;
  }
-
+var tudec=e.target.closest('[data-tudec]');
+ if(tudec){
+  var isOk=tudec.dataset.tudec==='approve',tid=tudec.dataset.tid;
+  if(!confirm((isOk?'Setujui (ACC)':'Tolak')+' pengajuan Top-Up '+tid+'?'))return;
+  tudec.disabled=true;
+  call({action:'topup_decide',token:S.token,topup_id:tid,approve:isOk}).then(function(j){
+   if(j.expired){logout(j.error);return}
+   if(!j.ok){toast(j.error||'Gagal memproses top-up.');tudec.disabled=false;return}
+   toast(isOk?'Top-Up disetujui! Plafon baru: '+rp(j.new_amount)+(j.email_sent?' · Email terkirim!':''):'Pengajuan Top-Up ditolak.');
+   loadL(true);
+  }).catch(function(){toast('Koneksi gagal.');tudec.disabled=false});
+  return;
+ }
  var b=e.target.closest('[data-l]');
  if(b){
   var a=b.dataset.l,r=b.dataset.r;
   if(a==='open'){S.open[r]=!S.open[r];renderL();return}
+  if(a==='topup_add'){
+   var tuAmtEl=$('tuamt-'+r),tuPurEl=$('tupur-'+r);
+   var rawTu=(tuAmtEl?tuAmtEl.value:'').replace(/\D/g,'');
+   var purTu=tuPurEl?tuPurEl.value.trim():'';
+   if(!rawTu||parseInt(rawTu,10)<100000){toast('Nominal tambahan top-up minimal Rp 100.000.');return}
+   if(!purTu){toast('Isi alasan/tujuan top-up terlebih dahulu.');return}
+   if(!confirm('Tambahkan Top-Up sebesar Rp '+parseInt(rawTu,10).toLocaleString('id-ID')+' ke pinjaman berjalan '+r+'?\n\nPlafon pinjaman & sisa hutang anggota akan otomatis bertambah.'))return;
+   b.disabled=true;
+   call({action:'topup_direct',token:S.token,loan_code:r,amount:rawTu,purpose:purTu}).then(function(j){
+    if(j.expired){logout(j.error);return}
+    if(!j.ok){toast(j.error||'Gagal memproses top-up.');b.disabled=false;return}
+    toast('Top-Up '+j.topup_id+' berhasil! Plafon baru: '+rp(j.new_amount)+(j.email_sent?' · Email terkirim!':''));
+    loadL(true);
+   }).catch(function(){toast('Koneksi gagal.');b.disabled=false});
+   return;
+  }
   if(a==='flexpay'){
    var amtEl=$('pamt-'+r),dtEl=$('pdt-'+r),ntEl=$('pnt-'+r);
    var rawAmt=(amtEl?amtEl.value:'').replace(/\D/g,'');
