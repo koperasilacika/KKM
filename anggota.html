@@ -852,22 +852,20 @@ document.addEventListener('submit',function(e){
   }).catch(function(){btn.disabled=false;m.style.color='var(--bad)';m.textContent='Koneksi gagal.'});
  }
 
- if(e.target.id==='ds-form'){
+if(e.target.id==='ds-form'){
   e.preventDefault();
   var m=$('dsm'),btn=e.target.querySelector('button[type=submit]');
   m.style.color='var(--bad)';
   var jenis=$('ds-jenis').value,rek=$('ds-rek').value.trim(),fInp=$('ds-file');
-  var namaAnggota=(S.name||S.home.name||'').trim();
-  if(!namaAnggota){m.textContent='Data nama anggota belum termuat. Klik Muat Ulang terlebih dahulu.';return}
   if(!rek){m.textContent='Nomor rekening pencairan wajib diisi.';return}
   if(!fInp.files||!fInp.files[0]){m.textContent='Bukti pendukung wajib diunggah.';return}
   var file=fInp.files[0];
   if(file.size>5*1024*1024){m.textContent='Ukuran file maksimal 5 MB.';return}
   var payload={
-   action:'dansos_apply',
+   action:'mdansos_apply',
    token:S.token,
    member_code:S.code||'',
-   nama_anggota:namaAnggota,
+   nama_anggota:(S.name||S.home.name||'').trim(),
    jenis_dana_sosial:jenis,
    nomor_rekening:rek
   };
