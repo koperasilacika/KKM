@@ -1849,14 +1849,7 @@ function renderDashView(j){
 function loadD(force){
  if(S.dashLast)renderDashView(S.dashLast);
  else $('list').innerHTML='<p class="empty">Memuat ringkasan…</p>';
-
- call({action:'dash',token:S.token}).then(function(j){
-  if(j.expired){logout(j.error);return}
-  if(!j.ok){if(!S.dashLast)$('list').innerHTML='<p class="empty">'+esc(j.error)+'</p>';return}
-  S.dashLast=j;
-  if(S.view==='dash')renderDashView(j);
-  if(force)syncAllBackground(false);
- }).catch(function(){if(!S.dashLast)$('list').innerHTML='<p class="empty">Koneksi gagal.</p>'});
+ syncAllBackground(!!force);
 }
 
 /* ---- Berita ---- */
@@ -2668,6 +2661,7 @@ function setLiveState(busy,label){
  }
 }
 
+var _syncBusy=false;
 function isUserEditing(){
  if(document.querySelector('dialog[open]'))return true;
  var el=document.activeElement;
@@ -2675,10 +2669,10 @@ function isUserEditing(){
  if($('bulkbox')&&!$('bulkbox').hidden)return true;
  if($('lbulkbox')&&!$('lbulkbox').hidden)return true;
  if(Object.keys(S.open||{}).some(function(k){return S.open[k]}))return true;
+ if(Object.keys(S.sel||{}).length>0)return true;
  return false;
 }
 
-var _syncBusy=false;
 function syncAllBackground(manual){
  if(!S.token||_syncBusy)return;
  if(!manual&&document.hidden)return;
@@ -2691,32 +2685,42 @@ function syncAllBackground(manual){
  var prevDS=(S.dansos||[]).filter(function(d){return String(d.status||'pending').trim()==='pending'}).length;
  var hadBaseline=!!(S.loaded.members&&S.loaded.loans&&S.loaded.dansos);
 
- Promise.all([
-  call({action:'list',token:S.token}),
-  call({action:'loans',token:S.token}),
-  call({action:'dansos_list',token:S.token})
- ]).then(function(res){
+ // Cukup 1x panggilan dash_bundle (menggantikan 4 endpoint sekaligus + dukungan force bypass cache)
+ call({action:'dash_bundle',token:S.token,force:!!manual}).then(function(j){
   _syncBusy=false;
-  if((res[0]&&res[0].expired)||(res[1]&&res[1].expired)||(res[2]&&res[2].expired)){
+  if(!j)return;
+  if(j.expired){
    logout('Sesi berakhir, silakan masuk kembali.');
    return;
   }
+  if(!j.ok){
+   setLiveState(false,'Live Sync');
+   if(manual)toast(j.error||'Gagal menyegarkan data.');
+   return;
+  }
+
   var changed=false;
-  if(res[0]&&res[0].ok){
-   var nRows=res[0].rows||[];
-   if(JSON.stringify(nRows)!==JSON.stringify(S.rows))changed=true;
-   S.rows=nRows;S.loaded.members=true;
+  var nRows=j.rows||[];
+  var nLoans=j.loans||[];
+  var nTopups=j.topups||[];
+  var nPays=j.payments||[];
+  var nDS=j.dansos||[];
+
+  if(
+   JSON.stringify(nRows)!==JSON.stringify(S.rows)||
+   JSON.stringify(nLoans)!==JSON.stringify(S.loans)||
+   JSON.stringify(nTopups)!==JSON.stringify(S.topups)||
+   JSON.stringify(nPays)!==JSON.stringify(S.payments)||
+   JSON.stringify(nDS)!==JSON.stringify(S.dansos)||
+   (j.dash&&JSON.stringify(j.dash)!==JSON.stringify(S.dashLast))
+  ){
+   changed=true;
   }
-  if(res[1]&&res[1].ok){
-   var nLoans=res[1].loans||[],nTopups=res[1].topups||[],nPays=res[1].payments||[];
-   if(JSON.stringify(nLoans)!==JSON.stringify(S.loans)||JSON.stringify(nTopups)!==JSON.stringify(S.topups)||JSON.stringify(nPays)!==JSON.stringify(S.payments))changed=true;
-   S.loans=nLoans;S.inst=res[1].installments||[];S.payments=nPays;S.topups=nTopups;S.loaded.loans=true;
-  }
-  if(res[2]&&res[2].ok){
-   var nDS=res[2].rows||[];
-   if(JSON.stringify(nDS)!==JSON.stringify(S.dansos))changed=true;
-   S.dansos=nDS;S.loaded.dansos=true;
-  }
+
+  S.rows=nRows;S.loaded.members=true;
+  S.loans=nLoans;S.inst=j.installments||[];S.payments=nPays;S.topups=nTopups;S.loaded.loans=true;
+  S.dansos=nDS;S.loaded.dansos=true;
+  if(j.dash)S.dashLast=j.dash;
 
   saveSnap();
   refreshAllBadges();
@@ -2743,9 +2747,8 @@ function syncAllBackground(manual){
   }
 
   if((changed||manual)&&!isUserEditing()){
-   if(S.view==='dash'){
-    if(S.dashLast)renderDashView(S.dashLast);
-    else loadD(true);
+   if(S.view==='dash'&&S.dashLast){
+    renderDashView(S.dashLast);
    }else if(['members','loans','dansos'].indexOf(S.view)>-1){
     render();
    }
@@ -2762,7 +2765,7 @@ function syncAllBackground(manual){
 function startLiveSync(){
  if(window._kkmPoll)clearInterval(window._kkmPoll);
  syncAllBackground(false);
- window._kkmPoll=setInterval(function(){syncAllBackground(false)},20000);
+ window._kkmPoll=setInterval(function(){syncAllBackground(false)},10000);
 }
 
 document.addEventListener('visibilitychange',function(){
