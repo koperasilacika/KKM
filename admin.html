@@ -2043,7 +2043,14 @@ function newsForm(n){
 }
 
 /* ---- Laporan Usaha ---- */
-var UNIT={barang_kemasan:'Barang & makanan kemasan',makanan_jadi:'Makanan jadi harian',konsolidasi:'Konsolidasi'};
+var UNIT={
+ keuangan:'Keuangan',
+ simpan_pinjam:'Simpan Pinjam',
+ unit_usaha:'Unit Usaha',
+ konsolidasi:'Konsolidasi',
+ barang_kemasan:'Barang & makanan kemasan',
+ makanan_jadi:'Makanan jadi harian'
+};
 function loadR(force){
  if(!force&&S.loaded.reports){renderR();return}
  if(S.reps.length)renderR();
@@ -2051,16 +2058,15 @@ function loadR(force){
  call({action:'reports',token:S.token}).then(function(j){if(j.expired){logout(j.error);return}if(!j.ok){if(!S.reps.length)$('list').innerHTML='<p class="empty">'+esc(j.error)+'</p>';return}S.reps=j.reports||[];S.loaded.reports=true;saveSnap();if(S.view==='reports')renderR()}).catch(function(){if(!S.reps.length)$('list').innerHTML='<p class="empty">Koneksi gagal.</p>'});
 }
 function renderR(){
- var q=$('q').value.toLowerCase().trim(),rows=S.reps.filter(function(r){return !q||(r.title+' '+r.period_label+' '+r.report_code).toLowerCase().indexOf(q)>-1});
- rows=applySort(rows,'published_at','title','packaged_goods_sales');
+ var q=$('q').value.toLowerCase().trim(),rows=S.reps.filter(function(r){return !q||(r.title+' '+r.period_label+' '+r.report_code+' '+(UNIT[r.business_unit]||r.business_unit||'')).toLowerCase().indexOf(q)>-1});
+ rows=applySort(rows,'published_at','title','report_code');
  var selBar=rows.length?'<label class="sel-bar" style="cursor:pointer"><input type="checkbox" class="row-chk" id="chk-all"><span>Pilih Semua Laporan ('+rows.length+')</span></label>':'';
- $('list').innerHTML='<div style="margin-bottom:14px"><button class="btn ok" type="button" data-rp="new">+ Unggah laporan usaha</button></div><div id="rfm"></div>'+selBar+
+ $('list').innerHTML='<div style="margin-bottom:14px"><button class="btn ok" type="button" data-rp="new">+ Unggah laporan</button></div><div id="rfm"></div>'+selBar+
   (rows.length?rows.map(function(r){
    var isSel=!!S.sel[r.report_code];
-   var tot=Number(r.packaged_goods_sales)+Number(r.ready_meals_sales);
    return '<article class="item'+(isSel?' is-sel':'')+'"><div class="top"><div style="display:flex;gap:10px;align-items:flex-start"><input type="checkbox" class="row-chk" style="margin-top:4px" data-chk="'+esc(r.report_code)+'" aria-label="Pilih '+esc(r.title)+'"'+(isSel?' checked':'')+'><div><h3>'+esc(r.title)+'</h3><small style="color:var(--mute)">'+esc(r.report_code)+' · '+esc(r.period_label)+' · '+esc(UNIT[r.business_unit]||r.business_unit)+' · '+dt(r.published_at)+'</small></div></div>'+
     '<div class="acts"><button class="btn sm alt" data-rp="dl" data-r="'+esc(r.report_code)+'">Unduh PDF</button><button class="btn sm bad" data-rp="del" data-r="'+esc(r.report_code)+'">Hapus</button></div></div>'+
-    '<div class="meta"><div>Barang &amp; kemasan<br><b>'+rp(r.packaged_goods_sales)+'</b></div><div>Makanan jadi<br><b>'+rp(r.ready_meals_sales)+'</b></div><div>Total omzet<br><b>'+rp(tot)+'</b></div><div>Berkas<br><b>'+esc(r.file_size_kb)+' KB</b></div></div>'+
+    '<div class="meta"><div>Jenis Laporan<br><b>'+esc(UNIT[r.business_unit]||r.business_unit)+'</b></div><div>Periode<br><b>'+esc(r.period_label)+'</b></div><div>Ukuran Berkas<br><b>'+esc(r.file_size_kb)+' KB</b></div></div>'+
     (r.summary?'<p style="margin:0;color:var(--mute);font-size:14px">'+esc(r.summary)+'</p>':'')+'</article>';
   }).join(''):'<p class="empty">Belum ada laporan.</p>');
  updateBatchBar();
@@ -2070,27 +2076,25 @@ function repForm(){
   '<form class="adm-form-card" id="rff" novalidate>'+
    '<div class="adm-form-head">'+
     '<div>'+
-     '<h3><span class="dot"></span>Unggah Laporan Keuangan &amp; Usaha (PDF)</h3>'+
+     '<h3><span class="dot"></span>Unggah Laporan Koperasi (PDF)</h3>'+
      '<p>Setiap laporan baru yang diterbitkan otomatis muncul di portal anggota &amp; mengirim notifikasi email.</p>'+
     '</div>'+
-    '<span class="pf-chip">Transparansi Usaha</span>'+
+    '<span class="pf-chip">Transparansi Koperasi</span>'+
    '</div>'+
 
-   '<div class="adm-form-grid cols-3">'+
-    '<div class="adm-fg"><label>Judul Laporan *</label><input type="text" name="title" placeholder="Contoh: Laporan Usaha Triwulan I 2026"></div>'+
+   '<div class="adm-form-grid cols-2">'+
+    '<div class="adm-fg"><label>Judul Laporan *</label><input type="text" name="title" placeholder="Contoh: Laporan Keuangan Triwulan I 2026"></div>'+
+    '<div class="adm-fg"><label>Jenis Laporan *</label><select name="business_unit"><option value="keuangan">Keuangan</option><option value="simpan_pinjam">Simpan Pinjam</option><option value="unit_usaha">Unit Usaha</option></select></div>'+
+   '</div>'+
+
+   '<div class="adm-form-grid cols-2">'+
     '<div class="adm-fg"><label>Periode Laporan *</label><input type="text" name="period_label" placeholder="Januari – Maret 2026"></div>'+
     '<div class="adm-fg"><label>Tanggal Terbit</label><input type="date" name="published_at" value="'+today()+'"></div>'+
    '</div>'+
 
-   '<div class="adm-form-grid cols-3">'+
-    '<div class="adm-fg"><label>Unit Usaha</label><select name="business_unit"><option value="konsolidasi">Konsolidasi (Semua Unit)</option><option value="barang_kemasan">Barang &amp; Makanan Kemasan</option><option value="makanan_jadi">Makanan Jadi Harian</option></select></div>'+
-    '<div class="adm-fg"><label>Omzet Barang &amp; Kemasan (Rp)</label><input type="text" name="pkg" inputmode="numeric" placeholder="0" oninput="var v=this.value.replace(/\\D/g,\'\');this.value=v?parseInt(v,10).toLocaleString(\'id-ID\'):\'\'"></div>'+
-    '<div class="adm-fg"><label>Omzet Makanan Jadi (Rp)</label><input type="text" name="meal" inputmode="numeric" placeholder="0" oninput="var v=this.value.replace(/\\D/g,\'\');this.value=v?parseInt(v,10).toLocaleString(\'id-ID\'):\'\'"></div>'+
-   '</div>'+
-
    '<div class="adm-fg">'+
     '<label>Ringkasan Eksekutif / Catatan Kinerja <span>Maks. 1000 karakter</span></label>'+
-    '<textarea name="summary" rows="3" maxlength="1000" placeholder="Sorotan pencapaian omzet, efisiensi biaya, atau catatan penting periode ini…"></textarea>'+
+    '<textarea name="summary" rows="3" maxlength="1000" placeholder="Sorotan pencapaian, efisiensi biaya, atau catatan penting periode ini…"></textarea>'+
    '</div>'+
 
    '<div class="adm-fg">'+
@@ -2118,12 +2122,10 @@ function repForm(){
  $('rff').onsubmit=function(e){
   e.preventDefault();var f=e.target,b=f.querySelector('button[type=submit]'),m=$('rpm');
   if(!f.file.files[0]){m.style.color='#ff8a7a';m.textContent='Pilih berkas PDF terlebih dahulu.';return}
-  var pkgClean=(f.pkg.value||'').replace(/\D/g,'')||'0';
-  var mealClean=(f.meal.value||'').replace(/\D/g,'')||'0';
   readFile(f.file.files[0],10240,function(err,file){
    if(err){m.style.color='#ff8a7a';m.textContent=err;return}
    b.disabled=true;m.style.color='#93c5fd';m.textContent='Mengunggah laporan & mengirim notifikasi email ke anggota…';
-   call({action:'report_save',token:S.token,title:f.title.value,period_label:f.period_label.value,business_unit:f.business_unit.value,packaged_goods_sales:pkgClean,ready_meals_sales:mealClean,published_at:f.published_at.value,summary:f.summary.value,file:file})
+   call({action:'report_save',token:S.token,title:f.title.value,period_label:f.period_label.value,business_unit:f.business_unit.value,packaged_goods_sales:'0',ready_meals_sales:'0',published_at:f.published_at.value,summary:f.summary.value,file:file})
     .then(function(j){
      b.disabled=false;
      if(j.expired){logout(j.error);return}
