@@ -320,7 +320,6 @@ tr.is-sel td{background:rgba(37,87,167,.06)}
      </select>
      <button class="btn ok" id="bulkb" type="button" hidden>+ Tambah / Upload CSV Anggota</button>
      <button class="btn ok" id="lbulkb" type="button" hidden>+ Import Pinjaman Berjalan (CSV)</button>
-     <button class="btn ok" id="lbulkb" type="button" hidden>+ Import Pinjaman Berjalan (CSV)</button>
      <button class="btn alt" id="lexcelb" type="button" hidden>📊 Rekap Cicilan Excel</button>
      <button class="btn alt" id="csvb" type="button" hidden>Unduh CSV</button>
      <button class="btn" id="rf" type="button">Muat ulang</button>
@@ -1822,7 +1821,10 @@ function newsForm(n){
      if(j.expired){logout(j.error);return}
      if(!j.ok){m.style.color='var(--bad)';m.textContent=j.error||'Gagal.';return}
      if(isBroadcast){
-      toast('Pengumuman dipublikasikan & terkirim ke '+(j.notified_count||j.sent_count||0)+' email anggota!');
+      var nPortal=j.notif_count||j.notified_count||0;
+      var nEmail=j.email_sent||0;
+      var qInfo=j.quota_left!=null?' (sisa kuota Gmail hari ini: '+j.quota_left+')':'';
+      toast('Terkirim ke '+nPortal+' portal anggota & '+nEmail+' email'+qInfo+'.');
      }else{
       toast('Berita disimpan.');
      }
@@ -1879,7 +1881,9 @@ function repForm(){
      b.disabled=false;
      if(j.expired){logout(j.error);return}
      if(!j.ok){m.textContent=j.error||'Gagal.';return}
-     toast('Laporan diterbitkan'+(j.notified_count?' & email dikirim ke '+j.notified_count+' anggota!':'.'));
+     var nPortalR=j.notif_count||j.notified_count||0;
+     var nEmailR=j.email_sent||0;
+     toast('Laporan diterbitkan! Notifikasi masuk ke '+nPortalR+' portal anggota & '+nEmailR+' email.');
      loadR(true);
     })
     .catch(function(){b.disabled=false;m.textContent='Koneksi gagal.'});
@@ -2274,11 +2278,14 @@ document.addEventListener('click',function(e){
    n.disabled=true;
    toast('Mengirim broadcast ke semua anggota…');
    call({action:'news_broadcast',token:S.token,id:item.id,title:item.title,category:item.category,published_at:item.published_at,excerpt:item.excerpt,content:item.content||item.excerpt,send_email:true})
-    .then(function(j){
+   .then(function(j){
      n.disabled=false;
      if(j.expired){logout(j.error);return}
      if(!j.ok){toast(j.error||'Gagal mengirim broadcast.');return}
-     toast('Berhasil dikirim ke '+(j.notified_count||j.sent_count||0)+' email anggota!');
+     var nPortal=j.notif_count||j.notified_count||0;
+     var nEmail=j.email_sent||0;
+     var qInfo=j.quota_left!=null?' (sisa kuota Gmail: '+j.quota_left+')':'';
+     toast('Terkirim ke '+nPortal+' portal anggota & '+nEmail+' email'+qInfo+'.');
     })
     .catch(function(){n.disabled=false;toast('Koneksi gagal.')});
   }
