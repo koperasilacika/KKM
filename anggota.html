@@ -616,17 +616,20 @@ function render(){
   }).join(''):'<tr><td colspan="6">Belum ada riwayat pembayaran cicilan.</td></tr>';
 
   var activeForTopup=S.loans.filter(function(l){return l.status==='approved'});
-  var topupOptHtml=activeForTopup.length
-   ?'<div class="f"><label for="ln-mode">Jenis Pengajuan *</label><select id="ln-mode">'+
-     '<option value="new">Pinjaman Baru</option>'+
-     '<option value="topup">Top-Up Pinjaman Berjalan (Tambah Plafon)</option>'+
-    '</select></div>'+
-    '<div class="f" id="ln-tu-wrap" hidden><label for="ln-tu-loan">Pilih Pinjaman Berjalan yang Di-Top-Up *</label><select id="ln-tu-loan">'+
-     activeForTopup.map(function(al){
-      return '<option value="'+esc(al.loan_code)+'">'+esc(al.loan_code)+' — Plafon '+rp(al.amount_approved||al.amount_requested)+' (Sisa '+rp(getLoanLeft(al))+')</option>';
-     }).join('')+
-    '</select></div>'
-   :'<input type="hidden" id="ln-mode" value="new">';
+  var tuSelectInner=activeForTopup.length
+   ?activeForTopup.map(function(al){
+     return '<option value="'+esc(al.loan_code)+'">'+esc(al.loan_code)+' — Plafon '+rp(al.amount_approved||al.amount_requested)+' (Sisa '+rp(getLoanLeft(al))+')</option>';
+    }).join('')
+   :'<option value="">— Belum ada pinjaman berjalan (ACC) —</option>';
+
+  var topupOptHtml=
+   '<div class="f"><label for="ln-mode">Jenis Pengajuan *</label><select id="ln-mode">'+
+    '<option value="new">Pinjaman Baru</option>'+
+    '<option value="topup">Top-Up Pinjaman Berjalan (Tambah Plafon)</option>'+
+   '</select></div>'+
+   '<div class="f" id="ln-tu-wrap" hidden><label for="ln-tu-loan">Pilih Pinjaman Berjalan yang Di-Top-Up *</label><select id="ln-tu-loan">'+
+    tuSelectInner+
+   '</select></div>';
 
   var TL={pending:'Menunggu ACC',approved:'Disetujui',rejected:'Ditolak'};
   var topupRows=(S.topups||[]).length?(S.topups||[]).slice().reverse().map(function(t,i){
@@ -829,6 +832,10 @@ document.addEventListener('submit',function(e){
   btn.disabled=true;m.style.color='var(--mute)';m.textContent='Mengirim pengajuan pinjaman…';
   var mode=$('ln-mode')?$('ln-mode').value:'new';
   var isTopup=mode==='topup';
+  if(isTopup && (!$('ln-tu-loan') || !$('ln-tu-loan').value)){
+   m.textContent='Anda belum memiliki pinjaman berjalan (ACC) untuk di-Top-Up. Silakan pilih "Pinjaman Baru".';
+   return;
+  }
   var payload=isTopup
    ?{action:'mtopup_apply',token:S.token,loan_code:$('ln-tu-loan').value,amount:rawAmt,purpose:pur}
    :{action:'mapply',token:S.token,amount:rawAmt,purpose:pur};
@@ -910,7 +917,7 @@ document.addEventListener('click',function(e){
   var msg=st==='received'?'Konfirmasi bahwa santunan Dana Sosial '+code+' sebesar Rp 1.000.000 SUDAH DITERIMA di rekening Anda?':'Laporkan ke pengurus bahwa santunan Dana Sosial '+code+' BELUM MASUK ke rekening Anda?';
   if(!confirm(msg))return;
   dsrec.disabled=true;
-  call({action:'m_dansos_confirm',token:S.token,dansos_code:code,receipt_status:st}).then(function(j){
+  call({action:'mdansos_confirm',token:S.token,dansos_code:code,receipt_status:st}).then(function(j){
    if(j.expired){logout(j.error);return}
    if(!j.ok){alert(j.error||'Gagal mengirim konfirmasi.');dsrec.disabled=false;return}
    load();
@@ -921,7 +928,7 @@ document.addEventListener('click',function(e){
  if(repdl){
   var rc=repdl.dataset.repdl;
   repdl.disabled=true;
-  call({action:'mreport_download',token:S.token,report_code:rc}).then(function(j){
+  call({action:'report_download',token:S.token,report_code:rc}).then(function(j){
    repdl.disabled=false;
    if(j.expired){logout(j.error);return}
    if(!j.ok){alert(j.error||'Gagal mengunduh laporan.');return}
