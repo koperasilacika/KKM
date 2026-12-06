@@ -517,7 +517,7 @@ tr.is-sel td{background:rgba(37,87,167,.06)}
 var API=window.KKM_API||'';
 var $=function(i){return document.getElementById(i)};
 function ss(k,v){try{if(v===undefined)return sessionStorage.getItem(k)||'';if(v===null)sessionStorage.removeItem(k);else sessionStorage.setItem(k,v)}catch(e){return ''}}
-var S={token:ss('kkm_t'),rows:[],tab:'pending',view:'dash',loans:[],inst:[],payments:[],dansos:[],funds:[],fundLogs:[],news:[],reps:[],dashNotifs:[],open:{},bulkRows:[],bulkDone:[],loanBulkRows:[],loanBulkDone:[],loaded:{},sel:{}};
+var S={token:ss('kkm_t'),rows:[],tab:'pending',view:'dash',loans:[],inst:[],payments:[],dansos:[],funds:[],fundLogs:[],news:[],reps:[],dashNotifs:[],notifFilter:'unread',notifSort:'newest',open:{},bulkRows:[],bulkDone:[],loanBulkRows:[],loanBulkDone:[],loaded:{},sel:{}};
 function saveSnap(){
  try{
   sessionStorage.setItem('kkm_adm_snap',JSON.stringify({
@@ -728,18 +728,49 @@ function markAdmRead(ids){
 function renderDashNotif(){
  var box=$('dash-notif-area');if(!box)return;
  var readMap=getAdmRead();
- var unread=(S.dashNotifs||[]).filter(function(x){return !readMap[x.id]});
+ var allList=S.dashNotifs||[];
+ var unreadCount=allList.filter(function(x){return !readMap[x.id]}).length;
+
+ var shown=allList.filter(function(x){
+  if(S.notifFilter==='unread')return !readMap[x.id];
+  if(S.notifFilter==='all')return true;
+  return x.cat===S.notifFilter;
+ }).sort(function(a,b){
+  return S.notifSort==='oldest'
+   ?String(a.date||'').localeCompare(String(b.date||''))
+   :String(b.date||'').localeCompare(String(a.date||''));
+ });
+
+ var listHtml=shown.length?shown.map(function(n){
+  var isRead=!!readMap[n.id];
+  return '<div data-anid="'+esc(n.id)+'" data-aview="'+esc(n.view)+'" style="display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 12px;background:'+(isRead?'var(--bg)':'var(--surf)')+';border:1px solid var(--line);border-radius:10px;margin-top:8px;cursor:pointer;opacity:'+(isRead?'0.72':'1')+'">'+
+   '<div style="font-size:13.5px">'+n.text+(n.date?' <small style="color:var(--mute);display:block;margin-top:2px">'+dt(n.date)+'</small>':'')+'</div>'+
+   (!isRead
+    ?'<button type="button" class="btn sm alt" data-aread="'+esc(n.id)+'">Tandai dibaca</button>'
+    :'<span class="badge">Dibaca</span>')+
+  '</div>';
+ }).join(''):'<small style="color:var(--mute);display:block;padding:10px 0">Tidak ada riwayat notifikasi pada kategori ini.</small>';
+
  box.innerHTML='<div class="card" style="border-left:4px solid var(--acc);margin-bottom:16px">'+
-  '<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px">'+
-   '<strong>🔔 Notifikasi Pendaftaran, Rekening, Pinjaman & Dana Sosial ('+unread.length+' belum dibaca)</strong>'+
-   (unread.length?'<button type="button" class="btn sm alt" id="adm-read-all">Tandai semua dibaca</button>':'')+
+  '<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px">'+
+   '<strong>🔔 Notifikasi &amp; Riwayat Pengurus ('+unreadCount+' belum dibaca)</strong>'+
+   (unreadCount?'<button type="button" class="btn sm alt" id="adm-read-all">Tandai semua dibaca</button>':'')+
   '</div>'+
-  (unread.length?unread.map(function(n){
-   return '<div data-anid="'+esc(n.id)+'" data-aview="'+esc(n.view)+'" style="display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 12px;background:var(--surf);border:1px solid var(--line);border-radius:10px;margin-top:6px;cursor:pointer">'+
-    '<div style="font-size:13.5px">'+n.text+'</div>'+
-    '<button type="button" class="btn sm alt" data-aread="'+esc(n.id)+'">Tandai dibaca</button>'+
-   '</div>';
-  }).join(''):'<small style="color:var(--mute)">Semua notifikasi sudah dibaca.</small>')+
+  '<div class="tools" style="margin-bottom:6px">'+
+   '<select id="adm-ncat" class="sort-sel" aria-label="Filter riwayat notifikasi">'+
+    '<option value="unread"'+(S.notifFilter==='unread'?' selected':'')+'>Belum Dibaca ('+unreadCount+')</option>'+
+    '<option value="all"'+(S.notifFilter==='all'?' selected':'')+'>Semua Riwayat ('+allList.length+')</option>'+
+    '<option value="members"'+(S.notifFilter==='members'?' selected':'')+'>Pendaftaran Anggota</option>'+
+    '<option value="bank"'+(S.notifFilter==='bank'?' selected':'')+'>Rekening Bank</option>'+
+    '<option value="loans"'+(S.notifFilter==='loans'?' selected':'')+'>Pinjaman &amp; Cicilan</option>'+
+    '<option value="dansos"'+(S.notifFilter==='dansos'?' selected':'')+'>Dana Sosial</option>'+
+   '</select>'+
+   '<select id="adm-nsort" class="sort-sel" aria-label="Urutan notifikasi">'+
+    '<option value="newest"'+(S.notifSort==='newest'?' selected':'')+'>Urutkan: Terbaru</option>'+
+    '<option value="oldest"'+(S.notifSort==='oldest'?' selected':'')+'>Urutkan: Terlama</option>'+
+   '</select>'+
+  '</div>'+
+  listHtml+
  '</div>';
 }
 
@@ -1707,29 +1738,41 @@ function renderF(){
 function buildDashNotifs(){
  var qMap=getLoanQueueMap();
  var notifs=[];
- (S.rows||[]).filter(function(r){return r.status==='pending'}).forEach(function(r){
-  notifs.push({id:'mem_'+r.reg_no,view:'members',text:'👤 Pendaftar anggota baru: <b>'+esc(r.full_name)+'</b> ('+esc(r.reg_no)+') menunggu verifikasi.'});
+ (S.rows||[]).forEach(function(r){
+  if(r.status==='pending'){
+   notifs.push({id:'mem_'+r.reg_no,cat:'members',view:'members',date:r.created_at||'',text:'👤 Pendaftar anggota baru: <b>'+esc(r.full_name)+'</b> ('+esc(r.reg_no)+') menunggu verifikasi.'});
+  }else if(r.status==='active'&&r.verified_at){
+   notifs.push({id:'mem_ok_'+r.reg_no,cat:'members',view:'members',date:r.verified_at||r.created_at||'',text:'✅ Anggota disetujui: <b>'+esc(r.full_name)+'</b> ('+esc(r.member_code||r.reg_no)+').'});
+  }
  });
  (S.rows||[]).filter(function(r){return r.bank_account_no&&r.bank_updated_at}).forEach(function(r){
-  notifs.push({id:'bank_'+r.member_code+'_'+r.bank_updated_at,view:'members',text:'🏦 Data rekening anggota diperbarui oleh <b>'+esc(r.full_name)+'</b> ('+esc(r.member_code)+'): <b>'+esc(r.bank_name)+' '+esc(r.bank_account_no)+'</b>.'});
+  notifs.push({id:'bank_'+r.member_code+'_'+r.bank_updated_at,cat:'bank',view:'members',date:r.bank_updated_at||'',text:'🏦 Data rekening diperbarui oleh <b>'+esc(r.full_name)+'</b> ('+esc(r.member_code)+'): <b>'+esc(r.bank_name)+' '+esc(r.bank_account_no)+'</b>.'});
  });
- (S.loans||[]).filter(function(l){return l.status==='pending'||l.status==='queued'}).forEach(function(l){
-  var qNo=l.queue_no||qMap[l.loan_code]||'';
-  var qTxt=qNo?' (Antrian #'+qNo+')':'';
-  notifs.push({id:'loan_'+l.loan_code,view:'loans',text:'💳 Pengajuan pinjaman: <b>'+esc(l.name)+'</b> sebesar <b>'+rp(l.amount_requested)+'</b> ('+esc(l.loan_code)+')'+qTxt+'.'});
+ (S.loans||[]).forEach(function(l){
+  if(l.status==='pending'||l.status==='queued'){
+   var qNo=l.queue_no||qMap[l.loan_code]||'';
+   var qTxt=qNo?' (Antrian #'+qNo+')':'';
+   notifs.push({id:'loan_'+l.loan_code,cat:'loans',view:'loans',date:l.submitted_at||'',text:'💳 Pengajuan pinjaman: <b>'+esc(l.name)+'</b> sebesar <b>'+rp(l.amount_requested)+'</b> ('+esc(l.loan_code)+')'+qTxt+'.'});
+  }else if(l.status==='approved'||l.status==='paid_off'){
+   notifs.push({id:'loan_acc_'+l.loan_code,cat:'loans',view:'loans',date:l.approved_at||l.submitted_at||'',text:'✔️ Pinjaman disetujui: <b>'+esc(l.name)+'</b> sebesar <b>'+rp(l.amount_approved||l.amount_requested)+'</b> ('+esc(l.loan_code)+').'});
+  }
  });
  (S.dansos||[]).forEach(function(d){
   var st=String(d.status||'pending').trim();
   var rec=String(d.member_receipt_status||'').trim();
   if(st==='pending'){
-   notifs.push({id:'ds_pend_'+d.dansos_code,view:'dansos',text:'🤝 Pengajuan Dana Sosial baru: <b>'+esc(d.nama_anggota)+'</b> — '+esc(d.jenis_dana_sosial)+' ('+esc(d.dansos_code)+').'});
-  }else if(st==='approved'&&rec){
-   var lbl=rec==='received'?'SUDAH DITERIMA':'BELUM DITERIMA';
-   notifs.push({id:'ds_rec_'+d.dansos_code+'_'+rec,view:'dansos',text:'📩 Konfirmasi anggota <b>'+esc(d.nama_anggota)+'</b> untuk santunan <b>'+esc(d.dansos_code)+'</b>: <b>'+lbl+'</b>.'});
+   notifs.push({id:'ds_pend_'+d.dansos_code,cat:'dansos',view:'dansos',date:d.created_at||'',text:'🤝 Pengajuan Dana Sosial baru: <b>'+esc(d.nama_anggota)+'</b> — '+esc(d.jenis_dana_sosial)+' ('+esc(d.dansos_code)+').'});
+  }else if(st==='approved'){
+   notifs.push({id:'ds_app_'+d.dansos_code,cat:'dansos',view:'dansos',date:d.verified_at||d.created_at||'',text:'💸 Pencairan Dana Sosial disetujui: <b>'+esc(d.nama_anggota)+'</b> ('+esc(d.dansos_code)+').'});
+   if(rec){
+    var lbl=rec==='received'?'SUDAH DITERIMA':'BELUM DITERIMA';
+    notifs.push({id:'ds_rec_'+d.dansos_code+'_'+rec,cat:'dansos',view:'dansos',date:d.member_receipt_at||d.verified_at||'',text:'📩 Konfirmasi anggota <b>'+esc(d.nama_anggota)+'</b> untuk santunan <b>'+esc(d.dansos_code)+'</b>: <b>'+lbl+'</b>.'});
+   }
   }
  });
  S.dashNotifs=notifs;
 }
+ 
 function renderDashView(j){
  var bankFilledCount=(S.rows||[]).filter(function(r){return r.status==='active'&&String(r.bank_account_no||'').trim()!==''}).length;
  var loanWaitCount=(S.loans||[]).filter(function(l){return l.status==='pending'||l.status==='queued'}).length||j.loan_pending;
@@ -1992,6 +2035,8 @@ function readFile(f,maxKB,cb){
  var r=new FileReader();r.onload=function(){cb(null,{name:f.name,mime:f.type,data:String(r.result).split(',')[1]})};r.onerror=function(){cb('Gagal membaca berkas.')};r.readAsDataURL(f);
 }
 document.addEventListener('change',function(e){
+ if(e.target.id==='adm-ncat'){S.notifFilter=e.target.value;renderDashNotif();return}
+ if(e.target.id==='adm-nsort'){S.notifSort=e.target.value;renderDashNotif();return}
  /* Checkbox Pilih Semua (hanya memengaruhi baris yang tampil, tidak menghapus pilihan dari pencarian sebelumnya) */
  if(e.target.id==='chk-all'){
   var checked=e.target.checked;
