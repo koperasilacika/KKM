@@ -857,11 +857,20 @@ document.addEventListener('submit',function(e){
   var m=$('dsm'),btn=e.target.querySelector('button[type=submit]');
   m.style.color='var(--bad)';
   var jenis=$('ds-jenis').value,rek=$('ds-rek').value.trim(),fInp=$('ds-file');
+  var namaAnggota=(S.name||S.home.name||'').trim();
+  if(!namaAnggota){m.textContent='Data nama anggota belum termuat. Klik Muat Ulang terlebih dahulu.';return}
   if(!rek){m.textContent='Nomor rekening pencairan wajib diisi.';return}
   if(!fInp.files||!fInp.files[0]){m.textContent='Bukti pendukung wajib diunggah.';return}
   var file=fInp.files[0];
   if(file.size>5*1024*1024){m.textContent='Ukuran file maksimal 5 MB.';return}
-  var payload={action:'dansos_apply',token:S.token,jenis_dana_sosial:jenis,nomor_rekening:rek};
+  var payload={
+   action:'dansos_apply',
+   token:S.token,
+   member_code:S.code||'',
+   nama_anggota:namaAnggota,
+   jenis_dana_sosial:jenis,
+   nomor_rekening:rek
+  };
   if(jenis==='Rawat Inap di RS'){
    var r1=$('ds-r1').value,r2=$('ds-r2').value;
    if(!r1||!r2){m.textContent='Tanggal masuk dan tanggal keluar RS wajib diisi.';return}
@@ -887,6 +896,9 @@ document.addEventListener('submit',function(e){
     if(!j.ok){m.style.color='var(--bad)';m.textContent=j.error||'Gagal mengirim pengajuan.';return}
     m.style.color='var(--ok)';m.textContent='Pengajuan Dana Sosial '+j.dansos_code+' berhasil dikirim!';
     e.target.reset();
+    $('ds-extra-rawat').hidden=false;
+    $('ds-extra-lahir').hidden=true;
+    $('ds-extra-duka').hidden=true;
     setTimeout(load,900);
    }).catch(function(){btn.disabled=false;m.style.color='var(--bad)';m.textContent='Koneksi gagal.'});
   };
