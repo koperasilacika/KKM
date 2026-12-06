@@ -238,7 +238,7 @@ var $=function(i){return document.getElementById(i)};
 function ss(k,v){try{if(v===undefined)return sessionStorage.getItem(k)||'';if(v===null)sessionStorage.removeItem(k);else sessionStorage.setItem(k,v)}catch(e){return ''}}
 var S={
  token:ss('kkm_m'),code:ss('kkm_mc'),name:'',view:'home',
- home:{},loans:[],inst:[],payments:[],dansos:[],reps:[],news:[],notifs:[],
+ home:{},loans:[],inst:[],payments:[],dansos:[],topups:[],reps:[],news:[],notifs:[],
  f:{
   notifCat:'unread',notifSort:'newest',
   loanQ:'',loanSt:'all',loanSort:'newest',
@@ -456,6 +456,7 @@ function load(){
   S.inst=res[1].ok?(res[1].installments||[]):[];
   S.payments=res[1].ok?(res[1].payments||[]):[];
   S.dansos=res[1].ok?(res[1].dansos||[]):[];
+  S.topups=res[1].ok?(res[1].topups||[]):[];
   S.reps=res[2].ok?(res[2].reports||[]):[];
   S.news=(res[3]&&res[3].ok)?(res[3].news||[]):[];
   buildNotifications();
@@ -613,13 +614,37 @@ function render(){
    return '<tr><td>'+(i+1)+'</td><td>'+dt(p.paid_at)+'</td><td><b>'+esc(p.loan_code)+'</b></td><td><b style="color:var(--ok)">'+rp(p.amount_paid)+'</b></td><td>'+esc(p.note||'-')+'</td><td><b>'+rp(p.remaining_after)+'</b></td></tr>';
   }).join(''):'<tr><td colspan="6">Belum ada riwayat pembayaran cicilan.</td></tr>';
 
+  var activeForTopup=S.loans.filter(function(l){return l.status==='approved'});
+  var topupOptHtml=activeForTopup.length
+   ?'<div class="f"><label for="ln-mode">Jenis Pengajuan *</label><select id="ln-mode">'+
+     '<option value="new">Pinjaman Baru</option>'+
+     '<option value="topup">Top-Up Pinjaman Berjalan (Tambah Plafon)</option>'+
+    '</select></div>'+
+    '<div class="f" id="ln-tu-wrap" hidden><label for="ln-tu-loan">Pilih Pinjaman Berjalan yang Di-Top-Up *</label><select id="ln-tu-loan">'+
+     activeForTopup.map(function(al){
+      return '<option value="'+esc(al.loan_code)+'">'+esc(al.loan_code)+' — Plafon '+rp(al.amount_approved||al.amount_requested)+' (Sisa '+rp(getLoanLeft(al))+')</option>';
+     }).join('')+
+    '</select></div>'
+   :'<input type="hidden" id="ln-mode" value="new">';
+
+  var TL={pending:'Menunggu ACC',approved:'Disetujui',rejected:'Ditolak'};
+  var topupRows=(S.topups||[]).length?(S.topups||[]).slice().reverse().map(function(t,i){
+   var st=String(t.status||'pending');
+   var stCls=st==='approved'?'active':st;
+   var plafonInfo=st==='approved'
+    ?rp(t.prev_amount)+' → <b>'+rp(t.new_amount)+'</b>'
+    :'<span class="sub-txt">Menunggu persetujuan</span>';
+   return '<tr><td>'+(i+1)+'</td><td><b>'+esc(t.topup_id)+'</b><span class="sub-txt">'+dt(t.submitted_at)+'</span></td><td><b>'+esc(t.loan_code)+'</b></td><td><b style="color:var(--navy2)">+'+rp(t.amount_requested)+'</b></td><td>'+plafonInfo+'</td><td>'+esc(t.purpose)+'</td><td><span class="badge '+esc(stCls)+'">'+esc(TL[st]||st)+'</span></td></tr>';
+  }).join(''):'<tr><td colspan="7">Belum ada riwayat pengajuan top-up pinjaman.</td></tr>';
+
   $('content').innerHTML=
    '<div class="card">'+
-    '<h3 style="margin:0 0 10px">Ajukan Pinjaman Baru (Jasa 0% / Tanpa Bunga)</h3>'+
+    '<h3 style="margin:0 0 10px">Ajukan Pinjaman Baru atau Top-Up (Jasa 0% / Tanpa Bunga)</h3>'+
     '<form id="loan-form" novalidate>'+
-     '<div class="f"><label for="ln-amt">Nominal Pinjaman (Rp) *</label><input id="ln-amt" type="text" inputmode="numeric" placeholder="Contoh: 3.000.000" required oninput="var v=this.value.replace(/\\D/g,\'\');this.value=v?parseInt(v,10).toLocaleString(\'id-ID\'):\'\'"></div>'+
-     '<div class="f"><label for="ln-pur">Tujuan Penggunaan Pinjaman *</label><input id="ln-pur" type="text" maxlength="255" placeholder="Contoh: Biaya pendidikan anak / Renovasi rumah" required></div>'+
-     '<button type="submit" class="btn ok">Kirim Pengajuan Pinjaman</button>'+
+     topupOptHtml+
+     '<div class="f"><label for="ln-amt" id="ln-amt-lbl">Nominal Pinjaman (Rp) *</label><input id="ln-amt" type="text" inputmode="numeric" placeholder="Contoh: 3.000.000" required oninput="var v=this.value.replace(/\\D/g,\'\');this.value=v?parseInt(v,10).toLocaleString(\'id-ID\'):\'\'"></div>'+
+     '<div class="f"><label for="ln-pur">Tujuan Penggunaan *</label><input id="ln-pur" type="text" maxlength="255" placeholder="Contoh: Biaya pendidikan anak / Kebutuhan mendesak" required></div>'+
+     '<button type="submit" class="btn ok">Kirim Pengajuan</button>'+
      '<div class="msg" id="lnm" role="status"></div>'+
     '</form>'+
    '</div>'+
@@ -631,6 +656,10 @@ function render(){
      '<select id="f-lsort"><option value="newest"'+(S.f.loanSort==='newest'?' selected':'')+'>Urutkan: Terbaru</option><option value="oldest"'+(S.f.loanSort==='oldest'?' selected':'')+'>Urutkan: Terlama</option><option value="amt_desc"'+(S.f.loanSort==='amt_desc'?' selected':'')+'>Nominal Terbesar</option><option value="amt_asc"'+(S.f.loanSort==='amt_asc'?' selected':'')+'>Nominal Terkecil</option></select>'+
     '</div></div>'+
     '<div class="scroll"><table><thead><tr><th>No</th><th>Kode & Tgl</th><th>Pinjaman</th><th>Sisa Kewajiban</th><th>Tujuan</th><th>Status & Antrian</th></tr></thead><tbody>'+loanRows+'</tbody></table></div>'+
+   '</div>'+
+
+   '<div class="tbl-card"><div style="padding:14px 16px;border-bottom:1px solid var(--line)"><strong>Riwayat Pengajuan &amp; Realisasi Top-Up Pinjaman</strong></div>'+
+    '<div class="scroll"><table><thead><tr><th>No</th><th>Kode Top-Up &amp; Tgl</th><th>Pinjaman Induk</th><th>Tambahan Top-Up</th><th>Perubahan Plafon</th><th>Tujuan</th><th>Status</th></tr></thead><tbody>'+topupRows+'</tbody></table></div>'+
    '</div>'+
 
    '<div class="tbl-card"><div style="padding:14px 16px;border-bottom:1px solid var(--line)"><strong>Riwayat Pembayaran Cicilan</strong>'+
@@ -757,7 +786,11 @@ document.addEventListener('change',function(e){
  if(e.target.id==='f-dst'){S.f.dsSt=e.target.value;render();return}
  if(e.target.id==='f-dsort'){S.f.dsSort=e.target.value;render();return}
  if(e.target.id==='f-rsort'){S.f.repSort=e.target.value;render();return}
-
+ if(e.target.id==='ln-mode'){
+  var isTu=e.target.value==='topup';
+  if($('ln-tu-wrap'))$('ln-tu-wrap').hidden=!isTu;
+  if($('ln-amt-lbl'))$('ln-amt-lbl').textContent=isTu?'Nominal Tambahan Top-Up (Rp) *':'Nominal Pinjaman (Rp) *';
+ }
  if(e.target.id==='ds-jenis'){
   var v=e.target.value;
   $('ds-extra-rawat').hidden=v!=='Rawat Inap di RS';
@@ -793,11 +826,19 @@ document.addEventListener('submit',function(e){
   if(!rawAmt||parseInt(rawAmt,10)<100000){m.textContent='Nominal pinjaman minimal Rp 100.000.';return}
   if(!pur){m.textContent='Tujuan penggunaan pinjaman wajib diisi.';return}
   btn.disabled=true;m.style.color='var(--mute)';m.textContent='Mengirim pengajuan pinjaman…';
-  call({action:'mapply',token:S.token,amount:rawAmt,purpose:pur}).then(function(j){
+  var mode=$('ln-mode')?$('ln-mode').value:'new';
+  var isTopup=mode==='topup';
+  var payload=isTopup
+   ?{action:'mtopup_apply',token:S.token,loan_code:$('ln-tu-loan').value,amount:rawAmt,purpose:pur}
+   :{action:'mapply',token:S.token,amount:rawAmt,purpose:pur};
+  call(payload).then(function(j){
    btn.disabled=false;
    if(j.expired){logout(j.error);return}
-   if(!j.ok){m.style.color='var(--bad)';m.textContent=j.error||'Gagal mengajukan pinjaman.';return}
-   m.style.color='var(--ok)';m.textContent='Pengajuan pinjaman '+j.loan_code+' berhasil dikirim! Menunggu ACC pengurus.';
+   if(!j.ok){m.style.color='var(--bad)';m.textContent=j.error||'Gagal mengirim pengajuan.';return}
+   m.style.color='var(--ok)';
+   m.textContent=isTopup
+    ?('Pengajuan Top-Up '+j.topup_id+' berhasil dikirim! Menunggu ACC pengurus.')
+    :('Pengajuan pinjaman '+j.loan_code+' berhasil dikirim! Menunggu ACC pengurus.');
    e.target.reset();
    setTimeout(load,900);
   }).catch(function(){btn.disabled=false;m.style.color='var(--bad)';m.textContent='Koneksi gagal.'});
