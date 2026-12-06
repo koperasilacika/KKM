@@ -220,6 +220,10 @@ tr.is-sel td{background:rgba(37,87,167,.06)}
    </div>
   </a>
   <div class="bar-acts">
+  <span id="live-pill" class="pill-btn" style="cursor:pointer;font-size:11.5px;border-color:rgba(74,222,128,.4);color:#bbf7d0" title="Klik untuk sinkronisasi paksa sekarang" onclick="syncAllBackground(true)" hidden>
+   <span id="live-dot" style="width:8px;height:8px;border-radius:50%;background:#4ade80;display:inline-block;box-shadow:0 0 8px #4ade80"></span>
+   <span id="live-txt" class="hide-xs">Live Sync</span>
+  </span>
    <button class="pill-btn adm-mob-btn" id="mob-menu" type="button" aria-label="Buka menu navigasi" hidden>
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
     <span>Menu</span>
@@ -521,7 +525,7 @@ var S={token:ss('kkm_t'),rows:[],tab:'pending',view:'dash',loans:[],inst:[],paym
 function saveSnap(){
  try{
   sessionStorage.setItem('kkm_adm_snap',JSON.stringify({
-   ts:Date.now(),rows:S.rows,loans:S.loans,inst:S.inst,payments:S.payments,dansos:S.dansos,funds:S.funds,fundLogs:S.fundLogs,news:S.news,reps:S.reps
+   ts:Date.now(),rows:S.rows,loans:S.loans,inst:S.inst,payments:S.payments,topups:S.topups,dansos:S.dansos,funds:S.funds,fundLogs:S.fundLogs,news:S.news,reps:S.reps
   }));
  }catch(e){}
 }
@@ -531,7 +535,7 @@ function restoreSnap(){
   if(!raw)return false;
   var d=JSON.parse(raw);
   if(!d||Date.now()-d.ts>600000)return false;
-  S.rows=d.rows||[];S.loans=d.loans||[];S.inst=d.inst||[];S.payments=d.payments||[];
+  S.rows=d.rows||[];S.loans=d.loans||[];S.inst=d.inst||[];S.payments=d.payments||[];S.topups=d.topups||[];
   S.dansos=d.dansos||[];S.funds=d.funds||[];S.fundLogs=d.fundLogs||[];S.news=d.news||[];S.reps=d.reps||[];
   if(S.rows.length)S.loaded.members=true;
   if(S.loans.length)S.loaded.loans=true;
@@ -789,7 +793,20 @@ document.addEventListener('click',function(e){
  var eye=e.target.closest('[data-eye]');
  if(eye){var inp=$(eye.dataset.eye);if(inp)inp.type=inp.type==='password'?'text':'password'}
 });
-function show(login){$('login').style.display=login?'':'none';$('app').style.display=login?'none':'block';$('out').hidden=login;$('pwb').hidden=login;if($('mob-menu'))$('mob-menu').hidden=login;if(login)clearSel()}
+function show(login){
+ $('login').style.display=login?'':'none';
+ $('app').style.display=login?'none':'block';
+ $('out').hidden=login;
+ $('pwb').hidden=login;
+ if($('mob-menu'))$('mob-menu').hidden=login;
+ if($('live-pill'))$('live-pill').hidden=login;
+ if(login){
+  clearSel();
+  if(window._kkmPoll){clearInterval(window._kkmPoll);window._kkmPoll=null}
+ }else{
+  startLiveSync();
+ }
+}
 function logout(msg){S.token='';ss('kkm_t',null);show(true);if(msg)$('lm').textContent=msg}
 $('out').onclick=function(){logout()};
 $('login').addEventListener('submit',function(e){
@@ -1619,7 +1636,7 @@ function renderL(){
  var q=$('q').value.toLowerCase().trim();
  var rows=S.loans.filter(function(l){return (S.tab==='all'||l.status===S.tab)&&(!q||(l.loan_code+' '+l.name+' '+l.member_code+' '+l.purpose).toLowerCase().indexOf(q)>-1)});
  rows=applySort(rows,'submitted_at','name','amount_requested');
- if(!rows.length){$('list').innerHTML='<p class="empty">Tidak ada data pinjaman pada kategori ini.</p>';updateBatchBar();return}
+ if(!rows.length){$('list').innerHTML=topupAlertHtml+'<p class="empty">Tidak ada data pinjaman pada kategori ini.</p>';updateBatchBar();return}
 
  var body=rows.map(function(l,idx){
   var bal=getLoanBalance(l),o=S.open[l.loan_code],c=esc(l.loan_code);
@@ -1838,20 +1855,7 @@ function loadD(force){
   if(!j.ok){if(!S.dashLast)$('list').innerHTML='<p class="empty">'+esc(j.error)+'</p>';return}
   S.dashLast=j;
   if(S.view==='dash')renderDashView(j);
-
-  if(force||!S.loaded.members||!S.loaded.loans||!S.loaded.dansos){
-   Promise.all([
-    call({action:'list',token:S.token}),
-    call({action:'loans',token:S.token}),
-    call({action:'dansos_list',token:S.token})
-   ]).then(function(res){
-    if(res[0]&&res[0].ok){S.rows=res[0].rows||[];S.loaded.members=true}
-    if(res[1]&&res[1].ok){S.loans=res[1].loans||[];S.inst=res[1].installments||[];S.payments=res[1].payments||[];S.topups=res[1].topups||[];S.loaded.loans=true}
-    if(res[2]&&res[2].ok){S.dansos=res[2].rows||[];S.loaded.dansos=true}
-    saveSnap();refreshAllBadges();
-    if(S.view==='dash')renderDashView(j);
-   }).catch(function(){});
-  }
+  if(force)syncAllBackground(false);
  }).catch(function(){if(!S.dashLast)$('list').innerHTML='<p class="empty">Koneksi gagal.</p>'});
 }
 
@@ -2637,6 +2641,133 @@ if($('lexcelb')){
  });
 }
 if(S.token){restoreSnap();show(false);load(false)}else show(true);
+ /* ---- Auto-Sync Real-Time Pengajuan Anggota ke Panel Pengurus ---- */
+function playPingSound(){
+ try{
+  var Ctx=window.AudioContext||window.webkitAudioContext;
+  if(!Ctx)return;
+  var ctx=new Ctx(),osc=ctx.createOscillator(),gain=ctx.createGain();
+  osc.type='sine';osc.frequency.setValueAtTime(880,ctx.currentTime);
+  osc.frequency.exponentialRampToValueAtTime(1174.66,ctx.currentTime+0.12);
+  gain.gain.setValueAtTime(0.08,ctx.currentTime);
+  gain.gain.exponentialRampToValueAtTime(0.001,ctx.currentTime+0.35);
+  osc.connect(gain);gain.connect(ctx.destination);
+  osc.start();osc.stop(ctx.currentTime+0.35);
+ }catch(e){}
+}
+
+function setLiveState(busy,label){
+ var dot=$('live-dot'),txt=$('live-txt');
+ if(!dot||!txt)return;
+ if(busy){
+  dot.style.background='#fbc31d';dot.style.boxShadow='0 0 8px #fbc31d';
+  txt.textContent=label||'Sinkron…';
+ }else{
+  dot.style.background='#4ade80';dot.style.boxShadow='0 0 8px #4ade80';
+  txt.textContent=label||'Live Sync';
+ }
+}
+
+function isUserEditing(){
+ if(document.querySelector('dialog[open]'))return true;
+ var el=document.activeElement;
+ if(el&&['INPUT','TEXTAREA','SELECT'].indexOf(el.tagName)>-1&&el.id!=='q')return true;
+ if($('bulkbox')&&!$('bulkbox').hidden)return true;
+ if($('lbulkbox')&&!$('lbulkbox').hidden)return true;
+ if(Object.keys(S.open||{}).some(function(k){return S.open[k]}))return true;
+ return false;
+}
+
+var _syncBusy=false;
+function syncAllBackground(manual){
+ if(!S.token||_syncBusy)return;
+ if(!manual&&document.hidden)return;
+ _syncBusy=true;
+ setLiveState(true,manual?'Memuat…':'Cek baru…');
+
+ var prevM=(S.rows||[]).filter(function(r){return r.status==='pending'}).length;
+ var prevL=(S.loans||[]).filter(function(l){return l.status==='pending'||l.status==='queued'}).length;
+ var prevTU=(S.topups||[]).filter(function(t){return t.status==='pending'}).length;
+ var prevDS=(S.dansos||[]).filter(function(d){return String(d.status||'pending').trim()==='pending'}).length;
+ var hadBaseline=!!(S.loaded.members&&S.loaded.loans&&S.loaded.dansos);
+
+ Promise.all([
+  call({action:'list',token:S.token}),
+  call({action:'loans',token:S.token}),
+  call({action:'dansos_list',token:S.token})
+ ]).then(function(res){
+  _syncBusy=false;
+  if((res[0]&&res[0].expired)||(res[1]&&res[1].expired)||(res[2]&&res[2].expired)){
+   logout('Sesi berakhir, silakan masuk kembali.');
+   return;
+  }
+  var changed=false;
+  if(res[0]&&res[0].ok){
+   var nRows=res[0].rows||[];
+   if(JSON.stringify(nRows)!==JSON.stringify(S.rows))changed=true;
+   S.rows=nRows;S.loaded.members=true;
+  }
+  if(res[1]&&res[1].ok){
+   var nLoans=res[1].loans||[],nTopups=res[1].topups||[],nPays=res[1].payments||[];
+   if(JSON.stringify(nLoans)!==JSON.stringify(S.loans)||JSON.stringify(nTopups)!==JSON.stringify(S.topups)||JSON.stringify(nPays)!==JSON.stringify(S.payments))changed=true;
+   S.loans=nLoans;S.inst=res[1].installments||[];S.payments=nPays;S.topups=nTopups;S.loaded.loans=true;
+  }
+  if(res[2]&&res[2].ok){
+   var nDS=res[2].rows||[];
+   if(JSON.stringify(nDS)!==JSON.stringify(S.dansos))changed=true;
+   S.dansos=nDS;S.loaded.dansos=true;
+  }
+
+  saveSnap();
+  refreshAllBadges();
+
+  var curM=(S.rows||[]).filter(function(r){return r.status==='pending'}).length;
+  var curL=(S.loans||[]).filter(function(l){return l.status==='pending'||l.status==='queued'}).length;
+  var curTU=(S.topups||[]).filter(function(t){return t.status==='pending'}).length;
+  var curDS=(S.dansos||[]).filter(function(d){return String(d.status||'pending').trim()==='pending'}).length;
+
+  if(hadBaseline){
+   var alerts=[];
+   if(curM>prevM)alerts.push((curM-prevM)+' pendaftar anggota baru');
+   if(curL>prevL)alerts.push((curL-prevL)+' pengajuan pinjaman baru');
+   if(curTU>prevTU)alerts.push((curTU-prevTU)+' pengajuan Top-Up baru');
+   if(curDS>prevDS)alerts.push((curDS-prevDS)+' pengajuan Dana Sosial baru');
+   if(alerts.length){
+    playPingSound();
+    toast('🔔 Pengajuan baru masuk: '+alerts.join(', ')+'!');
+   }else if(manual){
+    toast('✓ Data panel pengurus sudah paling baru.');
+   }
+  }else if(manual){
+   toast('✓ Data panel pengurus berhasil disegarkan.');
+  }
+
+  if((changed||manual)&&!isUserEditing()){
+   if(S.view==='dash'){
+    if(S.dashLast)renderDashView(S.dashLast);
+    else loadD(true);
+   }else if(['members','loans','dansos'].indexOf(S.view)>-1){
+    render();
+   }
+  }
+
+  var nowStr=new Date().toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit',second:'2-digit'});
+  setLiveState(false,'Live · '+nowStr);
+ }).catch(function(){
+  _syncBusy=false;
+  setLiveState(false,'Live Sync');
+ });
+}
+
+function startLiveSync(){
+ if(window._kkmPoll)clearInterval(window._kkmPoll);
+ syncAllBackground(false);
+ window._kkmPoll=setInterval(function(){syncAllBackground(false)},20000);
+}
+
+document.addEventListener('visibilitychange',function(){
+ if(!document.hidden&&S.token)syncAllBackground(false);
+});
 </script>
 </body>
 </html>
