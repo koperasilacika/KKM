@@ -285,11 +285,19 @@ $('views').onclick=function(e){
 
 function getReadMap(){try{return JSON.parse(localStorage.getItem('kkm_mread_'+S.code)||'{}')}catch(e){return{}}}
 function markRead(ids){
+ var arr=(Array.isArray(ids)?ids:[ids]).filter(Boolean);
+ if(!arr.length)return;
  var m=getReadMap();
- (Array.isArray(ids)?ids:[ids]).forEach(function(id){if(id)m[id]=1});
+ arr.forEach(function(id){m[id]=1});
  try{localStorage.setItem('kkm_mread_'+S.code,JSON.stringify(m))}catch(e){}
  refreshBadges();
  if(S.view==='home')render();
+
+ // Sinkronkan notifikasi server (NTF-...) ke Google Sheets di latar belakang
+ var serverIds=arr.filter(function(id){return String(id).indexOf('NTF-')===0});
+ if(serverIds.length&&S.token){
+  call({action:'m_notif_read',token:S.token,notif_ids:serverIds}).catch(function(){});
+ }
 }
 function setBadge(id,n){var el=$(id);if(!el)return;if(typeof n==='string'){el.textContent=n;el.hidden=!n;return}n=parseInt(n,10)||0;el.textContent=n;el.hidden=n<=0}
 
@@ -392,12 +400,20 @@ function buildNotifications(){
   });
  });
 
-(S.memberNotifs||[]).forEach(function(mn){
+var readMap=getReadMap();
+var syncNeeded=false;
+
+ (S.memberNotifs||[]).forEach(function(mn){
+  var nid=String(mn.notif_id||('mn_'+mn.created_at+'_'+mn.title));
+  if(String(mn.is_read||'').trim().toLowerCase()==='true'&&!readMap[nid]){
+   readMap[nid]=1;
+   syncNeeded=true;
+  }
   var t=String(mn.type||'info');
   var targetView=t==='report'?'reports':t==='loan'?'loans':t==='dansos'?'dansos':'home';
   var catType=t==='report'?'report':t==='news'?'news':t==='loan'?'loan':t==='dansos'?'dansos':'news';
   list.push({
-   id:String(mn.notif_id||('mn_'+mn.created_at+'_'+mn.title)),
+   id:nid,
    cat:catType,
    view:targetView,
    date:mn.created_at||today(),
@@ -406,8 +422,11 @@ function buildNotifications(){
   });
  });
 
+ if(syncNeeded){
+  try{localStorage.setItem('kkm_mread_'+S.code,JSON.stringify(readMap))}catch(e){}
+ }
+
  S.notifs=list;
-}
 
 function refreshBadges(){
  var readMap=getReadMap();
