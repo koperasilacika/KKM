@@ -392,6 +392,20 @@ function buildNotifications(){
   });
  });
 
+(S.memberNotifs||[]).forEach(function(mn){
+  var t=String(mn.type||'info');
+  var targetView=t==='report'?'reports':t==='loan'?'loans':t==='dansos'?'dansos':'home';
+  var catType=t==='report'?'report':t==='news'?'news':t==='loan'?'loan':t==='dansos'?'dansos':'news';
+  list.push({
+   id:String(mn.notif_id||('mn_'+mn.created_at+'_'+mn.title)),
+   cat:catType,
+   view:targetView,
+   date:mn.created_at||today(),
+   title:mn.title||'Pemberitahuan Koperasi',
+   desc:mn.message||''
+  });
+ });
+
  S.notifs=list;
 }
 
@@ -416,6 +430,7 @@ function load(){
  ]).then(function(res){
   if(res[0].expired||res[1].expired){logout(res[0].error||res[1].error);return}
   S.home=res[0].ok?res[0]:{};
+  S.memberNotifs=res[0].ok?(res[0].notifications||[]):[];
   S.name=res[1].name||res[0].name||S.code;
   $('m-greet').textContent='Halo, '+S.name+' ('+S.code+')';
   S.loans=res[1].ok?(res[1].loans||[]):[];
@@ -498,7 +513,9 @@ function render(){
       '<option value="all"'+(S.f.notifCat==='all'?' selected':'')+'>Semua Riwayat ('+S.notifs.length+')</option>'+
       '<option value="loan"'+(S.f.notifCat==='loan'?' selected':'')+'>Pinjaman & Cicilan</option>'+
       '<option value="dansos"'+(S.f.notifCat==='dansos'?' selected':'')+'>Dana Sosial</option>'+
-      '<option value="news"'+(S.f.notifCat==='news'?' selected':'')+'>Pengumuman Koperasi</option><option value="bank"'+(S.f.notifCat==='bank'?' selected':'')+'>Rekening Bank</option>'+
+      '<option value="news"'+(S.f.notifCat==='news'?' selected':'')+'>Pengumuman Koperasi</option>'+
+      '<option value="report"'+(S.f.notifCat==='report'?' selected':'')+'>Laporan Usaha</option>'+
+      '<option value="bank"'+(S.f.notifCat==='bank'?' selected':'')+'>Rekening Bank</option>'+
      '</select>'+
      '<select id="f-nsort">'+
       '<option value="newest"'+(S.f.notifSort==='newest'?' selected':'')+'>Urutkan: Terbaru</option>'+
