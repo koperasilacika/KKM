@@ -205,6 +205,83 @@ tr.is-sel td{background:rgba(37,87,167,.06)}
  .adm-side.open{transform:translateX(0)}
  .adm-backdrop.open{display:block;position:fixed;inset:0;background:rgba(4,10,24,.62);backdrop-filter:blur(4px);z-index:45}
 }
+ /* ---- Styling Form Berita & Laporan Senada Sidebar Futuristik ---- */
+.adm-form-card{
+ border-radius:20px;
+ padding:22px;
+ margin-bottom:18px;
+ background:linear-gradient(180deg,rgba(11,36,71,.95) 0%,rgba(7,20,44,.98) 100%);
+ border:1px solid rgba(110,160,240,.32);
+ box-shadow:0 16px 40px rgba(4,12,28,.28),inset 0 1px 0 rgba(255,255,255,.12);
+ color:#eef3fb;
+ position:relative;
+ overflow:hidden;
+}
+.adm-form-card::before{
+ content:"";
+ position:absolute;
+ top:0;left:24px;right:24px;height:2px;
+ background:linear-gradient(90deg,transparent,#38bdf8,#fbc31d,transparent);
+ opacity:.85;
+}
+.adm-form-head{
+ display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;
+ padding-bottom:14px;margin-bottom:18px;
+ border-bottom:1px solid rgba(110,160,240,.2);
+}
+.adm-form-head h3{margin:0;font-size:17px;font-weight:800;color:#fff;letter-spacing:-.01em;display:flex;align-items:center;gap:9px}
+.adm-form-head h3 .dot{width:9px;height:9px;border-radius:50%;background:#38bdf8;box-shadow:0 0 10px #38bdf8}
+.adm-form-head p{margin:4px 0 0;font-size:12.5px;color:rgba(203,213,225,.8)}
+.adm-form-grid{display:grid;gap:14px;grid-template-columns:1fr;margin-bottom:14px}
+@media(min-width:720px){
+ .adm-form-grid.cols-2{grid-template-columns:1fr 1fr}
+ .adm-form-grid.cols-3{grid-template-columns:1.6fr 1fr .9fr}
+}
+.adm-fg{display:flex;flex-direction:column;gap:6px;margin-bottom:14px}
+.adm-form-grid .adm-fg{margin-bottom:0}
+.adm-fg label{
+ font-size:11.5px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;
+ color:#93c5fd;margin:0;display:flex;justify-content:space-between;align-items:center;
+}
+.adm-fg label span{font-size:11px;font-weight:500;text-transform:none;letter-spacing:0;color:rgba(203,213,225,.7)}
+.adm-fg input[type=text],.adm-fg input[type=date],.adm-fg select,.adm-fg textarea{
+ background:rgba(5,14,32,.78)!important;
+ border:1px solid rgba(110,160,240,.28)!important;
+ border-radius:12px!important;
+ padding:10px 14px!important;
+ font-size:14px!important;
+ color:#f8fafc!important;
+ color-scheme:dark;
+ transition:border-color .2s,box-shadow .2s,background .2s;
+}
+.adm-fg input::placeholder,.adm-fg textarea::placeholder{color:rgba(148,163,184,.55)!important}
+.adm-fg input:focus,.adm-fg select:focus,.adm-fg textarea:focus{
+ outline:none!important;
+ background:rgba(7,20,44,.96)!important;
+ border-color:#38bdf8!important;
+ box-shadow:0 0 0 3px rgba(56,189,248,.22),0 0 18px rgba(56,189,248,.16)!important;
+}
+.adm-drop{
+ border:1.5px dashed rgba(96,165,250,.45);
+ border-radius:14px;
+ padding:14px 16px;
+ background:rgba(15,38,76,.48);
+ display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;
+ transition:border-color .2s,background .2s;
+}
+.adm-drop:hover{border-color:#38bdf8;background:rgba(23,55,108,.58)}
+.adm-drop-btn{
+ display:inline-flex;align-items:center;gap:8px;padding:9px 15px;border-radius:10px;
+ background:linear-gradient(135deg,rgba(37,99,235,.45),rgba(56,189,248,.25));
+ border:1px solid rgba(96,165,250,.5);color:#fff;font-weight:700;font-size:13px;cursor:pointer;margin:0;
+}
+.adm-drop-info{font-size:12.5px;color:#cbd5e1;flex:1;min-width:180px}
+.adm-form-foot{
+ display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;
+ padding-top:14px;margin-top:6px;border-top:1px solid rgba(110,160,240,.2);
+}
+.adm-form-foot .btn.alt{color:#e2e8f0;border-color:rgba(148,163,184,.4)}
+.adm-form-foot .btn.alt:hover{background:rgba(255,255,255,.1);color:#fff}
 </style>
 <link href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="theme.css">
@@ -1485,6 +1562,17 @@ function render(){
 }
 function load(force){
  clearSel();
+ var qEl=$('q');
+ if(qEl){
+  var ph={
+   members:'Cari nama anggota, NIK, no. rekening, atau kode…',
+   loans:'Cari kode pinjaman, nama anggota, atau tujuan…',
+   dansos:'Cari kode santunan, nama anggota, atau jenis…',
+   news:'Cari judul berita, kategori, atau cuplikan…',
+   reports:'Cari judul laporan, periode, atau kode…'
+  };
+  qEl.placeholder=ph[S.view]||'Cari data…';
+ }
  var c=['members','loans','dansos','news','reports'].indexOf(S.view)>-1;
  $('tabs').style.display=(['members','loans','dansos'].indexOf(S.view)>-1)?'':'none';
  $('stools').style.display=c?'':'none';
@@ -1874,14 +1962,55 @@ function renderN(){
 }
 function newsForm(n){
  n=n||{};
- $('nf').innerHTML='<form class="card" id="nff" novalidate><strong>'+(n.id?'Ubah berita':'Tulis berita baru')+'</strong>'+
-  '<div class="f" style="margin-top:12px"><label>Judul</label><input name="title" maxlength="200" value="'+esc(n.title||'')+'"></div>'+
-  '<div class="f"><label>Kategori</label><select name="category">'+CAT.map(function(c){return '<option'+(c===n.category?' selected':'')+'>'+c+'</option>'}).join('')+'</select></div>'+
-  '<div class="f"><label>Tanggal terbit</label><input name="published_at" type="date" value="'+esc((n.published_at||today()).slice(0,10))+'"></div>'+
-  '<div class="f"><label>Cuplikan (tampil di beranda)</label><textarea name="excerpt" rows="2" maxlength="400">'+esc(n.excerpt||'')+'</textarea></div>'+
-  '<div class="f"><label>Isi lengkap</label><textarea name="content" rows="6">'+esc(n.content||'')+'</textarea></div>'+
-  '<div class="f"><label>Foto (JPG/PNG/WebP, maks. 2 MB'+(n.image_id?' — kosongkan jika tidak diganti':'')+')</label><input name="image" type="file" accept="image/jpeg,image/png,image/webp"></div>'+
-  '<div class="acts"><button class="btn ok" type="submit" data-nmode="save">Simpan Saja</button><button class="btn ok" type="submit" data-nmode="broadcast" style="background:var(--navy2);border-color:var(--navy2)">📢 Simpan & Broadcast ke Semua Email & Akun Anggota</button><button class="btn alt" type="button" data-n="cancel">Batal</button></div><div class="msg" id="nfm"></div></form>';
+ $('nf').innerHTML=
+  '<form class="adm-form-card" id="nff" novalidate>'+
+   '<div class="adm-form-head">'+
+    '<div>'+
+     '<h3><span class="dot"></span>'+(n.id?'Edit Berita Koperasi':'Tulis Berita / Pengumuman Baru')+'</h3>'+
+     '<p>Publikasikan informasi kegiatan usaha atau pengumuman resmi ke halaman depan &amp; portal anggota.</p>'+
+    '</div>'+
+    '<span class="pf-chip">'+(n.id?'Mode Edit':'Publikasi Berita')+'</span>'+
+   '</div>'+
+
+   '<div class="adm-form-grid cols-3">'+
+    '<div class="adm-fg"><label>Judul Berita *</label><input type="text" name="title" maxlength="200" placeholder="Contoh: Pembagian SHU Tahun Buku 2026" value="'+esc(n.title||'')+'"></div>'+
+    '<div class="adm-fg"><label>Kategori</label><select name="category">'+CAT.map(function(c){return '<option'+(c===n.category?' selected':'')+'>'+c+'</option>'}).join('')+'</select></div>'+
+    '<div class="adm-fg"><label>Tanggal Terbit</label><input type="date" name="published_at" value="'+esc((n.published_at||today()).slice(0,10))+'"></div>'+
+   '</div>'+
+
+   '<div class="adm-fg">'+
+    '<label>Cuplikan Singkat <span>Tampil di kartu beranda (maks. 400 karakter)</span></label>'+
+    '<textarea name="excerpt" rows="2" maxlength="400" placeholder="Ringkasan singkat berita yang muncul di halaman depan…">'+esc(n.excerpt||'')+'</textarea>'+
+   '</div>'+
+
+   '<div class="adm-fg">'+
+    '<label>Isi Lengkap Berita</label>'+
+    '<textarea name="content" rows="5" placeholder="Tuliskan detail lengkap berita atau pengumuman di sini…">'+esc(n.content||'')+'</textarea>'+
+   '</div>'+
+
+   '<div class="adm-fg">'+
+    '<label>Foto Dokumentasi <span>JPG / PNG / WebP · Maks. 2 MB'+(n.image_id?' · Kosongkan jika tidak diganti':'')+'</span></label>'+
+    '<div class="adm-drop">'+
+     '<label class="adm-drop-btn"><span>🖼️ Pilih Foto Berita</span><input type="file" id="nf-img" name="image" accept="image/jpeg,image/png,image/webp" hidden></label>'+
+     '<span class="adm-drop-info" id="nf-img-lbl">'+(n.image_id?'Foto saat ini sudah terpasang. Pilih file baru untuk mengganti.':'Belum ada file dipilih (opsional).')+'</span>'+
+    '</div>'+
+   '</div>'+
+
+   '<div class="adm-form-foot">'+
+    '<div class="acts">'+
+     '<button class="btn ok" type="submit" data-nmode="save">Simpan Saja</button>'+
+     '<button class="btn" type="submit" data-nmode="broadcast" style="background:linear-gradient(135deg,#2563eb,#0284c7);border-color:#38bdf8">📢 Simpan &amp; Broadcast ke Anggota</button>'+
+     '<button class="btn alt" type="button" data-n="cancel">Batal</button>'+
+    '</div>'+
+    '<div class="msg" id="nfm" style="margin:0"></div>'+
+   '</div>'+
+  '</form>';
+
+ $('nf-img').onchange=function(e){
+  var f=e.target.files[0];
+  $('nf-img-lbl').textContent=f?('File siap diunggah: '+f.name+' ('+Math.round(f.size/1024)+' KB)'):'Belum ada file dipilih.';
+ };
+
  $('nff').onsubmit=function(e){
   e.preventDefault();
   var f=e.target,subBtn=e.submitter||f.querySelector('button[type=submit]'),m=$('nfm');
@@ -1889,15 +2018,15 @@ function newsForm(n){
   if(isBroadcast&&!confirm('Publikasikan pengumuman ini ke seluruh akun anggota dan kirim notifikasi email otomatis ke semua anggota aktif?'))return;
   var allBtns=f.querySelectorAll('button[type=submit]');
   readFile(f.image.files[0],2048,function(err,file){
-   if(err){m.textContent=err;return}
+   if(err){m.style.color='#ff8a7a';m.textContent=err;return}
    allBtns.forEach(function(btn){btn.disabled=true});
-   m.style.color='var(--mute)';
-   m.textContent=isBroadcast?'Menyimpan & mengirim broadcast ke semua email anggota…':'Menyimpan…';
+   m.style.color='#93c5fd';
+   m.textContent=isBroadcast?'Menyimpan & mengirim broadcast ke semua email anggota…':'Menyimpan berita…';
    call({action:isBroadcast?'news_broadcast':'news_save',token:S.token,id:n.id||'',title:f.title.value,category:f.category.value,published_at:f.published_at.value,excerpt:f.excerpt.value,content:f.content.value,image:file,send_email:isBroadcast})
     .then(function(j){
      allBtns.forEach(function(btn){btn.disabled=false});
      if(j.expired){logout(j.error);return}
-     if(!j.ok){m.style.color='var(--bad)';m.textContent=j.error||'Gagal.';return}
+     if(!j.ok){m.style.color='#ff8a7a';m.textContent=j.error||'Gagal.';return}
      if(isBroadcast){
       var nPortal=j.notif_count||j.notified_count||0;
       var nEmail=j.email_sent||0;
@@ -1908,7 +2037,7 @@ function newsForm(n){
      }
      loadN(true);
     })
-    .catch(function(){allBtns.forEach(function(btn){btn.disabled=false});m.style.color='var(--bad)';m.textContent='Koneksi gagal.'});
+    .catch(function(){allBtns.forEach(function(btn){btn.disabled=false});m.style.color='#ff8a7a';m.textContent='Koneksi gagal.'});
   });
  };
 }
@@ -1937,34 +2066,74 @@ function renderR(){
  updateBatchBar();
 }
 function repForm(){
- $('rfm').innerHTML='<form class="card" id="rff" novalidate><strong>Unggah laporan usaha (PDF)</strong>'+
-  '<p style="font-size:13px;color:var(--mute);margin:6px 0 0">Setiap laporan keuangan baru yang diterbitkan akan otomatis mengirimkan notifikasi email ke seluruh anggota aktif.</p>'+
-  '<div class="f" style="margin-top:12px"><label>Judul laporan</label><input name="title" placeholder="Laporan Usaha Triwulan I 2026"></div>'+
-  '<div class="f"><label>Periode</label><input name="period_label" placeholder="Januari – Maret 2026"></div>'+
-  '<div class="f"><label>Unit usaha</label><select name="business_unit"><option value="konsolidasi">Konsolidasi</option><option value="barang_kemasan">Barang &amp; makanan kemasan</option><option value="makanan_jadi">Makanan jadi harian</option></select></div>'+
-  '<div class="f"><label>Omzet barang &amp; makanan kemasan (Rp)</label><input name="pkg" inputmode="numeric" placeholder="0"></div>'+
-  '<div class="f"><label>Omzet makanan jadi harian (Rp)</label><input name="meal" inputmode="numeric" placeholder="0"></div>'+
-  '<div class="f"><label>Tanggal terbit</label><input name="published_at" type="date" value="'+today()+'"></div>'+
-  '<div class="f"><label>Ringkasan</label><textarea name="summary" rows="3" maxlength="1000"></textarea></div>'+
-  '<div class="f"><label>Berkas PDF (maks. 10 MB)</label><input name="file" type="file" accept="application/pdf"></div>'+
-  '<div class="acts"><button class="btn ok" type="submit">Unggah & Publikasikan</button><button class="btn alt" type="button" data-rp="cancel">Batal</button></div><div class="msg" id="rpm"></div></form>';
+ $('rfm').innerHTML=
+  '<form class="adm-form-card" id="rff" novalidate>'+
+   '<div class="adm-form-head">'+
+    '<div>'+
+     '<h3><span class="dot"></span>Unggah Laporan Keuangan &amp; Usaha (PDF)</h3>'+
+     '<p>Setiap laporan baru yang diterbitkan otomatis muncul di portal anggota &amp; mengirim notifikasi email.</p>'+
+    '</div>'+
+    '<span class="pf-chip">Transparansi Usaha</span>'+
+   '</div>'+
+
+   '<div class="adm-form-grid cols-3">'+
+    '<div class="adm-fg"><label>Judul Laporan *</label><input type="text" name="title" placeholder="Contoh: Laporan Usaha Triwulan I 2026"></div>'+
+    '<div class="adm-fg"><label>Periode Laporan *</label><input type="text" name="period_label" placeholder="Januari – Maret 2026"></div>'+
+    '<div class="adm-fg"><label>Tanggal Terbit</label><input type="date" name="published_at" value="'+today()+'"></div>'+
+   '</div>'+
+
+   '<div class="adm-form-grid cols-3">'+
+    '<div class="adm-fg"><label>Unit Usaha</label><select name="business_unit"><option value="konsolidasi">Konsolidasi (Semua Unit)</option><option value="barang_kemasan">Barang &amp; Makanan Kemasan</option><option value="makanan_jadi">Makanan Jadi Harian</option></select></div>'+
+    '<div class="adm-fg"><label>Omzet Barang &amp; Kemasan (Rp)</label><input type="text" name="pkg" inputmode="numeric" placeholder="0" oninput="var v=this.value.replace(/\\D/g,\'\');this.value=v?parseInt(v,10).toLocaleString(\'id-ID\'):\'\'"></div>'+
+    '<div class="adm-fg"><label>Omzet Makanan Jadi (Rp)</label><input type="text" name="meal" inputmode="numeric" placeholder="0" oninput="var v=this.value.replace(/\\D/g,\'\');this.value=v?parseInt(v,10).toLocaleString(\'id-ID\'):\'\'"></div>'+
+   '</div>'+
+
+   '<div class="adm-fg">'+
+    '<label>Ringkasan Eksekutif / Catatan Kinerja <span>Maks. 1000 karakter</span></label>'+
+    '<textarea name="summary" rows="3" maxlength="1000" placeholder="Sorotan pencapaian omzet, efisiensi biaya, atau catatan penting periode ini…"></textarea>'+
+   '</div>'+
+
+   '<div class="adm-fg">'+
+    '<label>Dokumen Laporan PDF * <span>Format PDF · Maks. 10 MB</span></label>'+
+    '<div class="adm-drop">'+
+     '<label class="adm-drop-btn"><span>📄 Pilih Berkas PDF</span><input type="file" id="rf-pdf" name="file" accept="application/pdf" hidden></label>'+
+     '<span class="adm-drop-info" id="rf-pdf-lbl">Belum ada file PDF dipilih.</span>'+
+    '</div>'+
+   '</div>'+
+
+   '<div class="adm-form-foot">'+
+    '<div class="acts">'+
+     '<button class="btn ok" type="submit">📤 Unggah &amp; Publikasikan Laporan</button>'+
+     '<button class="btn alt" type="button" data-rp="cancel">Batal</button>'+
+    '</div>'+
+    '<div class="msg" id="rpm" style="margin:0"></div>'+
+   '</div>'+
+  '</form>';
+
+ $('rf-pdf').onchange=function(e){
+  var f=e.target.files[0];
+  $('rf-pdf-lbl').textContent=f?('File siap diunggah: '+f.name+' ('+Math.round(f.size/1024)+' KB)'):'Belum ada file PDF dipilih.';
+ };
+
  $('rff').onsubmit=function(e){
   e.preventDefault();var f=e.target,b=f.querySelector('button[type=submit]'),m=$('rpm');
-  if(!f.file.files[0]){m.textContent='Pilih berkas PDF terlebih dahulu.';return}
+  if(!f.file.files[0]){m.style.color='#ff8a7a';m.textContent='Pilih berkas PDF terlebih dahulu.';return}
+  var pkgClean=(f.pkg.value||'').replace(/\D/g,'')||'0';
+  var mealClean=(f.meal.value||'').replace(/\D/g,'')||'0';
   readFile(f.file.files[0],10240,function(err,file){
-   if(err){m.textContent=err;return}
-   b.disabled=true;m.textContent='Mengunggah laporan & mengirim notifikasi email ke anggota…';
-   call({action:'report_save',token:S.token,title:f.title.value,period_label:f.period_label.value,business_unit:f.business_unit.value,packaged_goods_sales:f.pkg.value,ready_meals_sales:f.meal.value,published_at:f.published_at.value,summary:f.summary.value,file:file})
+   if(err){m.style.color='#ff8a7a';m.textContent=err;return}
+   b.disabled=true;m.style.color='#93c5fd';m.textContent='Mengunggah laporan & mengirim notifikasi email ke anggota…';
+   call({action:'report_save',token:S.token,title:f.title.value,period_label:f.period_label.value,business_unit:f.business_unit.value,packaged_goods_sales:pkgClean,ready_meals_sales:mealClean,published_at:f.published_at.value,summary:f.summary.value,file:file})
     .then(function(j){
      b.disabled=false;
      if(j.expired){logout(j.error);return}
-     if(!j.ok){m.textContent=j.error||'Gagal.';return}
+     if(!j.ok){m.style.color='#ff8a7a';m.textContent=j.error||'Gagal.';return}
      var nPortalR=j.notif_count||j.notified_count||0;
      var nEmailR=j.email_sent||0;
      toast('Laporan diterbitkan! Notifikasi masuk ke '+nPortalR+' portal anggota & '+nEmailR+' email.');
      loadR(true);
     })
-    .catch(function(){b.disabled=false;m.textContent='Koneksi gagal.'});
+    .catch(function(){b.disabled=false;m.style.color='#ff8a7a';m.textContent='Koneksi gagal.'});
   });
  };
 }
